@@ -1,0 +1,9 @@
+/* Estilo herdado do Stitch (1) */
+body {
+      background-color: #fbf9f6;
+      color: #1f2937;
+    }
+    input::placeholder {
+      color: #9ca3af;
+    }
+

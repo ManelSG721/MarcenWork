@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MarcenWork — Teste da API real</title>
+  <link rel="stylesheet" href="assets/css/paginas/teste-api.css" data-mw-page-style="true">
+</head>
+<body><main>
+  <h1>MarcenWork — Teste da API real</h1>
+  <p class="hint">Página EXTRA de teste, separada das 22 telas do Stitch. Precisa do Spring Boot em localhost:8080 e do PostgreSQL em execução. Use dados fictícios. A API ainda não possui autenticação.</p>
+  <section><h2>1. Conexão com o PostgreSQL</h2><button id="health">Verificar conexão</button><pre id="res-health">Clique em Verificar conexão.</pre></section>
+  <div class="grid"><section><h2>2. Cadastrar cliente</h2>
+     <label for="clienteNome">Nome</label><input id="clienteNome" value="Cliente Teste" maxlength="120">
+     <label for="clienteEmail">E-mail</label><input id="clienteEmail" value="cliente.teste@example.com">
+     <button id="criarCliente">Cadastrar no banco</button><button id="listarClientes">Listar clientes</button>
+     <pre id="res-clientes"></pre></section>
+  <section><h2>3. Cadastrar material</h2>
+     <label for="materialNome">Nome</label><input id="materialNome" value="MDF 18 mm">
+     <label for="materialTipo">Tipo</label><input id="materialTipo" value="MDF">
+     <label for="materialUnidade">Unidade</label><input id="materialUnidade" value="chapa">
+     <button id="criarMaterial">Cadastrar no banco</button><button id="listarMateriais">Listar materiais</button>
+     <pre id="res-materiais"></pre></section></div>
+  <section><h2>4. Cadastrar pedido vinculado a cliente</h2>
+     <p class="hint">Cadastre um cliente acima. Informe o ID que a API devolveu; o usuário de referência tem ID 1.</p>
+     <div class="grid"><div><label for="pedidoCliente">ID do cliente</label><input id="pedidoCliente" type="number" min="1" placeholder="Ex.: 1"></div>
+     <div><label for="pedidoPrazo">Prazo do pedido</label><input id="pedidoPrazo" type="date"></div></div>
+     <label for="pedidoDescricao">Descrição</label><input id="pedidoDescricao" value="Armário aéreo de teste">
+     <button id="criarPedido">Criar pedido</button><button id="listarPedidos">Listar pedidos</button><pre id="res-pedidos"></pre>
+  </section>
+  <p class="hint"><a href="01-login.html">Voltar ao protótipo do MarcenWork</a></p>
+</main>
+<script defer src="assets/js/paginas/teste-api.js"></script>
+</body></html>

@@ -1,0 +1,13 @@
+/* Estilo herdado do Stitch (1) */
+body {
+      background-color: #fbf9f6;
+      color: #2e2c29;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Estilização suave para campos de seleção e foco */
+    input:focus, select:focus, button:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(124, 78, 45, 0.2);
+    }
+

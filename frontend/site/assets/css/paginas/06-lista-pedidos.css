@@ -1,0 +1,14 @@
+/* Estilo herdado do Stitch (1) */
+body {
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+body[data-mw-screen="06"] > main > [data-purpose="orders-table-card"] {
+      flex: 0 0 auto;
+    }
+
+body[data-mw-screen="06"] > main > [data-purpose="orders-table-card"] > .overflow-x-auto {
+      flex: 0 0 auto;
+    }
+

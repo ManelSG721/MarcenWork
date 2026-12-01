@@ -1,0 +1,18 @@
+/* Estilo herdado do Stitch (1) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+
+/* Estilo herdado do Stitch (2) */
+/* Remove default appearance for custom select arrow styling */
+    select {
+      background-image: none !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #7c4e2d !important;
+      box-shadow: 0 0 0 1px #7c4e2d !important;
+    }
+
