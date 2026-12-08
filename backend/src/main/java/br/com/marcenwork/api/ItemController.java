@@ -100,6 +100,8 @@ public class ItemController {
         if (!Set.of("PENDENTE", "EM_PRODUCAO").contains(m.getItem().getPedido().getStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido encerrado não pode ter medidas alteradas.");
         }
+        if (m.getLargura().compareTo(r.largura())==0 && m.getAltura().compareTo(r.altura())==0 && m.getProfundidade().compareTo(r.profundidade())==0)
+            return respostaMedida(m);
         m.setLargura(r.largura());m.setAltura(r.altura());m.setProfundidade(r.profundidade());
         m=medidas.saveAndFlush(m);
         ReservaEstoque.revisarMedidas(jdbc,m.getItem().getIdItem(),(Integer)http.getAttribute("mw.usuarioId"),false);

@@ -42,7 +42,7 @@
       const m=criar({titulo,subtitulo:'Confira as informações antes de prosseguir.'});
       let decidido=false;
       const concluir=value=>{if(decidido)return;decidido=true;m.fechar();resolve(value);};
-      m.closeBtn.onclick=()=>concluir(false);
+      m.closeBtn.addEventListener('click',()=>concluir(false));m.dialog.addEventListener('close',()=>concluir(false),{once:true});
       m.dialog.addEventListener('cancel',event=>{event.preventDefault();concluir(false);});
       m.body.append(el('p','',mensagem));if(detalhes)m.body.append(el('div','mw-dialog__summary',detalhes));
       m.footer.append(button('Voltar',{action:()=>concluir(false)}),button(confirmar,{primary:!danger,danger,action:()=>concluir(true)}));
@@ -89,16 +89,19 @@
       }catch(e){preview=null;showError(err,e);}
       finally{calcular.disabled=false;salvar.disabled=!preview||!comp.length;}
     });
+    let salvando=false;
     salvar.addEventListener('click',async()=>{
+      if(salvando)return;
       if(!preview||signature!==chave())return showError(err,'Clique em Calcular novamente antes de salvar.');
       const idMaterial=Number(material.value);if(!idMaterial)return showError(err,'Escolha o material em m² antes de salvar.');
       const existe=records.some(it=>it.idMaterial===idMaterial);
-      if(existe && !await confirmar({titulo:'Substituir estimativa?',mensagem:'Já existe uma quantidade cadastrada para esse material. Deseja substituir pelo novo cálculo?',detalhes:material.options[material.selectedIndex].text,confirmar:'Substituir estimativa'}))return;
+      salvando=true;
+      if(existe && !await confirmar({titulo:'Substituir estimativa?',mensagem:'Já existe uma quantidade cadastrada para esse material. Deseja substituir pelo novo cálculo?',detalhes:material.options[material.selectedIndex].text,confirmar:'Substituir estimativa'})){salvando=false;return;}
       err.hidden=true;setBusy([calcular,salvar],true);
       try{
         const resultado=await api('/itens/'+itemId+'/estimativa/aplicar',{method:'POST',body:{modelo:modelo.value,perdaPercentual:Number(margem.value.replace(',','.')),idMaterial,sobrescrever:existe}});
         await onSaved();m.fechar();if(!resultado.reservado)window.MW6.message('Estimativa salva','Reserva integral pendente. Confira as estimativas que precisam de revisão ou reponha os materiais e confirme a reserva na tela de estimativa.');
-      }catch(e){showError(err,e);setBusy([calcular,salvar],false);}
+      }catch(e){showError(err,e);setBusy([calcular,salvar],false);}finally{salvando=false;}
     });
     return m.dialog;
   }
@@ -113,7 +116,7 @@
     const a=el('p','mw-dialog__step','Etapa: '+etapa.nomeEtapa+' | Status atual: '+(descricaoStatus[etapa.status]||etapa.status));m.body.append(a);
     const novo=select(estados,estados[0][0]);const responsavel=input('text',window.MWAuth?.usuario()?.nome||'Usuário autenticado');responsavel.readOnly=true;
     m.body.append(row(field('Novo status *',novo),field('Responsável',responsavel)));
-    const retirar=etapa.nomeEtapa==='CORTE'&&etapa.status==='PENDENTE';const check=el('input');check.type='checkbox';if(retirar){const reservas=await api('/estoque/itens/'+item.idItem+'/reservas');m.body.append(el('p','','Materiais reservados: '+(reservas.map(x=>x.nome+': '+numero(x.quantidade)+' '+x.unidade).join(' | ')||'Nenhum. Solicite a reserva ao administrador.')));m.body.append(field('Confirmo a retirada física dos materiais; será realizada a baixa automática.',check));}const obs=el('textarea');obs.rows=3;obs.maxLength=1000;obs.placeholder=etapa.atrasada?'Informe a justificativa do atraso ao concluir.':'Descreva o que foi realizado (opcional)';m.body.append(field('Observações',obs));
+    const retirar=etapa.nomeEtapa==='CORTE'&&etapa.status==='PENDENTE';const check=el('input');check.type='checkbox';if(retirar){let reservas;try{reservas=await api('/estoque/itens/'+item.idItem+'/reservas');}catch(e){m.body.append(el('p','mw-dialog__alert',e.message));m.footer.append(button('Fechar',{action:m.fechar}));return m.dialog;}m.body.append(el('p','','Materiais reservados: '+(reservas.map(x=>x.nome+': '+numero(x.quantidade)+' '+x.unidade).join(' | ')||'Nenhum. Solicite a reserva ao administrador.')));m.body.append(field('Confirmo a retirada física dos materiais; será realizada a baixa automática.',check));}const obs=el('textarea');obs.rows=3;obs.maxLength=1000;obs.placeholder=etapa.atrasada?'Informe a justificativa do atraso ao concluir.':'Descreva o que foi realizado (opcional)';m.body.append(field('Observações',obs));
     const err=el('div','mw-dialog__alert');err.hidden=true;m.body.append(err);
     const salvar=button('Salvar alteração',{primary:true}),cancelar=button('Cancelar',{action:m.fechar});m.footer.append(cancelar,salvar);
     salvar.addEventListener('click',async()=>{

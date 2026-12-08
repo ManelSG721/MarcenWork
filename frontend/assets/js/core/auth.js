@@ -7,7 +7,7 @@ const USER = 'mw5_usuario';
 const ACCESS_DENIED = 'mw5_access_denied';
 const token = () => sessionStorage.getItem(TOKEN);
 const usuario = () => { try {return JSON.parse(sessionStorage.getItem(USER)||'null');}catch{return null;} };
-const sairLocal = () => { sessionStorage.removeItem(TOKEN); sessionStorage.removeItem(USER); sessionStorage.removeItem('mw_role_demo'); };
+const sairLocal = () => { sessionStorage.removeItem(TOKEN); sessionStorage.removeItem(USER); };
 const loginPage = '01-login.html';
 const tela = Number(document.body.dataset.mwScreen || 0);
 const inicio = u => u?.perfil==='FUNCIONARIO' ? '03-painel-funcionario.html' : '02-painel-administrador.html';
@@ -17,7 +17,7 @@ const api = async (path,options={}) => {
   const response=await fetch(API+path,{...options,headers:h});
   const content=await response.text();let body;
   try {body=content?JSON.parse(content):null;}catch{body=null;}
-  if(!response.ok)throw Error(body?.erro||body?.detail||`HTTP ${response.status}`);
+  if(!response.ok){if(response.status===401&&path!=='/auth/login'){sairLocal();location.replace(loginPage);}throw Error(body?.erro||body?.detail||body?.message||`HTTP ${response.status}`);}
   return body;
 };
 async function logout(){const antigo=token();sairLocal();
@@ -26,7 +26,7 @@ async function logout(){const antigo=token();sairLocal();
 }
 window.MWAuth = {token,usuario,sairLocal,logout,api,inicio};
 if(tela===1){
-  if(token()&&usuario()){location.replace(inicio(usuario()));return;}
+  if(token()&&usuario()){api('/auth/me').then(u=>location.replace(inicio(u))).catch(()=>sairLocal());}
   const form=document.querySelector('form');
   form?.addEventListener('submit',async event=>{
     event.preventDefault();
@@ -57,11 +57,11 @@ if(funcionario){
   const buttons=[...document.querySelectorAll('button')];
   if(tela===4||tela===11){
     buttons.filter(b=>/^(Editar|Excluir)\b/.test(b.getAttribute('aria-label')||'')).forEach(b=>b.hidden=true);
-    buttons.filter(b=>/^(Novo Cliente|Novo Material)$/.test(b.textContent.trim())).forEach(b=>b.hidden=true);
+    buttons.filter(b=>/^(?:\+\s*)?(Novo Cliente|Novo Material)$/i.test(b.textContent.trim())).forEach(b=>b.hidden=true);
   }
-  if(tela===6)buttons.filter(b=>b.textContent.trim()==='Novo pedido').forEach(b=>b.hidden=true);
+  if(tela===6)buttons.filter(b=>/^(?:\+\s*)?Novo pedido$/i.test(b.textContent.trim())).forEach(b=>b.hidden=true);
   if(tela===8){
-    buttons.filter(b=>['Adicionar Item','Editar Pedido'].includes(b.textContent.trim())||
+    buttons.filter(b=>/^(?:\+\s*)?(Adicionar Item|Editar Pedido)$/i.test(b.textContent.trim())||
       /^(Editar|Excluir)\b/.test(b.getAttribute('aria-label')||'')).forEach(b=>b.hidden=true);
   }
   if(tela===17)buttons.filter(b=>/Nova entrega|Cadastrar entrega/i.test(b.textContent)).forEach(b=>b.hidden=true);
@@ -83,7 +83,7 @@ api('/auth/me').then(u=>sessionStorage.setItem(USER,JSON.stringify(u))).catch(()
 // Logout em botões e links Sair, antes dos handlers antigos do protótipo.
 document.addEventListener('click',event=>{
   const el=event.target.closest('a,button');
-  if(el && el.textContent.trim()==='Sair'){
+  if(el && (el.textContent.trim()==='Sair'||el.querySelector('span:last-child')?.textContent.trim()==='Sair')){
     event.preventDefault();event.stopImmediatePropagation();logout();
   }
 },true);

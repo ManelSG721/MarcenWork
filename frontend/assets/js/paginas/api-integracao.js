@@ -11,10 +11,26 @@ const goItem=(pedidoId,itemId)=>go('09-item-medidas.html','?pedidoId='+pedidoId+
 const fmtStatus=(s,map)=>map[s]||s||'—';
 const firstTable=()=>document.querySelector('main table')||document.querySelector('table');
 const navBack=(target)=>{click('Cancelar',()=>go(target));click('Voltar',()=>go(target));document.querySelectorAll('main a').forEach(a=>{if(a.textContent.trim()==='Voltar')a.href=target;});};
+// Paginação real mantendo o rodapé e os seletores originais, sem contadores fictícios.
+function paginar(selector,render,defaultSize=5){
+ const footer=document.querySelector(selector);let page=1;const select=footer?.querySelector('select');let size=Number(select?.value)||defaultSize;
+ const count=footer?.querySelector('#orders-count,#materials-count,p')||footer?.querySelector('div');
+ const original=footer?.querySelector('button')?.parentElement;
+ if(original)original.replaceChildren();
+ if(select)select.addEventListener('change',()=>{size=Number(select.value)||defaultSize;page=1;render();});
+ return {reset(){page=1;},slice(items,label){const pages=Math.max(1,Math.ceil(items.length/size));page=Math.min(page,pages);const start=(page-1)*size;
+  if(footer)footer.hidden=false;if(count)count.textContent=items.length?`Mostrando ${start+1}–${Math.min(start+size,items.length)} de ${items.length} ${label}`:`Nenhum ${label} encontrado`;
+  if(original){original.replaceChildren();const add=(text,num,title,disabled=false,active=false)=>{const b=document.createElement('button');b.type='button';b.className='mw6-pager-btn';b.textContent=text;b.setAttribute('aria-label',title);b.disabled=disabled;if(active)b.setAttribute('aria-current','page');b.addEventListener('click',()=>{page=num;render();});original.append(b);};
+   add('«',1,'Primeira página',page===1);add('‹',Math.max(1,page-1),'Página anterior',page===1);for(let i=Math.max(1,page-2);i<=Math.min(pages,page+2);i++)add(String(i),i,'Página '+i,false,i===page);add('›',Math.min(pages,page+1),'Próxima página',page===pages);add('»',pages,'Última página',page===pages);}
+  return items.slice(start,start+size);}};
+}
+
 
 const chooseItem=async target=>{
- document.querySelector('main')?.replaceChildren();
- const row=area('Selecione um móvel cadastrado.');
+ const main=document.querySelector('main');const heading=main?.querySelector('h1');
+ const original=heading?.cloneNode(true);main?.replaceChildren();
+ if(original){const h=document.createElement('header');h.className='mw6-page-header';h.append(original);main.append(h);}
+ const row=document.createElement('section');row.className='mw6-card';row.textContent='Selecione um móvel cadastrado.';main?.append(row);
  const all=await run(()=>api('/pedidos'));if(!all)return;
  const out=await run(()=>Promise.all(all.map(p=>api('/pedidos/'+p.idPedido+'/itens'))));if(!out)return;
  const items=out.flat();const wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px';
@@ -59,10 +75,11 @@ if(screen===4){
  if(!tbody||!template)return;
  let clientes=await run(()=>api('/clientes'));if(!clientes)return;
  const search=document.querySelector('main input[type="text"]');
+ const pager=paginar('[data-purpose="table-footer-pagination"]',()=>render());
  const render=()=>{
    tbody.replaceChildren();const q=(search?.value||'').toLocaleLowerCase('pt-BR');
    const filtered=clientes.filter(c=>(c.nome+' '+(c.telefone||'')+' '+(c.email||'')).toLocaleLowerCase('pt-BR').includes(q));
-   for(const c of filtered){const tr=template.cloneNode(true);tr.dataset.id=c.idCliente;
+   for(const c of pager.slice(filtered,'registros')){const tr=template.cloneNode(true);tr.dataset.id=c.idCliente;
      const cells=tr.querySelectorAll('td');[('#'+c.idCliente),c.nome,c.telefone||'—',c.email||'—'].forEach((v,i)=>text(cells[i],v));
      const actions=cells[4];actions?.querySelectorAll('button').forEach(b=>{
        const action=(b.getAttribute('aria-label')||'').split(' ')[0];b.setAttribute('aria-label',action+' '+c.nome);
@@ -80,11 +97,11 @@ if(screen===4){
      });tbody.append(tr);
    }
    if(!filtered.length)empty(tbody,'Nenhum cliente encontrado no PostgreSQL.',5);
-   const footer=document.querySelector('[data-purpose="table-footer-pagination"]');
-   if(footer){footer.hidden=false;footer.textContent=filtered.length+' cliente(s) encontrado(s)';}
+
  };
- search?.addEventListener('input',render);
- document.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('Novo Cliente'))b.addEventListener('click',()=>go('05-cadastro-cliente.html'));});
+ search?.addEventListener('input',()=>{pager.reset();render();});
+ click('Buscar',()=>{pager.reset();render();});
+ document.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('Novo Cliente')&&!funcionario)b.addEventListener('click',()=>go('05-cadastro-cliente.html'));});
  render();
 }
 
@@ -112,11 +129,12 @@ if(screen===6){
  const all=await run(()=>Promise.all([api('/pedidos'),api('/clientes')]));if(!all)return;
  let [pedidos,clientes]=all;const names=new Map(clientes.map(c=>[c.idCliente,c.nome]));
  const search=byId('search-input'),status=byId('status-filter');
+ const pager=paginar('[data-purpose="orders-pagination"]',()=>render());
  const render=()=>{
    tbody.replaceChildren();const q=(search?.value||'').toLowerCase();const s=status?.value||'';
    const codes={producao:'EM_PRODUCAO',concluido:'CONCLUIDO',pendente:'PENDENTE',cancelado:'CANCELADO',entregue:'ENTREGUE',transporte:'EM_TRANSPORTE'};
    const list=pedidos.filter(p=>(!s||p.status===codes[s]) && (String(p.idPedido).includes(q)||(names.get(p.idCliente)||'').toLowerCase().includes(q)));
-   for(const p of list){const tr=document.createElement('tr');tr.className='border-b border-gray-100 hover:bg-stone-50';
+   for(const p of pager.slice(list,'pedidos')){const tr=document.createElement('tr');tr.className='border-b border-gray-100 hover:bg-stone-50';
      [('#'+p.idPedido),names.get(p.idCliente)||'#'+p.idCliente,date(p.dataPedido),date(p.prazoEntrega),fmtStatus(p.status,statusPedido)].forEach(v=>tr.append(td(v,'px-5 py-4 text-sm')));
      colorStatus(tr.children[4],p.status);
      const act=td('', 'px-4 py-2');act.append(btn('Ver',()=>goPedido(p.idPedido)));
@@ -124,12 +142,11 @@ if(screen===6){
      tr.append(act);tbody.append(tr);
    }
    if(!list.length)empty(tbody,'Não há pedidos que correspondam ao filtro.',6);
-   const count=byId('orders-count');if(count)count.textContent=list.length+' pedido(s) encontrado(s)';
-   document.querySelectorAll('[data-purpose="orders-pagination"]').forEach(x=>x.hidden=true);
+
  };
- search?.addEventListener('input',render);status?.addEventListener('change',render);
- document.querySelector('form')?.addEventListener('submit',e=>{e.preventDefault();render();});
- click('Buscar',render);click('Novo pedido',()=>go('07-cadastro-edicao-pedido.html'));render();
+ search?.addEventListener('input',()=>{pager.reset();render();});status?.addEventListener('change',()=>{pager.reset();render();});
+ document.querySelector('form')?.addEventListener('submit',e=>{e.preventDefault();pager.reset();render();});
+ click('Buscar',()=>{pager.reset();render();});click('Novo pedido',()=>go('07-cadastro-edicao-pedido.html'));render();
 }
 
 if(screen===7){
@@ -138,7 +155,7 @@ if(screen===7){
  const clientes=await run(()=>api('/clientes'));if(!clientes)return;
  cliente.replaceChildren(new Option('Selecione um cliente...',''));
  clientes.forEach(c=>cliente.add(new Option(c.nome, String(c.idCliente))));
- const data=byId('data-cadastro');if(data)data.value=date(new Date().toISOString());
+ const data=byId('data-cadastro');if(data)data.value=new Date().toLocaleDateString('pt-BR');if(byId('status-inicial'))byId('status-inicial').value='Pendente';
  let pedido=null;if(id){pedido=await run(()=>api('/pedidos/'+id));if(!pedido)return;
    cliente.value=String(pedido.idCliente);cliente.disabled=true;
    byId('descricao').value=pedido.descricao;byId('prazo-entrega').value=date(pedido.prazoEntrega);byId('status-inicial').value=fmtStatus(pedido.status,statusPedido);
@@ -209,21 +226,23 @@ if(screen===8){
  }
  navBack('06-lista-pedidos.html');click('Adicionar Item',()=>goItem(id));click('Editar Pedido',()=>go('07-cadastro-edicao-pedido.html','?id='+id));
  // Evita ações duplicadas: Produção e Materiais permanecem em cada linha de móvel.
- document.querySelectorAll('[data-purpose="order-details-tabs"] nav button').forEach(b=>{
-   if(['Produção','Materiais'].includes(b.textContent.trim()))b.remove();
- });
- const tabs={ 'Produção':()=>{if(!itens.length){aviso('Cadastre um item antes de planejar a produção.',true);return;}go('13-planejamento-producao.html','?itemId='+itens[0].idItem);},
- 'Materiais':()=>{if(!itens.length)return aviso('Cadastre o móvel primeiro.',true);go('10-estimativa-materiais.html','?itemId='+itens[0].idItem);},
- 'Histórico':()=>{if(!itens.length)return aviso('Cadastre o móvel primeiro.',true);go('16-historico-producao.html','?itemId='+itens[0].idItem);},
+ const selecionarItem=target=>{
+   if(!itens.length)return aviso('Cadastre o móvel primeiro.',true);
+   if(itens.length===1)return go(target,'?itemId='+itens[0].idItem);
+   const {el,button,dialog}=window.MW6;const m=dialog('Selecione o móvel');const select=el('select');itens.forEach(i=>select.add(new Option(i.nome,i.idItem)));m.body.append(select);m.footer.append(button('Abrir',()=>go(target,'?itemId='+select.value)));
+ };
+ const tabs={ 'Produção':()=>selecionarItem(funcionario?'14-acompanhamento-producao.html':'13-planejamento-producao.html'),
+ 'Materiais':()=>{if(funcionario)return aviso('Estimativa restrita ao administrador.',true);selecionarItem('10-estimativa-materiais.html');},
+ 'Histórico':()=>selecionarItem('16-historico-producao.html'),
  'Entrega':()=>go('17-lista-entregas.html','?pedidoId='+id) };
- for(const [label,fn] of Object.entries(tabs))click(label,fn);
+ for(const [label,fn] of Object.entries(tabs)){const controls=[...document.querySelectorAll('[data-purpose="order-details-tabs"] nav button')].filter(b=>b.textContent.trim()===label);controls.forEach(b=>{if(funcionario&&label==='Materiais')b.hidden=true;else b.addEventListener('click',fn);});}
 }
 
 if(screen===9){
  const pedidoId=idParam('pedidoId'),itemId=idParam('itemId');
  if(!pedidoId&&!itemId){go('06-lista-pedidos.html');return;}
  tagCurrent(itemId?'Editando item real #'+itemId:'Novo móvel no pedido #'+pedidoId);
- const tbody=firstTable()?.querySelector('tbody');const template=tbody?.querySelector('tr')?.cloneNode(true);if(template)template.hidden=false;tbody?.replaceChildren();if(!tbody)return;
+ const tbody=firstTable()?.querySelector('tbody');const template=tbody?.querySelector('tr')?.cloneNode(true);if(template)template.hidden=false;tbody?.replaceChildren();if(!tbody||!template)return;
  let item=null,medidas=[];
  const typeSelect=byId('item-type');
  const customType=document.createElement('input');customType.id='mw-custom-item-type';customType.placeholder='Informe o tipo de móvel';customType.maxLength=80;
@@ -248,7 +267,7 @@ if(screen===9){
    if(m)tr.dataset.id=m.idMedida;
    tr.querySelector('td:first-child').textContent=String(tbody.children.length+1);
    tr.querySelector('button')?.addEventListener('click',()=>run(async()=>{
-     if(tr.dataset.id){if(!confirm('Remover esta medida do banco?'))return;await api('/medidas/'+tr.dataset.id,{method:'DELETE'});}
+     if(tr.dataset.id){if(!await window.MWModals.confirmar({titulo:'Remover medida',mensagem:'Confirma a remoção desta medida e a revisão das reservas?',confirmar:'Remover',danger:true}))return;await api('/medidas/'+tr.dataset.id,{method:'DELETE'});}
      tr.remove();[...tbody.children].forEach((row,i)=>text(row.firstElementChild,i+1));
    }));tbody.append(tr);
  };
@@ -263,6 +282,7 @@ if(screen===9){
    if(entries.length===0||entries.some(x=>x.values.length!==3||x.values.some(v=>!Number.isFinite(v)||v<=0)))return aviso('Informe ao menos uma medida com valores positivos.',true);
    const saved=await api(itemId?'/itens/'+itemId:'/pedidos/'+pedidoId+'/itens',{method:itemId?'PUT':'POST',body});
    for(const entry of entries){const v=entry.values;const payload={largura:v[0],altura:v[1],profundidade:v[2]};
+     const anterior=medidas.find(m=>String(m.idMedida)===String(entry.id));if(anterior&&['largura','altura','profundidade'].every((k,i)=>Number(anterior[k])===v[i]))continue;
      await api(entry.id?'/medidas/'+entry.id:'/itens/'+saved.idItem+'/medidas',{method:entry.id?'PUT':'POST',body:payload});
    }
    aviso('Móvel e medidas gravados.');goPedido(saved.idPedido);
@@ -273,10 +293,10 @@ if(screen===11){
  tagCurrent('Catálogo de materiais — dados reais do PostgreSQL.');
  const tbody=firstTable()?.querySelector('tbody');const template=tbody?.querySelector('tr')?.cloneNode(true);if(template)template.hidden=false;tbody?.replaceChildren();if(!tbody||!template)return;
  let records=await run(()=>api('/materiais'));if(!records)return;
- const search=byId('search-material');
+ const search=byId('search-material');const pager=paginar('[data-purpose="table-pagination"]',()=>render());
  const render=()=>{tbody.replaceChildren();const q=(search?.value||'').toLowerCase();
    const list=records.filter(m=>(m.nome+' '+m.tipo+' '+m.unidadeMedida).toLowerCase().includes(q));
-   for(const m of list){const row=template.cloneNode(true),cells=row.querySelectorAll('td');
+   for(const m of pager.slice(list,'materiais')){const row=template.cloneNode(true),cells=row.querySelectorAll('td');
      [m.idMaterial,m.nome,m.tipo,m.unidadeMedida].forEach((v,i)=>text(cells[i],v));
      const buttons=cells[4]?.querySelectorAll('button')||[];buttons.forEach(b=>{
        const a=(b.getAttribute('aria-label')||'').split(' ')[0];b.setAttribute('aria-label',a+' '+m.nome);
@@ -286,16 +306,15 @@ if(screen===11){
          if(a==='Excluir'){
            if(!await window.MWModals.confirmar({titulo:'Excluir material',mensagem:'Materiais com estimativas ou movimentações não podem ser excluídos.',detalhes:m.nome,confirmar:'Excluir',danger:true}))return;
            await api('/materiais/'+m.idMaterial,{method:'DELETE'});
-           records=await api('/itens/'+itemId+'/materiais');render();
+           records=await api('/materiais');render();
          }
        }));
      });tbody.append(row);
    }
    if(!list.length)empty(tbody,'Nenhum material cadastrado no PostgreSQL.',5);
-   text(byId('materials-count'),list.length+' material(is) encontrado(s)');
-   document.querySelectorAll('[data-purpose="table-pagination"]').forEach(el=>el.hidden=true);
+
  };
- search?.addEventListener('input',render);click('Buscar',render);
+ search?.addEventListener('input',()=>{pager.reset();render();});click('Buscar',()=>{pager.reset();render();});
  document.querySelector('[data-mw-action="novo-material"]')?.addEventListener('click',()=>go('12-cadastro-edicao-material.html'));render();
 }
 
@@ -353,7 +372,7 @@ if(screen===10){
    });d.footer.append(save);f.addEventListener('submit',e=>{e.preventDefault();if(!save.disabled)save.click();});d.d.addEventListener('cancel',e=>{if(save.disabled)e.preventDefault();});
  };
  click('Adicionar',()=>editar());
- if(window.MWAuth?.usuario()?.perfil==='ADMINISTRADOR'){document.querySelector('main').prepend(window.MW6.button('Confirmar reserva de materiais',()=>run(async()=>{const x=await api('/estoque/itens/'+itemId+'/reservar',{method:'POST'});records=await api('/itens/'+itemId+'/materiais');render();window.MW6.message('Reserva de materiais',x.reservado?'Todos os materiais do item estão reservados.':'Reserva não realizada: confira estimativas pendentes de revisão ou reponha o estoque.');})));}
+ if(window.MWAuth?.usuario()?.perfil==='ADMINISTRADOR'){([...document.querySelectorAll('main button')].find(b=>b.textContent.trim()==='Gerar estimativa')?.parentElement||document.querySelector('main')).append(window.MW6.button('Confirmar reserva de materiais',()=>run(async()=>{const x=await api('/estoque/itens/'+itemId+'/reservar',{method:'POST'});records=await api('/itens/'+itemId+'/materiais');render();window.MW6.message('Reserva de materiais',x.reservado?'Todos os materiais do item estão reservados.':'Reserva não realizada: confira estimativas pendentes de revisão ou reponha o estoque.');})));}
  click('Gerar estimativa',()=>run(()=>window.MWModals.estimativa({
    api,itemId,item,medidas,materiais,records,
    onSaved:async()=>{records=await api('/itens/'+itemId+'/materiais');render();aviso('Estimativa registrada no PostgreSQL.');}
@@ -485,19 +504,20 @@ if(screen===17){
  const [entregas,pedidos,clientes]=result;
  const pedidoById=new Map(pedidos.map(p=>[p.idPedido,p]));const clienteById=new Map(clientes.map(c=>[c.idCliente,c.nome]));
  const tbody=firstTable()?.querySelector('tbody');const search=byId('search-input'),status=byId('status-filter');
+ const pager=paginar('[data-purpose="table-footer"]',()=>render());
  const labels={agendada:'AGENDADA','em-transporte':'EM_TRANSPORTE',entregue:'ENTREGUE',pendente:'PENDENTE',problema:'PROBLEMA_NA_ENTREGA',cancelada:'CANCELADA'};
  const render=()=>{tbody.replaceChildren();const q=(search?.value||'').toLowerCase();const s=labels[status?.value]||'';
    const list=entregas.filter(e=>{const p=pedidoById.get(e.idPedido),name=clienteById.get(p?.idCliente)||'';
-     return(!s||s===e.status) && ('#'+e.idEntrega+' #'+e.idPedido+' '+name).toLowerCase().includes(q);
+     return(!idParam('pedidoId')||e.idPedido===idParam('pedidoId')) && (!s||s===e.status) && ('#'+e.idEntrega+' #'+e.idPedido+' '+name).toLowerCase().includes(q);
    });
-   list.forEach(e=>{const p=pedidoById.get(e.idPedido);const tr=document.createElement('tr');tr.className='border-b border-gray-100';
+   pager.slice(list,'entregas').forEach(e=>{const p=pedidoById.get(e.idPedido);const tr=document.createElement('tr');tr.className='border-b border-gray-100';
      [('#'+e.idEntrega),('#'+e.idPedido),clienteById.get(p?.idCliente)||'—',date(e.dataPrevista),fmtStatus(e.status,statusEntrega)].forEach(v=>tr.append(td(v,'px-5 py-4 text-sm')));
      colorStatus(tr.children[4],e.status);
      const action=td('');action.append(btn('Ver / Atualizar',()=>go('19-atualizacao-entrega.html','?entregaId='+e.idEntrega)));tr.append(action);tbody.append(tr);
    });if(!list.length)empty(tbody,'Nenhuma entrega encontrada.',6);
-   const footer=document.querySelector('[data-purpose="table-footer"]');if(footer){const p=footer.querySelector('p');if(p)p.textContent=list.length+' entrega(s) encontrada(s)';footer.querySelectorAll('button').forEach(b=>b.hidden=true);}
+
  };
- search?.addEventListener('input',render);status?.addEventListener('change',render);click('Buscar',render);
+ search?.addEventListener('input',()=>{pager.reset();render();});status?.addEventListener('change',()=>{pager.reset();render();});click('Buscar',()=>{pager.reset();render();});
  click('Nova entrega',()=>run(()=>window.MWModals.agendarEntrega({api,pedidos,clientes,entregas,onSaved:()=>location.reload()})));render();
 }
 
@@ -535,7 +555,7 @@ if(screen===18){
      });
    }
  };
- if(addressInput)addressInput.addEventListener('input',()=>addressInput.dataset.touched='1');selector.addEventListener('change',refresh);refresh();
+ if(addressInput)addressInput.addEventListener('input',()=>addressInput.dataset.touched='1');selector.addEventListener('change',()=>{if(addressInput)delete addressInput.dataset.touched;refresh();});refresh();
  const form=document.querySelector('main form');form?.addEventListener('submit',e=>e.preventDefault());
  navBack('17-lista-entregas.html');
  const save=agendar=>run(async()=>{

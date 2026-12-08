@@ -32,7 +32,7 @@ if(tela===21){
     const buttons=cells[5].querySelectorAll('button');
     if(buttons[0]){buttons[0].textContent='Editar';buttons[0].onclick=()=>go('22-cadastro-edicao-usuario.html?id='+u.idUsuario);}
     if(buttons[1]){buttons[1].textContent=u.ativo?'Inativar':'Ativar';buttons[1].onclick=async()=>{
-      if(!confirm((u.ativo?'Inativar':'Ativar')+' o usuário '+u.nome+'?'))return;
+      if(!await window.MWModals.confirmar({titulo:u.ativo?'Inativar usuário':'Ativar usuário',mensagem:'Confirma a alteração de situação?',detalhes:u.nome,confirmar:u.ativo?'Inativar':'Ativar',danger:u.ativo}))return;
       try{const updated=await api('/usuarios/'+u.idUsuario+'/ativo',{method:'PATCH',body:{ativo:!u.ativo}});
         usuarios=usuarios.map(row=>row.idUsuario===u.idUsuario?updated:row);render();}
       catch(e){error(e);}

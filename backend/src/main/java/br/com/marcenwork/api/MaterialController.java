@@ -42,6 +42,16 @@ public class MaterialController {
     public MaterialResponse editar(@PathVariable Integer id, @Valid @RequestBody MaterialRequest request) {
         ReservaEstoque.lock(jdbc);
         Material m = exigir(id);
+        // Quantidades históricas e reservas não podem ser reinterpretadas em outra unidade.
+        if (!Objects.equals(m.getUnidadeMedida(), request.unidadeMedida().strip())) {
+            Integer usos = jdbc.queryForObject("""
+                SELECT (SELECT count(*) FROM item_material WHERE id_material=?)
+                     + (SELECT count(*) FROM movimentacao_estoque WHERE id_material=?)
+                     + (SELECT count(*) FROM historico_reserva WHERE id_material=?)
+                """, Integer.class, id,id,id);
+            if (usos != null && usos > 0) throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "Material com histórico ou estimativas não pode mudar de unidade. Cadastre outro material.");
+        }
         preencher(m, request);
         return resposta(repositorio.saveAndFlush(m));
     }

@@ -1,7 +1,11 @@
-# Executar na raiz ou pelo caminho completo. Não usa nem cria o banco principal.
+﻿# Executar na raiz ou pelo caminho completo. Não usa nem cria o banco principal.
 param([switch]$RecuperarAdmin)
 $ErrorActionPreference = 'Stop'
 $env:DB_URL = 'jdbc:postgresql://localhost:5432/marcenwork_test'
+if ([string]::IsNullOrWhiteSpace($env:DB_PASSWORD)) {
+    $env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'Senha EXISTENTE do PostgreSQL (nao altera a senha)' -AsSecureString)).Password
+    if ([string]::IsNullOrWhiteSpace($env:DB_PASSWORD)) { throw 'Senha do PostgreSQL nao informada.' }
+}
 if (Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue) {
     throw 'A porta 8080 está ocupada. Encerre o backend antigo antes de continuar.'
 }
