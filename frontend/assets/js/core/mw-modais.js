@@ -1,0 +1,165 @@
+/* MarcenWork — modais de operações reais; preservam contratos da API da Etapa 5.
+   Sem bibliotecas externas, sem dados fictícios e sem gravação automática. */
+(() => {
+  'use strict';
+  const el = (tag, className='', value) => {
+    const node=document.createElement(tag);
+    if(className)node.className=className;
+    if(value!==undefined)node.textContent=String(value);
+    return node;
+  };
+  const numero = n => Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:3});
+  const descricaoStatus={PENDENTE:'Pendente',EM_ANDAMENTO:'Em andamento',CONCLUIDA:'Concluída'};
+  const unidadeArea = m => ['m²','m2','metro quadrado','metros quadrados'].includes(String(m.unidadeMedida||'').toLowerCase().trim());
+  function criar({titulo,subtitulo=''}) {
+    const dialog=el('dialog','mw-dialog');dialog.setAttribute('aria-modal','true');
+    const head=el('header','mw-dialog__header');
+    const t=el('div');const h=el('h2','mw-dialog__title',titulo);const sub=el('p','mw-dialog__subtitle',subtitulo);
+    h.id='mw-dialog-titulo-'+Math.random().toString(36).slice(2);dialog.setAttribute('aria-labelledby',h.id);
+    t.append(h,sub);const closeBtn=el('button','mw-dialog__close','×');closeBtn.type='button';closeBtn.setAttribute('aria-label','Fechar janela');
+    const body=el('div','mw-dialog__body');const footer=el('footer','mw-dialog__footer');head.append(t,closeBtn);dialog.append(head,body,footer);
+    document.body.append(dialog);
+    const fechar=()=>{if(dialog.open)dialog.close();dialog.remove();};
+    closeBtn.addEventListener('click',fechar);
+    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+    dialog.showModal();return {dialog,body,footer,fechar,closeBtn};
+  }
+  function button(label,{primary=false,danger=false,action=null}={}){
+    const b=el('button','mw-dialog__button'+(primary?' mw-dialog__button--primary':'')+(danger?' mw-dialog__button--danger':''),label);
+    b.type='button';if(action)b.addEventListener('click',action);return b;
+  }
+  function field(label,input){const box=el('label','mw-dialog__field');box.append(el('span','',label),input);return box;}
+  function input(type='text',value=''){const x=el('input');x.type=type;x.value=value;return x;}
+  function select(options,defaultValue=''){const x=el('select');options.forEach(([value,label])=>x.add(new Option(label,String(value))));x.value=String(defaultValue);return x;}
+  function showError(node,error){node.hidden=false;node.textContent=error?.message||String(error);}
+  function row(a,b){const r=el('div','mw-dialog__grid');r.append(a,b);return r;}
+  function metric(label,value,emphasis=false){const m=el('div','mw-dialog__metric'+(emphasis?' mw-dialog__metric--main':''));m.append(el('small','',label),el('strong','',value));return m;}
+  function setBusy(buttons,flag){buttons.forEach(b=>b.disabled=flag);}
+
+  /** Confirmações sem window.confirm, com escolha explícita. */
+  function confirmar({titulo='Confirmar ação',mensagem,detalhes='',confirmar='Confirmar',danger=false}){
+    return new Promise(resolve=>{
+      const m=criar({titulo,subtitulo:'Confira as informações antes de prosseguir.'});
+      let decidido=false;
+      const concluir=value=>{if(decidido)return;decidido=true;m.fechar();resolve(value);};
+      m.closeBtn.onclick=()=>concluir(false);
+      m.dialog.addEventListener('cancel',event=>{event.preventDefault();concluir(false);});
+      m.body.append(el('p','',mensagem));if(detalhes)m.body.append(el('div','mw-dialog__summary',detalhes));
+      m.footer.append(button('Voltar',{action:()=>concluir(false)}),button(confirmar,{primary:!danger,danger,action:()=>concluir(true)}));
+    });
+  }
+
+  /** Tela 10: utiliza os endpoints originais /estimativa e /estimativa/aplicar. */
+  async function estimativa({api,itemId,item,medidas=[],materiais=[],records=[],onSaved=async()=>{}}){
+    const m=criar({titulo:'Gerar estimativa de materiais',subtitulo:'Cálculo simplificado a partir das medidas do móvel. Não é plano de corte.'});
+    const nome=item?.nome||('Item #'+itemId);
+    m.body.append(el('div','mw-dialog__summary',nome+' — Pedido #'+(item?.idPedido||'—')));
+    const modeloInicial=/mesa/i.test(nome+' '+(item?.tipoMovel||''))?'TAMPO_MESA':/painel/i.test(item?.tipoMovel||'')?'PAINEL':'CAIXA_SEM_PORTAS';
+    const modelo=select([['TAMPO_MESA','Tampo de mesa'],['PAINEL','Painel'],['CAIXA_SEM_PORTAS','Caixa sem portas']],modeloInicial);
+    const margem=input('number','10');margem.min='0';margem.max='30';margem.step='0.5';
+    m.body.append(row(field('Modelo de cálculo *',modelo),field('Margem de perda (%) *',margem)));
+    const comp=materiais.filter(unidadeArea);
+    const material=select([['','Selecione um material em m²'],...comp.map(o=>[o.idMaterial,o.nome+' — '+o.unidadeMedida])]);
+    m.body.append(field('Material para o cálculo *',material));
+    const detalhes=medidas.length ? medidas.map((md,i)=>`${i+1}: ${numero(md.largura)} × ${numero(md.altura)} × ${numero(md.profundidade)} cm`).join('  |  ') : 'Nenhuma medida cadastrada';
+    m.body.append(el('p','mw-dialog__muted','Medidas cadastradas: '+detalhes));
+    const results=el('section','mw-dialog__results');results.hidden=true;results.append(el('h3','','Resultado da estimativa'));
+    const metrics=el('div','mw-dialog__metrics');const info=el('p','mw-dialog__muted');results.append(metrics,info);m.body.append(results);
+    const err=el('div','mw-dialog__alert');err.hidden=true;m.body.append(err);
+    if(!comp.length)showError(err,'Cadastre primeiro um material com unidade m² na Tela 12. O cálculo pode ser visualizado, mas não salvo.');
+    let preview=null,signature='';
+    const chave=()=>[modelo.value,margem.value].join('|');
+    const salvar=button('Salvar estimativa',{primary:true});salvar.disabled=true;
+    const calcular=button('Calcular');
+    const cancelar=button('Cancelar',{action:m.fechar});
+    m.footer.append(cancelar,calcular,salvar);
+    const limpar=()=>{preview=null;signature='';results.hidden=true;salvar.disabled=true;};
+    modelo.addEventListener('change',limpar);margem.addEventListener('input',limpar);
+    calcular.addEventListener('click',async()=>{
+      const perda=Number(margem.value.replace(',','.'));
+      if(!Number.isFinite(perda)||perda<0||perda>30){showError(err,'Informe uma margem de perda entre 0% e 30%.');return;}
+      err.hidden=true;setBusy([calcular,salvar],true);
+      try{
+        preview=await api('/itens/'+itemId+'/estimativa?modelo='+encodeURIComponent(modelo.value)+'&perdaPercentual='+encodeURIComponent(perda));
+        signature=chave();metrics.replaceChildren();
+        metrics.append(metric('Área líquida',numero(preview.areaLiquidaM2)+' m²'),metric('Perda aplicada',numero(perda)+'%'),
+          metric('Total estimado',numero(preview.areaComPerdaM2)+' m²',true),metric('Fita de borda (referência)',numero(preview.bordaLinearMetros)+' m'));
+        info.textContent=`Cálculo exibido pelo backend para ${modelo.options[modelo.selectedIndex].text}. A fita de borda é informativa e não será registrada automaticamente.`;
+        results.hidden=false;
+      }catch(e){preview=null;showError(err,e);}
+      finally{calcular.disabled=false;salvar.disabled=!preview||!comp.length;}
+    });
+    salvar.addEventListener('click',async()=>{
+      if(!preview||signature!==chave())return showError(err,'Clique em Calcular novamente antes de salvar.');
+      const idMaterial=Number(material.value);if(!idMaterial)return showError(err,'Escolha o material em m² antes de salvar.');
+      const existe=records.some(it=>it.idMaterial===idMaterial);
+      if(existe && !await confirmar({titulo:'Substituir estimativa?',mensagem:'Já existe uma quantidade cadastrada para esse material. Deseja substituir pelo novo cálculo?',detalhes:material.options[material.selectedIndex].text,confirmar:'Substituir estimativa'}))return;
+      err.hidden=true;setBusy([calcular,salvar],true);
+      try{
+        await api('/itens/'+itemId+'/estimativa/aplicar',{method:'POST',body:{modelo:modelo.value,perdaPercentual:Number(margem.value.replace(',','.')),idMaterial,sobrescrever:existe}});
+        await onSaved();m.fechar();
+      }catch(e){showError(err,e);setBusy([calcular,salvar],false);}
+    });
+    return m.dialog;
+  }
+
+  /** Tela 14: atualizar a etapa sem sair da tela de acompanhamento. */
+  async function atualizarEtapa({api,etapa,item,onSaved=()=>location.reload()}){
+    const id=etapa?.idEtapa;if(!id)throw Error('Etapa não encontrada.');
+    const estados=etapa.status==='PENDENTE'?[['EM_ANDAMENTO','Em andamento']]:etapa.status==='EM_ANDAMENTO'?[['CONCLUIDA','Concluída']]:[];
+    if(!estados.length)throw Error('Esta etapa já está concluída. Consulte seu histórico.');
+    const m=criar({titulo:'Atualizar etapa da produção',subtitulo:'A ordem Corte → Montagem → Acabamento será validada pelo backend.'});
+    m.body.append(el('div','mw-dialog__summary',(item?.nome||'Móvel')+' — Pedido #'+(item?.idPedido||'—')));
+    const a=el('p','mw-dialog__step','Etapa: '+etapa.nomeEtapa+' | Status atual: '+(descricaoStatus[etapa.status]||etapa.status));m.body.append(a);
+    const novo=select(estados,estados[0][0]);const responsavel=input('text',window.MWAuth?.usuario()?.nome||'Usuário autenticado');responsavel.readOnly=true;
+    m.body.append(row(field('Novo status *',novo),field('Responsável',responsavel)));
+    const obs=el('textarea');obs.rows=3;obs.placeholder='Descreva o que foi realizado (opcional)';m.body.append(field('Observações',obs));
+    const err=el('div','mw-dialog__alert');err.hidden=true;m.body.append(err);
+    const salvar=button('Salvar alteração',{primary:true}),cancelar=button('Cancelar',{action:m.fechar});m.footer.append(cancelar,salvar);
+    salvar.addEventListener('click',async()=>{
+      err.hidden=true;setBusy([salvar,cancelar],true);
+      try{await api('/etapas/'+id+'/status',{method:'PATCH',body:{status:novo.value,idUsuario:window.MWAuth?.usuario()?.idUsuario,observacao:obs.value.trim()}});
+        m.fechar();onSaved();
+      }catch(e){showError(err,e);setBusy([salvar,cancelar],false);}
+    });
+    return m.dialog;
+  }
+
+  /** Tela 17: agendamento guiado no lugar da navegação obrigatória à Tela 18. */
+  async function agendarEntrega({api,pedidos=[],clientes=[],entregas=[],onSaved=()=>location.reload()}){
+    const livres=pedidos.filter(p=>p.status==='CONCLUIDO'&&!entregas.some(e=>e.idPedido===p.idPedido));
+    const m=criar({titulo:'Agendamento de entrega',subtitulo:'Uma entrega por pedido, conforme as regras do MarcenWork.'});
+    const clientesMap=new Map(clientes.map(c=>[c.idCliente,c]));
+    const pedido=select([['','Selecione um pedido concluído'],...livres.map(p=>[p.idPedido,'Pedido #'+p.idPedido+' — '+(clientesMap.get(p.idCliente)?.nome||'Cliente #'+p.idCliente)])]);
+    m.body.append(field('Pedido pronto para entrega *',pedido));
+    const cliente=input();cliente.readOnly=true;const endereco=input();endereco.placeholder='Rua, número, bairro e cidade';
+    m.body.append(row(field('Cliente',cliente),field('Endereço da entrega *',endereco)));
+    const data=input('date');data.required=true;
+    const responsavel=input();responsavel.placeholder='Nome do responsável pelo transporte';
+    m.body.append(row(field('Data prevista *',data),field('Responsável pelo transporte *',responsavel)));
+    const veiculo=input();veiculo.placeholder='Ex.: caminhão pequeno (opcional)';const obs=el('textarea');obs.rows=2;obs.placeholder='Instruções de entrega (opcional)';
+    m.body.append(field('Veículo (opcional)',veiculo),field('Observações',obs));
+    const hint=el('p','mw-dialog__muted','Salvar como pendente registra a entrega. Agendar entrega também altera o status para Agendada.');m.body.append(hint);
+    const err=el('div','mw-dialog__alert');err.hidden=true;m.body.append(err);
+    pedido.addEventListener('change',()=>{const p=livres.find(x=>x.idPedido===Number(pedido.value)),c=clientesMap.get(p?.idCliente);cliente.value=c?.nome||'';endereco.value=c?.endereco||'';});
+    const cancelar=button('Cancelar',{action:m.fechar}),pendente=button('Salvar pendente'),agendar=button('Agendar entrega',{primary:true});
+    m.footer.append(cancelar,pendente,agendar);
+    if(!livres.length){showError(err,'Nenhum pedido com produção concluída e sem entrega. Conclua a produção antes de agendar.');pendente.disabled=true;agendar.disabled=true;}
+    async function gravar(agendada){
+      const idPedido=Number(pedido.value);
+      if(!livres.some(p=>p.idPedido===idPedido))return showError(err,'Escolha um pedido concluído que ainda não tenha entrega.');
+      if(!endereco.value.trim()||!responsavel.value.trim()||!data.value)return showError(err,'Preencha o endereço, a data prevista e o responsável.');
+      err.hidden=true;setBusy([pendente,agendar],true);let criada=null;
+      try{
+        criada=await api('/pedidos/'+idPedido+'/entrega',{method:'POST',body:{enderecoEntrega:endereco.value.trim(),dataPrevista:data.value,responsavelTransporte:responsavel.value.trim(),veiculo:veiculo.value.trim(),observacao:obs.value.trim()}});
+        if(agendada)await api('/entregas/'+criada.id_entrega+'/status',{method:'PATCH',body:{status:'AGENDADA',observacao:obs.value.trim()}});
+        m.fechar();onSaved();
+      }catch(e){
+        if(criada){showError(err,'A entrega foi cadastrada, mas não foi possível atualizar o status. Volte à lista e abra a entrega para corrigir. '+(e?.message||''));pendente.disabled=true;agendar.disabled=true;}
+        else{showError(err,e);setBusy([pendente,agendar],false);}
+      }
+    }
+    pendente.addEventListener('click',()=>gravar(false));agendar.addEventListener('click',()=>gravar(true));return m.dialog;
+  }
+  window.MWModals={confirmar,estimativa,atualizarEtapa,agendarEntrega};
+})();

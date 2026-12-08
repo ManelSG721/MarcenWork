@@ -78,7 +78,8 @@ if(screen===4){
          if(action==='Editar')go('05-cadastro-cliente.html','?id='+c.idCliente);
          if(action==='Visualizar')go('05-cadastro-cliente.html','?id='+c.idCliente+'&modo=visualizar');
          if(action==='Excluir'){
-           if(!confirm('Excluir o cliente '+c.nome+'? Pedidos vinculados impedem a exclusão.'))return;
+           if(!await window.MWModals.confirmar({titulo:'Excluir cliente',mensagem:'Pedidos vinculados impedem a exclusão. Confirma a tentativa de exclusão?',
+       detalhes:c.nome,confirmar:'Excluir cliente',danger:true}))return;
            await api('/clientes/'+c.idCliente,{method:'DELETE'});
            clientes=clientes.filter(item=>item.idCliente!==c.idCliente);render();aviso('Cliente excluído.');
          }
@@ -198,7 +199,9 @@ if(screen===8){
  if(!funcionario&&['PENDENTE','EM_PRODUCAO'].includes(pedido.status)){
    const action=document.querySelector('[data-purpose="order-details-tabs"] .p-4.rounded-xl');
    action?.append(btn('Concluir produção do pedido',()=>run(async()=>{
-     if(!confirm('Concluir o pedido? É necessário que Corte, Montagem e Acabamento estejam finalizados em TODOS os móveis.'))return;
+     if(!await window.MWModals.confirmar({titulo:'Concluir produção do pedido',
+       mensagem:'Confirma que Corte, Montagem e Acabamento estão concluídos em todos os móveis? O backend verificará a regra.',
+       detalhes:'Pedido #'+id,confirmar:'Concluir produção'}))return;
      await api('/pedidos/'+id+'/concluir',{method:'PATCH'});location.reload();
    })));
  }
@@ -329,7 +332,8 @@ if(screen===10){
  const render=()=>{tbody.replaceChildren();records.forEach(m=>{const tr=document.createElement('tr');tr.className='border-b border-gray-100';
    [m.nome,m.unidadeMedida,Number(m.quantidadeEstimada).toLocaleString('pt-BR',{maximumFractionDigits:3})].forEach(v=>tr.append(td(v,'px-6 py-4 text-sm')));
    const act=td('','px-4 py-3 text-right');act.append(btn('Ajustar',()=>editar(m)));
-   act.append(btn('Excluir',()=>run(async()=>{if(!confirm('Remover material deste móvel?'))return;
+   act.append(btn('Excluir',()=>run(async()=>{if(!await window.MWModals.confirmar({titulo:'Remover material',mensagem:'Deseja remover o material estimado deste móvel?',
+       detalhes:m.nome,confirmar:'Remover material',danger:true}))return;
      await api(`/itens/${itemId}/materiais/${m.idMaterial}`,{method:'DELETE'});records=records.filter(x=>x.idMaterial!==m.idMaterial);render();})));
    tr.append(act);tbody.append(tr);
  });if(!records.length)empty(tbody,'Nenhum material estimado para este móvel. Utilize Adicionar.',4);};
@@ -346,29 +350,10 @@ if(screen===10){
    const m=materiais.find(x=>x.idMaterial===Number(answer));if(!m)return aviso('Material não encontrado.',true);
    editar({...m,quantidadeEstimada:1});
  }));
- click('Gerar estimativa',()=>run(async()=>{
-   // Prévia real da Etapa 04. Não cria automaticamente uma chapa nem uma lista de corte.
-   const model=prompt('Modelo de cálculo: TAMPO_MESA, PAINEL ou CAIXA_SEM_PORTAS',
-     /mesa/i.test(item.nome+' '+item.tipoMovel)?'TAMPO_MESA':/painel/i.test(item.tipoMovel)?'PAINEL':'CAIXA_SEM_PORTAS');
-   if(model===null)return;
-   const modelo=model.toUpperCase().trim();
-   if(!['TAMPO_MESA','PAINEL','CAIXA_SEM_PORTAS'].includes(modelo))return aviso('Modelo inválido.',true);
-   const perda=prompt('Margem de perda (%) entre 0 e 30:', '10');if(perda===null)return;
-   const numero=Number(perda.replace(',','.'));
-   if(!Number.isFinite(numero)||numero<0||numero>30)return aviso('Informe perda entre 0 e 30%.',true);
-   const resultado=await api('/itens/'+itemId+'/estimativa?modelo='+encodeURIComponent(modelo)+'&perdaPercentual='+numero);
-   const msg=`Modelo: ${resultado.modelo}\nÁrea líquida: ${resultado.areaLiquidaM2} m²\nÁrea com perda: ${resultado.areaComPerdaM2} m²\nFita de borda de referência: ${resultado.bordaLinearMetros} m\n\nCálculo simplificado, não é plano de corte.`;
-   const compat= materiais.filter(m=>['m2','m²','metro quadrado','metros quadrados'].includes((m.unidadeMedida||'').toLowerCase().trim()));
-   if(!compat.length){alert(msg+'\n\nPara salvar, cadastre um material com unidade m² na Tela 12.');return;}
-   if(!confirm(msg+'\n\nDeseja salvar essa quantidade para um material em m²?'))return;
-   const chosen=prompt('Digite o ID do material (unidade m²):\n'+compat.map(m=>m.idMaterial+' — '+m.nome).join('\n'),String(compat[0].idMaterial));
-   if(chosen===null)return;
-   const material=compat.find(m=>m.idMaterial===Number(chosen));if(!material)return aviso('Material não encontrado.',true);
-   const existing=records.some(m=>m.idMaterial===material.idMaterial);
-   if(existing&&!confirm('Já existe uma estimativa desse material. Deseja substituir?'))return;
-   await api('/itens/'+itemId+'/estimativa/aplicar',{method:'POST',body:{modelo,perdaPercentual:numero,idMaterial:material.idMaterial,sobrescrever:existing}});
-   records=await api('/itens/'+itemId+'/materiais');render();aviso('Estimativa calculada e registrada no PostgreSQL.');
- }));
+ click('Gerar estimativa',()=>run(()=>window.MWModals.estimativa({
+   api,itemId,item,medidas,materiais,records,
+   onSaved:async()=>{records=await api('/itens/'+itemId+'/materiais');render();aviso('Estimativa registrada no PostgreSQL.');}
+ })));
  click('Salvar',()=>aviso('As quantidades foram gravadas individualmente no PostgreSQL.'));
  navBack('08-detalhes-pedido.html?id='+item.idPedido);render();
 }
@@ -425,7 +410,11 @@ if(screen===14){
    etapas.forEach(e=>{const tr=document.createElement('tr');tr.className='border-b border-gray-100';
      [e.nomeEtapa,'Referência #'+(e.idUsuario||1),date(e.dataInicio),date(e.prazo),date(e.dataConclusao),fmtStatus(e.status,statusEtapa)].forEach(v=>tr.append(td(v,'px-5 py-4 text-sm')));
      colorStatus(tr.children[5],e.status);
-     const actions=td('');actions.append(btn(e.status==='CONCLUIDA'?'Histórico':'Atualizar',()=>go(e.status==='CONCLUIDA'?'16-historico-producao.html':'15-atualizacao-etapa.html','?'+(e.status==='CONCLUIDA'?'itemId='+itemId:'etapaId='+e.idEtapa+'&itemId='+itemId))));tr.append(actions);tbody.append(tr);
+     const actions=td('');
+     actions.append(btn(e.status==='CONCLUIDA'?'Histórico':'Atualizar',()=>{
+       if(e.status==='CONCLUIDA')return go('16-historico-producao.html','?itemId='+itemId);
+       return run(()=>window.MWModals.atualizarEtapa({api,etapa:e,item,onSaved:()=>location.reload()}));
+     }));tr.append(actions);tbody.append(tr);
    });if(!etapas.length)empty(tbody,'Ainda não há etapas. Abra o planejamento da produção.',7);
  }
  navBack('08-detalhes-pedido.html?id='+item.idPedido);
@@ -453,6 +442,7 @@ if(screen===15){
  sel.disabled=allowed.length===0;const saveBtn=document.querySelector('[data-mw-action="salvar-etapa"]');if(saveBtn)saveBtn.disabled=allowed.length===0;
  document.querySelectorAll('[data-mw-action="voltar-producao"]').forEach(b=>b.addEventListener('click',()=>go('14-acompanhamento-producao.html','?itemId='+itemId)));
  saveBtn?.addEventListener('click',()=>run(async()=>{
+   if(!await window.MWModals.confirmar({titulo:'Confirmar atualização da etapa',mensagem:'Deseja registrar a mudança de status? A alteração ficará no histórico.',detalhes:e.nomeEtapa+' → '+(statusEtapa[sel.value]||sel.value),confirmar:'Salvar alteração'}))return;
    await api('/etapas/'+etapaId+'/status',{method:'PATCH',body:{status:sel.value,idUsuario:window.MWAuth?.usuario()?.idUsuario,observacao:field('observacoes')}});
    go('14-acompanhamento-producao.html','?itemId='+itemId);
  }));
@@ -502,7 +492,7 @@ if(screen===17){
    const footer=document.querySelector('[data-purpose="table-footer"]');if(footer){const p=footer.querySelector('p');if(p)p.textContent=list.length+' entrega(s) encontrada(s)';footer.querySelectorAll('button').forEach(b=>b.hidden=true);}
  };
  search?.addEventListener('input',render);status?.addEventListener('change',render);click('Buscar',render);
- click('Nova entrega',()=>go('18-cadastro-agendamento-entrega.html'));render();
+ click('Nova entrega',()=>run(()=>window.MWModals.agendarEntrega({api,pedidos,clientes,entregas,onSaved:()=>location.reload()})));render();
 }
 
 if(screen===18){
@@ -595,7 +585,12 @@ if(screen===19){
  const head=document.querySelector('main h1,main h2');head?.parentElement?.append(historicoButton);
  navBack('17-lista-entregas.html');click('Salvar atualização',()=>run(async()=>{
    if(sel.disabled)return aviso('Entrega finalizada; não há transições disponíveis.',true);
-   if(sel.value==='CANCELADA'&&!confirm('ATENÇÃO: cancelar esta entrega bloqueará novas atualizações. Deseja realmente cancelar?'))return;
+   if(sel.value==='CANCELADA'&&!await window.MWModals.confirmar({
+     titulo:'Confirmar cancelamento da entrega',
+     mensagem:'Cancelar esta entrega impede novas mudanças pelo fluxo normal. Deseja continuar?',
+     detalhes:'Entrega #'+entregaId+' — Pedido #'+e.id_pedido,
+     confirmar:'Cancelar entrega',danger:true
+   }))return;
    await api('/entregas/'+entregaId+'/status',{method:'PATCH',body:{status:sel.value,observacao:field('notes')}});
    go('17-lista-entregas.html');
  }));
