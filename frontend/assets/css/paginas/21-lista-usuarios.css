@@ -1,0 +1,14 @@
+/* Estilo herdado do Stitch (1) */
+/* Suavização de scrollbars e refinamento visual */
+    body {
+      background-color: #fbf9f6;
+      color: #1f2937;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+body[data-mw-screen="21"] [data-purpose="users-table-card"] tbody td:last-child > button {
+  width:78px;
+  text-align:center;
+  white-space:nowrap;
+}
+

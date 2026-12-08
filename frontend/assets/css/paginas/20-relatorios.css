@@ -1,0 +1,13 @@
+/* Estilo herdado do Stitch (1) */
+body {
+      font-family: 'Inter', sans-serif;
+      background-color: #fbf9f6;
+      color: #1f2937;
+    }
+
+
+/* Estilo herdado do Stitch (2) */
+.card-shadow {
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.02);
+    }
+

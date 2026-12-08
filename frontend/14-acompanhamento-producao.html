@@ -10,168 +10,57 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script id="tailwind-config">
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          "colors": {
-            "primary-fixed": "#ffdcc6",
-            "on-surface-variant": "#51443c",
-            "on-secondary-fixed": "#2f1500",
-            "tertiary-fixed": "#91f8b8",
-            "on-error-container": "#93000a",
-            "surface-container-highest": "#e4e2df",
-            "on-secondary": "#ffffff",
-            "secondary-fixed-dim": "#ffb77d",
-            "outline": "#83746b",
-            "on-tertiary-fixed": "#002110",
-            "secondary-container": "#fe932c",
-            "surface-container-low": "#f5f3f0",
-            "tertiary": "#004c2b",
-            "error": "#ba1a1a",
-            "inverse-surface": "#30312f",
-            "surface-dim": "#dbdad7",
-            "on-primary-fixed": "#311400",
-            "surface-variant": "#e4e2df",
-            "inverse-primary": "#f7b990",
-            "on-surface": "#1b1c1a",
-            "on-primary": "#ffffff",
-            "surface-container": "#efeeeb",
-            "tertiary-container": "#00663b",
-            "on-secondary-container": "#663500",
-            "on-background": "#1b1c1a",
-            "error-container": "#ffdad6",
-            "surface-container-high": "#eae8e5",
-            "primary-fixed-dim": "#f7b990",
-            "primary-container": "#7c4e2d",
-            "outline-variant": "#d6c3b8",
-            "on-secondary-fixed-variant": "#6e3900",
-            "on-tertiary": "#ffffff",
-            "surface-bright": "#fbf9f6",
-            "on-tertiary-container": "#7de4a5",
-            "on-tertiary-fixed-variant": "#00522f",
-            "surface-tint": "#825332",
-            "inverse-on-surface": "#f2f0ed",
-            "primary": "#613718",
-            "tertiary-fixed-dim": "#74db9d",
-            "secondary-fixed": "#ffdcc3",
-            "on-primary-container": "#ffc39d",
-            "on-primary-fixed-variant": "#673c1d",
-            "surface-container-lowest": "#ffffff",
-            "background": "#fbf9f6",
-            "on-error": "#ffffff",
-            "surface": "#fbf9f6",
-            "secondary": "#904d00"
-          },
-          "borderRadius": {
-            "DEFAULT": "0.25rem",
-            "lg": "0.5rem",
-            "xl": "0.75rem",
-            "full": "9999px"
-          },
-          "spacing": {
-            "space-xl": "2rem",
-            "gutter": "1.25rem",
-            "margin-desktop": "2rem",
-            "margin-tablet": "1.5rem",
-            "space-2xl": "2.5rem",
-            "space-md": "1rem",
-            "space-xs": "0.25rem",
-            "margin": "1rem",
-            "gutter-desktop": "1.5rem",
-            "space-sm": "0.5rem",
-            "space-lg": "1.5rem"
-          },
-          "fontFamily": {
-            "headline-sm": ["Inter", "sans-serif"],
-            "body-sm": ["Inter", "sans-serif"],
-            "headline-xl-mobile": ["Inter", "sans-serif"],
-            "label-sm": ["Inter", "sans-serif"],
-            "headline-lg": ["Inter", "sans-serif"],
-            "caption": ["Inter", "sans-serif"],
-            "label-md": ["Inter", "sans-serif"],
-            "headline-md": ["Inter", "sans-serif"],
-            "body-md": ["Inter", "sans-serif"],
-            "headline-xl": ["Inter", "sans-serif"],
-            "body-lg": ["Inter", "sans-serif"],
-            "display-kpi": ["Inter", "sans-serif"]
-          },
-          "fontSize": {
-            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
-            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
-            "headline-xl-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
-            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
-            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
-            "caption": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
-            "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
-            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
-            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
-            "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-            "display-kpi": ["36px", { "lineHeight": "42px", "letterSpacing": "-0.03em", "fontWeight": "700" }]
-          }
-        }
-      }
-    }
-  </script>
+<script src="assets/js/config/pagina-14-tailwind.js" data-mw-style-config="true"></script>
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/layout.css">
+<link rel="stylesheet" href="assets/css/componentes.css">
 </head>
-<body data-mw-screen="14" class="bg-surface text-on-surface antialiased flex min-h-screen selection:bg-primary-fixed selection:text-on-primary-fixed">
+<body data-mw-screen="14" class="bg-surface text-on-surface antialiased flex min-h-screen selection:bg-primary-fixed selection:text-on-primary-fixed" data-mw-fixed-sidebar="true">
 <!-- SideNavBar Component -->
 <aside class="fixed left-0 top-0 bottom-0 w-60 z-40 flex flex-col justify-between p-4 bg-surface-container-lowest border-r border-surface-container shadow-sm select-none">
 <div>
 <!-- Brand Logo / Header -->
-<div class="px-3 pt-2 pb-6">
-<div class="flex items-center gap-2">
-<div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary shadow-sm">
-<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
-<path d="m14 12 6-6M9 7l7 7M3 21l8-8M7 17l4 4"></path>
-</svg>
-</div>
-<span class="font-headline-md text-headline-md font-bold text-primary tracking-tight">MarcenWork</span>
-</div>
-<p class="font-caption text-caption text-outline mt-1 font-semibold tracking-wider">GESTÃO PARA MARCENARIAS</p>
-</div>
+<div class="mw-sidebar-brand"><div class="mw-sidebar-brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"></path></svg></div><div><h1 class="mw-sidebar-brand-title">MarcenWork</h1><p class="mw-sidebar-brand-subtitle">GEST&Atilde;O PARA MARCENARIAS</p></div></div>
 <!-- Navigation Links -->
-<nav class="space-y-1">
+<nav class="space-y-1 mw-sidebar-nav">
 <!-- Início -->
 <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md" href="#">
-<span class="material-symbols-outlined text-[20px] text-outline">dashboard</span>
+<svg class="mw-menu-icon mw-menu-icon-home" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg>
 <span>Início</span>
 </a>
 <!-- Clientes -->
 <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md" href="#">
-<span class="material-symbols-outlined text-[20px] text-outline">groups</span>
+<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
 <span>Clientes</span>
 </a>
 <!-- Pedidos -->
 <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md" href="#">
-<span class="material-symbols-outlined text-[20px] text-outline">inventory_2</span>
+<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 <span>Pedidos</span>
 </a>
 <!-- Produção (Active State) -->
-<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-surface-container text-primary font-label-md font-semibold transition-colors duration-150" href="#">
-<span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: 'FILL' 1;">precision_manufacturing</span>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-surface-container text-primary font-label-md font-semibold transition-colors duration-150 mw-sidebar-active" href="#">
+<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" data-mw-inline="mw-inline-14-01"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 <span>Produção</span>
 </a>
 <!-- Entregas -->
 <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md" href="#">
-<span class="material-symbols-outlined text-[20px] text-outline">local_shipping</span>
+<svg class="mw-menu-icon mw-menu-icon-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"></path></svg>
 <span>Entregas</span>
 </a>
 <!-- Materiais -->
 <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md" href="#">
-<span class="material-symbols-outlined text-[20px] text-outline">category</span>
+<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 <span>Materiais</span>
 </a>
 <!-- Relatórios -->
 <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md" href="#">
-<span class="material-symbols-outlined text-[20px] text-outline">bar_chart</span>
+<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 <span>Relatórios</span>
 </a>
 <!-- Usuários -->
 <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md" href="#">
-<span class="material-symbols-outlined text-[20px] text-outline">manage_accounts</span>
+<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 <span>Usuários</span>
 </a>
 </nav>
@@ -179,7 +68,7 @@
 <!-- Sair / Footer CTA -->
 <div class="pt-4 border-t border-surface-container">
 <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md group text-left" type="button">
-<span class="material-symbols-outlined text-[20px] text-outline group-hover:text-primary transition-colors">logout</span>
+<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 <span>Sair</span>
 </button>
 </div>
@@ -188,13 +77,11 @@
 <main class="ml-60 flex-1 min-h-screen p-space-xl max-w-7xl">
 <!-- Top Header Bar -->
 <header class="flex items-center justify-between pb-space-lg">
-<h1 class="font-headline-xl text-headline-xl text-on-surface font-bold tracking-tight">
+<h1 class="font-headline-xl text-headline-xl text-on-surface font-bold tracking-tight mw-page-title"><svg aria-hidden="true" class="mw-page-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
         Acompanhamento da Produção
       </h1>
 <a class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-on-surface hover:bg-surface-container-low font-label-md text-label-md transition-colors shadow-sm" href="#">
-<svg class="w-4 h-4 text-outline" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24">
-<path d="m15 18-6-6 6-6"></path>
-</svg>
+
 <span>Voltar</span>
 </a>
 </header>
@@ -341,6 +228,6 @@
 </section>
 </div>
 </main>
-<script src="assets/js/navegacao-demo.js"></script>
-<script src="assets/js/integracao-lote03.js"></script>
+<script src="assets/js/core/navegacao-demo.js"></script>
+<script src="assets/js/modulos/producao-entregas-demo.js"></script>
 </body></html>

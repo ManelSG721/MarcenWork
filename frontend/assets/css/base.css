@@ -1,0 +1,50 @@
+/* MarcenWork — tokens e tipografia comuns. Versão de padronização visual. */
+:root {
+  --mw-bg: #fbf9f6;
+  --mw-white: #ffffff;
+  --mw-brown: #7c4e2d;
+  --mw-brown-dark: #613718;
+  --mw-brown-soft: #f3ebe3;
+  --mw-border: #e8e2dc;
+  --mw-text: #292420;
+  --mw-muted: #716b65;
+  --mw-sidebar-width: 240px;
+  --mw-content-max: 1280px;
+  --mw-page-gap: 32px;
+  --mw-font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust:100%; }
+body[data-mw-screen] {
+  background: var(--mw-bg) !important;
+  color: var(--mw-text);
+  font-family: var(--mw-font-family) !important;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+body[data-mw-screen] :is(button, input, select, textarea) {font-family: var(--mw-font-family) !important;}
+body[data-mw-screen]:not([data-mw-screen="01"]) > main h1 {
+  font-size:26px !important;
+  line-height:1.25 !important;
+  font-weight:700;
+  letter-spacing:-0.015em;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > main h2 {
+  font-size:18px !important;
+  line-height:1.35 !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > main h3 {
+  font-size:15px !important;
+  line-height:1.4 !important;
+}
+body[data-mw-screen] > main label {font-size:13px !important; line-height:1.4;}
+body[data-mw-screen] > main :is(input,select,textarea,button) {font-size:14px !important;}
+body[data-mw-screen] > main table {font-size:14px;}
+body[data-mw-screen] > main table th {font-size:12px !important; font-weight:600;}
+body[data-mw-screen] > main table td {font-size:13px !important;}
+body[data-mw-screen] > main :is(input,textarea,select):focus-visible,
+body[data-mw-screen] > main button:focus-visible,
+body[data-mw-screen] > aside a:focus-visible {
+  outline:2px solid var(--mw-brown) !important;
+  outline-offset:2px;
+}

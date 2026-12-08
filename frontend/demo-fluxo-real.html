@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MarcenWork — Demonstração do fluxo real da API</title>
+  <link rel="stylesheet" href="assets/css/paginas/demo-fluxo-real.css">
+  <script defer src="assets/js/paginas/demo-fluxo-real.js"></script>
+</head>
+<body>
+<main>
+  <header><p class="tag">AMBIENTE DE TESTES LOCAIS · API EM DESENVOLVIMENTO</p>
+    <h1>MarcenWork — um pedido do início à entrega</h1>
+    <p>Esta página adicional apresenta o fluxo real do <strong>backend</strong>, sem substituir as 22 telas do frontend. Cada clique modifica dados no PostgreSQL, se o servidor estiver executando.</p>
+  </header>
+  <section><h2>1. Preparar o exemplo</h2>
+    <p>Com Spring Boot e PostgreSQL iniciados, clique em <strong>Preparar exemplo</strong>. O sistema criará um cliente fictício, um pedido, um móvel, uma medida e as três etapas.</p>
+    <button id="preparar">Preparar exemplo</button>
+    <p id="identificadores">Nenhum exemplo criado nesta sessão.</p>
+  </section>
+  <section><h2>2. Executar as etapas na sequência</h2>
+    <p>Use os botões em ordem. O servidor impede iniciar a etapa seguinte sem concluir a anterior.</p>
+    <div id="passos" class="passos"></div>
+  </section>
+  <section><h2>3. Histórico de produção e entregas</h2>
+    <button id="atualizar" disabled>Consultar dados gravados</button>
+    <div class="colunas"><div><h3>Etapas e histórico</h3><pre id="producao">Sem dados.</pre></div>
+    <div><h3>Entrega</h3><pre id="entrega">Sem dados.</pre></div></div>
+  </section>
+  <section><h2>4. Resultado e erros</h2>
+    <pre id="log" aria-live="polite">O primeiro passo é preparar o exemplo.</pre>
+  </section>
+  <p class="aviso">⚠️ Uso apenas local: esta API ainda não tem autenticação nem autorização. Todos os dados usados nesta demonstração devem ser fictícios. Não exponha a porta 8080 à internet.</p>
+  <p><a href="teste-api.html">Outros testes da API</a> · <a href="index.html">Voltar para o frontend</a></p>
+</main>
+</body>
+</html>

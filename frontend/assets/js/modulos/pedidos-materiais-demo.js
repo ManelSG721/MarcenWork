@@ -114,8 +114,24 @@
         const del=tr.querySelector('button[aria-label^="Excluir"]');if(del)del.setAttribute('aria-label','Excluir '+m.nome);
         tbody.appendChild(tr);
       });
-      const stat=[...document.querySelectorAll('*')].find(el=>el.children.length===0&&/Exibindo\s+5\s+de\s+12\s+registros/.test(el.textContent));
-      if(stat)stat.textContent=`Exibindo ${Math.min(items.length,pageIndex*limit+1)}–${Math.min(items.length,(pageIndex+1)*limit)} de ${items.length} registros`;
+      const stat=document.getElementById('materials-count');
+      if(stat)stat.textContent=items.length
+        ?`Exibindo ${pageIndex*limit+1}–${Math.min(items.length,(pageIndex+1)*limit)} de ${items.length} registros`
+        :'Nenhum material encontrado';
+      const pagination=document.querySelector('[data-purpose="table-pagination"]');
+      const numeric=[...pagination?.querySelectorAll('button')||[]].filter(b=>!b.title&&/^\d+$/.test(b.textContent.trim()));
+      numeric.forEach((b,i)=>{
+        const pageNumber=i+1;
+        b.hidden=pageNumber>pages;
+        b.style.display=pageNumber>pages?'none':'flex';
+        const active=pageNumber===pageIndex+1;
+        b.style.backgroundColor=active?'':'';
+        b.style.color=active?'':'';
+        b.classList.toggle('bg-brand-brown-active',active);
+        b.classList.toggle('text-white',active);
+        b.classList.toggle('border',!active);
+        b.onclick=()=>{pageIndex=pageNumber-1;render();};
+      });
       document.querySelectorAll('button[title]').forEach(b=>{const name=b.title;
         if(name==='Primeira Página'||name==='Página Anterior')b.disabled=pageIndex===0;
         if(name==='Última Página'||name==='Próxima Página')b.disabled=pageIndex>=pages-1;
@@ -125,7 +141,7 @@
     render();search?.addEventListener('input',()=>{pageIndex=0;render();});
     per?.addEventListener('change',()=>{pageIndex=0;render();});
     buttons('Buscar').forEach(b=>b.addEventListener('click',render));
-    buttons('+ Novo Material').forEach(b=>b.addEventListener('click',()=>go(routes.materialForm)));
+    document.querySelector('[data-mw-action="novo-material"]')?.addEventListener('click',()=>go(routes.materialForm));
     tbody?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
       const id=b.closest('tr')?.dataset.materialId;
       if(b.getAttribute('aria-label')?.startsWith('Editar'))go(routes.materialForm+'?id='+encodeURIComponent(id));

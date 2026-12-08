@@ -147,14 +147,34 @@
     const search=document.getElementById('search-input');
     const status=document.getElementById('status-filter');
     const rows=[...document.querySelectorAll('table tbody tr')];
+    const pageSize=5;
+    let pageIndex=0;
     const filter=()=>{
       const q=(search?.value||'').toLocaleLowerCase('pt-BR').trim();
       const s=(status?.selectedOptions?.[0]?.textContent||'Todos').trim();
-      rows.forEach(row=>{
+      const matches=rows.filter(row=>{
         const cells=row.querySelectorAll('td');
         const matchText=[cells[0]?.textContent,cells[1]?.textContent].join(' ').toLocaleLowerCase('pt-BR').includes(q);
         const matchesStatus=s==='Todos'||(cells[4]?.textContent||'').trim()===s;
-        row.style.display=matchText&&matchesStatus?'':'none';
+        return matchText&&matchesStatus;
+      });
+      const pages=Math.max(1,Math.ceil(matches.length/pageSize));
+      pageIndex=Math.max(0,Math.min(pageIndex,pages-1));
+      const start=pageIndex*pageSize;
+      const visible=matches.slice(start,start+pageSize);
+      rows.forEach(row=>{row.style.display=visible.includes(row)?'':'none';});
+      const count=document.getElementById('orders-count');
+      if(count)count.textContent=matches.length
+        ?`Exibindo ${start+1}–${start+visible.length} de ${matches.length} pedidos`
+        :'Nenhum pedido encontrado';
+      const pagination=document.querySelector('[data-purpose="orders-pagination"]');
+      pagination?.querySelectorAll('[data-page]').forEach(button=>{
+        const pageNumber=Number(button.dataset.page);
+        button.hidden=pageNumber>pages;
+        const active=pageNumber===pageIndex+1;
+        button.style.backgroundColor=active?'#7c4e2d':'';
+        button.style.color=active?'#ffffff':'';
+        button.style.border=active?'0':'';
       });
     };
     document.querySelector('form')?.addEventListener('submit',e=>{e.preventDefault();filter();});
@@ -163,7 +183,11 @@
       if(b.textContent.trim().toLowerCase().includes('novo pedido'))b.addEventListener('click',()=>go(routes.orderForm));
       if(['Ver','Editar'].includes(b.textContent.trim()))b.addEventListener('click',()=>{ const row=b.closest('tr');const id=(row?.querySelector('td')?.textContent||'').trim();if(b.textContent.trim()==='Ver')go(routes.orderDetail+(id==='#1024'?'':'?demo=exemplo'));else go(routes.orderForm+(id==='#1024'?'?id=1024':'?demo=exemplo')); });
     });
-    status?.addEventListener('change',filter);
-    search?.addEventListener('input',filter);
+    status?.addEventListener('change',()=>{pageIndex=0;filter();});
+    search?.addEventListener('input',()=>{pageIndex=0;filter();});
+    document.querySelectorAll('[data-purpose="orders-pagination"] [data-page]').forEach(button=>{
+      button.addEventListener('click',()=>{pageIndex=Number(button.dataset.page)-1;filter();});
+    });
+    filter();
   }
 })();

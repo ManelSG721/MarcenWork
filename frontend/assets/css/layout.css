@@ -1,0 +1,303 @@
+/* MarcenWork — escala comum de menu, conteúdo e responsividade. */
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside {
+  width:var(--mw-sidebar-width) !important;
+  min-width:var(--mw-sidebar-width) !important;
+  flex-basis:var(--mw-sidebar-width) !important;
+  background-color:var(--mw-white) !important;
+  border-right:1px solid var(--mw-border) !important;
+  box-sizing:border-box;
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:space-between !important;
+  min-height:100vh !important;
+  padding:16px !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside > div:first-child {
+  flex:1 1 auto;
+  min-width:0;
+  padding:0 !important;
+  margin:0 !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside > div:first-child:not(.mw-sidebar-nav) {
+  gap:0 !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-sidebar-brand {
+  display:flex !important;
+  align-items:center !important;
+  gap:12px !important;
+  padding:8px 8px 16px !important;
+  margin:0 0 8px !important;
+  border:0 !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-sidebar-brand-mark {
+  display:flex !important;
+  flex:0 0 36px;
+  align-items:center;
+  justify-content:center;
+  width:36px !important;
+  height:36px !important;
+  border-radius:8px !important;
+  background-color:var(--mw-brown-soft) !important;
+  color:var(--mw-brown) !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-sidebar-brand-mark svg {
+  width:20px !important;
+  height:20px !important;
+  fill:currentColor !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-sidebar-brand-title {
+  margin:0 !important;
+  color:var(--mw-brown) !important;
+  font-size:16px !important;
+  line-height:1.2 !important;
+  font-weight:700 !important;
+  letter-spacing:-0.02em !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-sidebar-brand-subtitle {
+  display:block;
+  margin:3px 0 0 !important;
+  color:var(--mw-muted) !important;
+  font-size:9px !important;
+  line-height:1.3 !important;
+  font-weight:600 !important;
+  letter-spacing:0.08em !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-sidebar-nav {
+  display:flex !important;
+  flex-direction:column !important;
+  gap:4px !important;
+  padding:0 !important;
+  margin:0 !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-sidebar-nav a {
+  display:flex !important;
+  align-items:center !important;
+  gap:12px !important;
+  min-height:40px !important;
+  padding:8px 12px !important;
+  margin:0 !important;
+  border:0 !important;
+  border-radius:8px !important;
+  background-color:transparent !important;
+  color:var(--mw-muted) !important;
+  font-family:var(--mw-font-family) !important;
+  font-size:14px !important;
+  line-height:1.35 !important;
+  font-weight:500 !important;
+  text-decoration:none !important;
+  transition:background-color 150ms ease,color 150ms ease !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-sidebar-nav a:not(.mw-sidebar-active):hover {
+  background-color:#faf7f2 !important;
+  color:var(--mw-text) !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-sidebar-nav a.mw-sidebar-active {
+  background-color:var(--mw-brown-soft) !important;
+  color:var(--mw-brown) !important;
+  font-weight:600 !important;
+}
+body[data-mw-screen="04"] > aside .mw-sidebar-nav a.mw-sidebar-active,
+body[data-mw-screen="21"] > aside .mw-sidebar-nav a.mw-sidebar-active {
+  height:40px !important;
+  min-height:40px !important;
+  padding:8px 12px !important;
+  margin:0 !important;
+  border-radius:8px !important;
+  box-shadow:none !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-menu-icon {
+  display:block;
+  flex:0 0 20px;
+  width:20px !important;
+  height:20px !important;
+  color:inherit !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-menu-icon:not(.mw-menu-icon-home) {
+  fill:none !important;
+  stroke:currentColor !important;
+  stroke-width:1.75 !important;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-menu-icon-home {
+  fill:currentColor !important;
+  stroke:none !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-menu-icon:not(.mw-menu-icon-home).mw-menu-icon-truck {
+  fill:currentColor !important;
+  stroke:none !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > main .mw-page-title {
+  display:flex !important;
+  align-items:center !important;
+  gap:10px !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > main .mw-page-title-icon {
+  display:block;
+  flex:0 0 24px;
+  width:24px !important;
+  height:24px !important;
+  color:var(--mw-brown) !important;
+  fill:none !important;
+  stroke:currentColor !important;
+  stroke-width:1.75 !important;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > main .mw-title-icon-home,
+body[data-mw-screen]:not([data-mw-screen="01"]) > main .mw-title-icon-truck {
+  fill:currentColor !important;
+  stroke:none !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside > div:last-child {
+  flex:0 0 auto;
+  margin-top:auto !important;
+  margin-bottom:0 !important;
+  padding:12px 0 0 !important;
+  border-top:1px solid var(--mw-border) !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside > div:last-child > :is(a,button) {
+  display:flex !important;
+  align-items:center !important;
+  gap:12px !important;
+  min-height:40px !important;
+  width:100% !important;
+  padding:8px 12px !important;
+  border:0 !important;
+  border-radius:8px !important;
+  background-color:transparent !important;
+  color:var(--mw-muted) !important;
+  font-family:var(--mw-font-family) !important;
+  font-size:14px !important;
+  line-height:1.35 !important;
+  font-weight:500 !important;
+  text-align:left !important;
+  text-decoration:none !important;
+  transition:background-color 150ms ease,color 150ms ease !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside > div:last-child > :is(a,button):hover {
+  background-color:#faf7f2 !important;
+  color:var(--mw-text) !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"])[data-mw-fixed-sidebar="false"] {
+  height:100vh !important;
+  min-height:100vh !important;
+  overflow:hidden !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"])[data-mw-fixed-sidebar="false"] > aside {
+  position:sticky !important;
+  top:0 !important;
+  align-self:flex-start;
+  height:100vh !important;
+  max-height:100vh !important;
+  min-height:0 !important;
+  overflow:hidden;
+}
+body[data-mw-screen]:not([data-mw-screen="01"])[data-mw-fixed-sidebar="false"] > aside > div:first-child {
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+body[data-mw-screen]:not([data-mw-screen="01"])[data-mw-fixed-sidebar="false"] > main {
+  height:100vh !important;
+  max-height:100vh !important;
+  min-height:0 !important;
+  overflow-y:auto !important;
+  overscroll-behavior:contain;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > main {
+  max-width:none !important;
+  min-width:0;
+  width:auto;
+  padding:var(--mw-page-gap) !important;
+  flex:1 1 auto;
+}
+body[data-mw-screen][data-mw-fixed-sidebar="true"] > main {
+  margin-left:var(--mw-sidebar-width) !important;
+}
+body[data-mw-screen][data-mw-fixed-sidebar="false"] > main {
+  margin-left:0 !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > main > [class*="max-w-"] {
+  max-width:var(--mw-content-max) !important;
+  width:100%;
+}
+@media (max-width: 1100px) {
+  :root { --mw-page-gap: 24px; }
+}
+@media (max-width: 820px) {
+  :root { --mw-page-gap: 18px; }
+  body[data-mw-screen]:not([data-mw-screen="01"]) {display:block !important;}
+  body[data-mw-screen]:not([data-mw-screen="01"])[data-mw-fixed-sidebar="false"] {
+    height:auto !important;
+    overflow:visible !important;
+  }
+  body[data-mw-screen]:not([data-mw-screen="01"])[data-mw-fixed-sidebar="false"] > aside {
+    position:relative !important;
+    inset:auto !important;
+    height:auto !important;
+    max-height:none !important;
+    min-height:0 !important;
+    overflow:visible !important;
+  }
+  body[data-mw-screen]:not([data-mw-screen="01"])[data-mw-fixed-sidebar="false"] > aside > div:first-child {
+    min-height:0;
+    overflow:visible;
+  }
+  body[data-mw-screen]:not([data-mw-screen="01"])[data-mw-fixed-sidebar="false"] > main {
+    height:auto !important;
+    max-height:none !important;
+    min-height:0 !important;
+    overflow-y:visible !important;
+  }
+  body[data-mw-screen]:not([data-mw-screen="01"]) > aside {
+    position:relative !important;
+    inset:auto !important;
+    width:100% !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    height:auto !important;
+    padding:12px !important;
+    z-index:20;
+  }
+  body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-sidebar-brand {
+    flex:0 0 100%;
+    padding:4px 8px 8px !important;
+    margin-bottom:4px !important;
+  }
+  body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-sidebar-nav {
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:wrap !important;
+    gap:4px !important;
+  }
+  body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-sidebar-nav a {
+    flex:0 0 auto;
+    padding:8px 10px !important;
+  }
+  body[data-mw-screen]:not([data-mw-screen="01"]) > aside > div:last-child {
+    margin-top:8px !important;
+    padding-top:8px !important;
+  }
+  body[data-mw-screen]:not([data-mw-screen="01"]) > main {
+    width:100% !important;
+    margin-left:0 !important;
+    padding:var(--mw-page-gap) !important;
+  }
+}
+
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-sidebar-brand-subtitle {
+  white-space:nowrap !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-sidebar-nav a > span {
+  color:inherit !important;
+  font-weight:inherit !important;
+}
+body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-sidebar-nav > .mw-sidebar-brand {
+  margin-bottom:4px !important;
+}
+@media (max-width: 820px) {
+  body[data-mw-screen]:not([data-mw-screen="01"]) > aside .mw-sidebar-nav > .mw-sidebar-brand {
+    margin-bottom:0 !important;
+  }
+}

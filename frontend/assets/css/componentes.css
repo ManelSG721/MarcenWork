@@ -1,0 +1,13 @@
+/* MarcenWork — consistência de entradas, botões e tabelas. */
+body[data-mw-screen] > main :is(input:not([type="checkbox"]),select,textarea) {
+  min-height:38px;
+}
+body[data-mw-screen] > main button {line-height:1.35;}
+body[data-mw-screen] > main :is(button, a, select) {transition-duration:150ms;}
+body[data-mw-screen] > main table {border-collapse:collapse;}
+body[data-mw-screen] > main table th,
+body[data-mw-screen] > main table td {vertical-align:middle;}
+/* Mantém os badges/status menores do que o texto normal. */
+body[data-mw-screen] > main :is(span,div)[class*="rounded-full"][class*="text-xs"] {
+  font-size:12px;
+}
