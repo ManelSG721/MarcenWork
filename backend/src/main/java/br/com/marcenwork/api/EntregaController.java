@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.*;
 
 /** Gestão manual da entrega: sem GPS, roteirização ou integração externa. */
@@ -42,7 +43,7 @@ public class EntregaController {
     }
     @PostMapping("/api/pedidos/{pedidoId}/entrega")
     @Transactional
-    public Map<String,Object> criar(@PathVariable Integer pedidoId, @RequestBody NovaEntrega r) {
+    public Map<String,Object> criar(@PathVariable Integer pedidoId, @RequestBody NovaEntrega r, HttpServletRequest request) {
         String pedidoStatus = exigirPedido(pedidoId);
         if (!"CONCLUIDO".equals(pedidoStatus))
             throw erro(HttpStatus.CONFLICT, "Conclua a produção do pedido antes de cadastrar a entrega.");
@@ -58,6 +59,10 @@ public class EntregaController {
             VALUES (?, ?, ?, ?, ?, ?, 'PENDENTE') RETURNING id_entrega
             """, Integer.class, pedidoId, r.enderecoEntrega().trim(), r.dataPrevista(),
                 r.responsavelTransporte(), r.veiculo(), r.observacao());
+        jdbc.update("""
+            INSERT INTO historico_entrega(id_entrega, status_anterior, status_novo, observacao, id_usuario)
+            VALUES (?, 'NAO_REGISTRADO', 'PENDENTE', 'Entrega cadastrada.', ?)
+            """, id, request.getAttribute("mw.usuarioId"));
         return obter(id);
     }
 
@@ -77,7 +82,7 @@ public class EntregaController {
 
     @PatchMapping("/api/entregas/{id}/status")
     @Transactional
-    public Map<String,Object> status(@PathVariable Integer id, @RequestBody MudancaStatus r) {
+    public Map<String,Object> status(@PathVariable Integer id, @RequestBody MudancaStatus r, HttpServletRequest request) {
         // Bloqueia a linha durante a transicao para evitar atualizacoes concorrentes.
         var registros = jdbc.queryForList("SELECT * FROM entrega WHERE id_entrega = ? FOR UPDATE", id);
         if (registros.isEmpty()) throw erro(HttpStatus.NOT_FOUND, "Entrega não encontrada.");
@@ -111,9 +116,10 @@ public class EntregaController {
             jdbc.update("UPDATE pedido SET status = 'CONCLUIDO' WHERE id_pedido = ?", pedidoId);
         }
         jdbc.update("""
-            INSERT INTO historico_entrega (id_entrega, status_anterior, status_novo, observacao)
-            VALUES (?, ?, ?, ?)
-            """, id, atual, novo, r.observacao() == null ? null : r.observacao().trim());
+            INSERT INTO historico_entrega (id_entrega, status_anterior, status_novo, observacao, id_usuario)
+            VALUES (?, ?, ?, ?, ?)
+            """, id, atual, novo, r.observacao() == null ? null : r.observacao().trim(),
+                request.getAttribute("mw.usuarioId"));
         return obter(id);
     }
     private String exigirPedido(Integer id) {

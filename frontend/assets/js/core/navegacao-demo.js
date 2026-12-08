@@ -25,9 +25,9 @@
     toast.textContent=message;
   }
   const routeMenu={
-    'Início': ()=>sessionStorage.getItem('mw_role_demo')==='funcionario'?routes.employee:routes.admin,
+    'Início': ()=>window.MWAuth?.usuario()?.perfil==='FUNCIONARIO'?routes.employee:routes.admin,
     'Clientes':()=>routes.clients, 'Pedidos':()=>routes.orders, 'Materiais':()=>routes.materials,
-    'Produção':()=>sessionStorage.getItem('mw_role_demo')==='funcionario'?routes.tracking:routes.production, 'Entregas':()=>routes.deliveries,
+    'Produção':()=>window.MWAuth?.usuario()?.perfil==='FUNCIONARIO'?routes.tracking:routes.production, 'Entregas':()=>routes.deliveries,
     'Relatórios':()=>routes.reports, 'Usuários':()=>routes.users, 'Sair':()=>routes.login
   };
   // Link only to actual screens received in these two lots.
@@ -36,7 +36,7 @@
     // Material Symbols can appear as literal ligature names. Use final visible label.
     for (const key of Object.keys(routeMenu)) if(label===key||label.endsWith(' '+key)) {label=key;break;}
     if(routeMenu[label]) {
-      const blocked=sessionStorage.getItem('mw_role_demo')==='funcionario' && ['Clientes','Materiais','Relatórios','Usuários'].includes(label);
+      const blocked=window.MWAuth?.usuario()?.perfil==='FUNCIONARIO' && label==='Usuários';
       if(blocked){a.removeAttribute('href'); a.setAttribute('aria-disabled','true');a.style.opacity='0.5';}
       else a.setAttribute('href',routeMenu[label]());
     }
@@ -46,7 +46,7 @@
     if(b.textContent.trim().endsWith('Sair')) b.addEventListener('click',()=>{sessionStorage.removeItem('mw_role_demo');go(routes.login);});
   });
   document.querySelectorAll('a[href="01-login.html"]').forEach(a=>a.addEventListener('click',()=>sessionStorage.removeItem('mw_role_demo')));
-  if(page==='01') {
+  if(page==='01' && !window.MWAuth) {
     const loginForm=document.querySelector('form');
     if(loginForm) loginForm.addEventListener('submit',e=>{
       e.preventDefault();

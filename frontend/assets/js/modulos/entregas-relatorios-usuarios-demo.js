@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const page = document.body.dataset.mwScreen;
-  if (!['17','19','20','21','22'].includes(page)) return;
+  if (!['17','19','20'].includes(page)) return; // Telas 21 e 22 usam usuários reais na Etapa 5
   const route = {
     deliveryList:'17-lista-entregas.html', deliveryForm:'18-cadastro-agendamento-entrega.html',
     deliveryUpdate:'19-atualizacao-entrega.html', reports:'20-relatorios.html',

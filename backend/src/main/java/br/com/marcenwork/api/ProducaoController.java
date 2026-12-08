@@ -6,9 +6,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.*;
 
-/** API inicial de produção. Nesta etapa não há autenticação; uso somente local. */
+/** Produção com rastreabilidade do usuário autenticado. */
 @RestController
 public class ProducaoController {
     private final JdbcTemplate jdbc;
@@ -32,7 +33,7 @@ public class ProducaoController {
 
     @PostMapping("/api/itens/{itemId}/etapas/planejar")
     @Transactional
-    public List<Map<String,Object>> planejar(@PathVariable Integer itemId, @RequestBody PlanejamentoRequest r) {
+    public List<Map<String,Object>> planejar(@PathVariable Integer itemId, @RequestBody PlanejamentoRequest r, HttpServletRequest request) {
         Integer pedidoId = exigirItem(itemId);
         String pedidoStatus = jdbc.queryForObject("SELECT status FROM pedido WHERE id_pedido = ?", String.class, pedidoId);
         if (!Set.of("PENDENTE", "EM_PRODUCAO").contains(pedidoStatus))
@@ -41,7 +42,8 @@ public class ProducaoController {
             throw erro(HttpStatus.BAD_REQUEST, "Informe os três prazos.");
         if (r.prazoCorte().isAfter(r.prazoMontagem()) || r.prazoMontagem().isAfter(r.prazoAcabamento()))
             throw erro(HttpStatus.BAD_REQUEST, "Prazos devem seguir Corte → Montagem → Acabamento.");
-        exigirUsuarioAtivo(r.idResponsavel());
+        Integer responsavel = r.idResponsavel()==null ? (Integer)request.getAttribute("mw.usuarioId") : r.idResponsavel();
+        exigirUsuarioAtivo(responsavel);
         if (contar("SELECT count(*) FROM etapa_producao WHERE id_item = ?", itemId) != 0)
             throw erro(HttpStatus.CONFLICT, "Este item já possui etapas de produção.");
         for (var etapa : List.of("CORTE", "MONTAGEM", "ACABAMENTO")) {
@@ -53,18 +55,19 @@ public class ProducaoController {
             jdbc.update("""
                 INSERT INTO etapa_producao(nome_etapa, status, prazo, id_item, id_usuario)
                 VALUES (?, 'PENDENTE', ?, ?, ?)
-                """, etapa, prazo, itemId, r.idResponsavel());
+                """, etapa, prazo, itemId, responsavel);
         }
         return listar(itemId);
     }
 
     @PatchMapping("/api/etapas/{etapaId}/status")
     @Transactional
-    public Map<String,Object> atualizar(@PathVariable Integer etapaId, @RequestBody StatusRequest r) {
+    public Map<String,Object> atualizar(@PathVariable Integer etapaId, @RequestBody StatusRequest r, HttpServletRequest request) {
         Map<String,Object> etapa = obterEtapa(etapaId);
         if (r == null || r.status() == null || !Set.of("EM_ANDAMENTO", "CONCLUIDA").contains(r.status()))
             throw erro(HttpStatus.BAD_REQUEST, "Status permitido: EM_ANDAMENTO ou CONCLUIDA.");
-        exigirUsuarioAtivo(r.idUsuario());
+        Integer usuarioReal = (Integer)request.getAttribute("mw.usuarioId");
+        exigirUsuarioAtivo(usuarioReal);
         Integer itemId = ((Number)etapa.get("id_item")).intValue();
         Integer pedidoId = exigirItem(itemId);
         String pedidoStatus = jdbc.queryForObject("SELECT status FROM pedido WHERE id_pedido = ?", String.class, pedidoId);
@@ -104,7 +107,7 @@ public class ProducaoController {
         jdbc.update("""
             INSERT INTO historico_etapa(status_anterior, status_novo, id_etapa, id_usuario)
             VALUES (?, ?, ?, ?)
-            """, anterior, r.status(), etapaId, r.idUsuario());
+            """, anterior, r.status(), etapaId, usuarioReal);
         return obterEtapa(etapaId);
     }
 

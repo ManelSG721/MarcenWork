@@ -1,5 +1,5 @@
 /* MarcenWork — painéis e relatórios com consultas reais da Etapa 04.
-   Ainda não há autenticação: o painel do funcionário é visão geral, não pessoal. */
+   Dados reais; o funcionário consulta somente recursos autorizados pela API. */
 (async () => {
 'use strict';
 const {api,run,aviso,date,statusPedido,statusEtapa,statusEntrega}=window.MW;
@@ -9,8 +9,9 @@ const main=document.querySelector('main');
 const tr=(...values)=>{const r=document.createElement('tr');for(const v of values){const c=document.createElement('td');c.textContent=v??'—';c.className='py-3 px-3 text-sm';r.append(c);}return r;};
 const empty=(body,count=5,label='Nenhum registro encontrado.')=>{const r=tr(label);r.firstElementChild.colSpan=count;body?.append(r);};
 const label=(code,map)=>map[code]||code||'—';
-const getAll=async()=>await run(()=>Promise.all([
- api('/relatorios/resumo'),api('/pedidos'),api('/clientes'),api('/entregas')
+const getAll=async(includeOverdue=false)=>await run(()=>Promise.all([
+ api('/relatorios/resumo'),api('/pedidos'),api('/clientes'),api('/entregas'),
+ ...(includeOverdue?[api('/relatorios/pedidos-atrasados')]:[])
 ]));
 const caption=(el,code)=>{if(!el)return;const s=label(code,statusPedido);
   el.textContent=s;const done=['CONCLUIDO','CONCLUIDA','ENTREGUE','AGENDADA'].includes(code),error=['CANCELADA','CANCELADO','PROBLEMA_NA_ENTREGA'].includes(code);
@@ -72,16 +73,31 @@ if(screen===2){
 }
 
 if(screen===3){
- // Sem autenticação real, é proibido apresentar tarefas como atribuídas ao usuário logado.
- const headings=[...main.querySelectorAll('h2')];headings.forEach(h=>{
-   if(h.textContent.includes('Minhas etapas'))h.textContent='Etapas de produção (visão geral)';
-   if(h.textContent.includes('Minhas entregas'))h.textContent='Entregas (visão geral)';
- });
- main.querySelectorAll('table tbody').forEach(b=>b.replaceChildren());
- const data=await getAll();if(!data)return;
- const [,pedidos,clientes,entregas]=data;const names=new Map(clientes.map(c=>[c.idCliente,c.nome]));
+ const kpiValues=[...main.querySelectorAll('.font-display-kpi')];
+ kpiValues.forEach(value=>value.textContent='—');
+ const bodies=[...main.querySelectorAll('table tbody')];
+ bodies.forEach(body=>{body.replaceChildren();body.hidden=false;});
+ const alertHeading=[...main.querySelectorAll('h2')].find(h=>h.textContent.includes('Alertas'));
+ const alertCard=alertHeading?.parentElement;
+ const data=await getAll(true);
+ if(!data){
+   empty(bodies[0],6,'Dados de produção indisponíveis.');
+   empty(bodies[1],4,'Dados de entrega indisponíveis.');
+   const notice=document.createElement('p');notice.className='text-sm text-on-surface-variant';notice.textContent='Não foi possível carregar os alertas reais.';
+   alertCard?.append(notice);
+   return;
+ }
+ const [resumo,pedidos,clientes,entregas,atrasados]=data;
+ const names=new Map(clientes.map(c=>[c.idCliente,c.nome]));
  const orders=new Map(pedidos.map(p=>[p.idPedido,p]));
- const bodies=main.querySelectorAll('table tbody');
+ const openDeliveries=entregas.filter(e=>!['ENTREGUE','CANCELADA'].includes(e.status));
+ const metrics=[
+   Number(resumo.etapasPendentes||0)+Number(resumo.etapasEmAndamento||0),
+   openDeliveries.length,
+   Number(resumo.pedidosAtrasados||0),
+   Number(resumo.etapasConcluidas||0)
+ ];
+ metrics.forEach((value,index)=>{if(kpiValues[index])kpiValues[index].textContent=String(value);});
  const selected=pedidos.filter(p=>['PENDENTE','EM_PRODUCAO'].includes(p.status)).slice(0,8);
  let work=[];
  for(const p of selected){const items=await run(()=>api('/pedidos/'+p.idPedido+'/itens'));if(!items)continue;
@@ -91,17 +107,21 @@ if(screen===3){
  }
  work=work.slice(0,10);
  work.forEach(o=>{const row=tr('#'+o.pedido.idPedido,names.get(o.pedido.idCliente)||'—',o.etapa.nomeEtapa,date(o.etapa.prazo),label(o.etapa.status,statusEtapa));
-   const cell=document.createElement('td');const link=document.createElement('a');link.textContent='Ver';link.style.cssText='color:#7c4e2d;text-decoration:underline';
+   const cell=document.createElement('td');const link=document.createElement('a');link.textContent='Ver etapas';link.style.cssText='color:#7c4e2d;text-decoration:underline';
    link.href='14-acompanhamento-producao.html?itemId='+o.item.idItem;cell.append(link);row.append(cell);bodies[0]?.append(row);});
  if(!work.length)empty(bodies[0],6,'Nenhuma etapa pendente encontrada.');
- entregas.filter(e=>!['ENTREGUE','CANCELADA'].includes(e.status)).slice(0,10).forEach(e=>{
+ openDeliveries.slice(0,10).forEach(e=>{
    const row=tr('#'+e.idEntrega,names.get(orders.get(e.idPedido)?.idCliente)||'—',date(e.dataPrevista),label(e.status,statusEntrega));
    bodies[1]?.append(row);row.addEventListener('click',()=>location.assign('19-atualizacao-entrega.html?entregaId='+e.idEntrega));row.style.cursor='pointer';
  });
  if(!bodies[1]?.children.length)empty(bodies[1],4,'Nenhuma entrega em aberto.');
- const alerts=[...main.querySelectorAll('h2')].find(h=>h.textContent.includes('Alertas'));
- if(alerts){const card=alerts.closest('section')||alerts.parentElement?.parentElement;
-   if(card){[...card.querySelectorAll('li')].forEach(li=>li.remove());const note=document.createElement('p');note.textContent='Os dados exibidos são gerais; a atribuição por funcionário depende do login real.';note.className='text-sm text-neutral-500 mt-3';card.append(note);}
+ if(alertCard){
+   alertCard.querySelectorAll('p').forEach(p=>p.remove());
+   if(!atrasados.length){const note=document.createElement('p');note.textContent='Nenhum pedido atrasado no momento.';note.className='text-sm text-on-surface-variant';alertCard.append(note);}
+   atrasados.slice(0,5).forEach(pedido=>{const note=document.createElement('p');note.className='text-sm text-on-surface';
+     note.textContent=`Pedido #${pedido.idPedido} — ${pedido.cliente} — prazo ${date(pedido.prazoEntrega)}`;
+     alertCard.append(note);
+   });
  }
 }
 

@@ -1,9 +1,10 @@
-/* Integração das telas 04–19 com a API real. Sem autenticação: uso exclusivamente local.
+/* Integração das telas 04–19 com a API real. Autenticação e perfis via API. Uso local.
    Telas 01/20/21/22 permanecem demonstrativas. */
 (async () => {
 'use strict';
 const {api,byId,params,go,date,iso,text,click,aviso,fail,run,statusPedido,statusEtapa,statusEntrega,badge,td,empty,area,btn}=window.MW;
 const screen=Number(document.body.dataset.mwScreen||0);
+const funcionario=window.MWAuth?.usuario()?.perfil==='FUNCIONARIO';
 const idParam=(name)=>{const n=Number(params.get(name));return Number.isInteger(n)&&n>0?n:null;};
 const field=id=>byId(id)?.value?.trim()||'';
 const goPedido=id=>go('08-detalhes-pedido.html','?id='+id);
@@ -72,6 +73,7 @@ if(screen===4){
      const cells=tr.querySelectorAll('td');[('#'+c.idCliente),c.nome,c.telefone||'—',c.email||'—'].forEach((v,i)=>text(cells[i],v));
      const actions=cells[4];actions?.querySelectorAll('button').forEach(b=>{
        const action=(b.getAttribute('aria-label')||'').split(' ')[0];b.setAttribute('aria-label',action+' '+c.nome);
+       if(funcionario&&action!=='Visualizar'){b.hidden=true;return;}
        b.addEventListener('click',()=>run(async()=>{
          if(action==='Editar')go('05-cadastro-cliente.html','?id='+c.idCliente);
          if(action==='Visualizar')go('05-cadastro-cliente.html','?id='+c.idCliente+'&modo=visualizar');
@@ -100,7 +102,7 @@ if(screen===5){
  if(c)for(const [key,selector] of Object.entries(map)){const el=byId(selector);if(el)el.value=c[key]||'';}
  const h=[...document.querySelectorAll('h2')].find(x=>x.textContent.includes('Novo Cliente'));
  if(h)text(h,visual?'Visualizar Cliente':id?'Editar Cliente':'Novo Cliente');
- if(visual){for(const selector of Object.values(map)){const el=byId(selector);if(el)el.readOnly=true;}click('Salvar',e=>e?.preventDefault?.());document.querySelectorAll('button').filter(b=>b.textContent.trim()==='Salvar').forEach(b=>b.hidden=true);}
+ if(visual){for(const selector of Object.values(map)){const el=byId(selector);if(el)el.readOnly=true;}click('Salvar',e=>e?.preventDefault?.());[...document.querySelectorAll('button')].filter(b=>b.textContent.trim()==='Salvar').forEach(b=>b.hidden=true);}
  navBack('04-lista-clientes.html');tagCurrent('Clientes — formulário conectado à API (PostgreSQL).');
  if(!visual)click('Salvar',()=>run(async()=>{
    const form=document.querySelector('form');if(form&&!form.reportValidity())return;
@@ -125,7 +127,7 @@ if(screen===6){
      [('#'+p.idPedido),names.get(p.idCliente)||'#'+p.idCliente,date(p.dataPedido),date(p.prazoEntrega),fmtStatus(p.status,statusPedido)].forEach(v=>tr.append(td(v,'px-5 py-4 text-sm')));
      colorStatus(tr.children[4],p.status);
      const act=td('', 'px-4 py-2');act.append(btn('Ver',()=>goPedido(p.idPedido)));
-     if(['PENDENTE','EM_PRODUCAO'].includes(p.status))act.append(btn('Editar',()=>go('07-cadastro-edicao-pedido.html','?id='+p.idPedido)));
+     if(!funcionario&&['PENDENTE','EM_PRODUCAO'].includes(p.status))act.append(btn('Editar',()=>go('07-cadastro-edicao-pedido.html','?id='+p.idPedido)));
      tr.append(act);tbody.append(tr);
    }
    if(!list.length)empty(tbody,'Não há pedidos que correspondam ao filtro.',6);
@@ -139,7 +141,7 @@ if(screen===6){
 
 if(screen===7){
  const id=idParam('id'),cliente=byId('cliente');
- tagCurrent('Pedido real: selecione um cliente, informe prazo futuro e descrição. Usuário responsável temporário: ID 1 (sem login real).');
+ tagCurrent('Pedido real: selecione um cliente, informe prazo futuro e descrição. Usuário responsável identificado pelo login.');
  const clientes=await run(()=>api('/clientes'));if(!clientes)return;
  cliente.replaceChildren(new Option('Selecione um cliente...',''));
  clientes.forEach(c=>cliente.add(new Option(c.nome, String(c.idCliente))));
@@ -152,7 +154,7 @@ if(screen===7){
  click('Salvar pedido',()=>run(async()=>{
    const desc=field('descricao');if(!cliente.value||!desc){aviso('Informe cliente e descrição.',true);return;}
    const deadline=iso(field('prazo-entrega'));
-   const body={descricao:desc,prazoEntrega:deadline};if(!id){body.idCliente=Number(cliente.value);body.idUsuario=1;}
+   const body={descricao:desc,prazoEntrega:deadline};if(!id){body.idCliente=Number(cliente.value);body.idUsuario=window.MWAuth?.usuario()?.idUsuario;}
    const result=await api(id?'/pedidos/'+id:'/pedidos',{method:id?'PUT':'POST',body});
    aviso('Pedido salvo com ID '+result.idPedido);goPedido(result.idPedido);
  }));
@@ -172,16 +174,28 @@ if(screen===8){
    itens.forEach((item,i)=>{const tr=document.createElement('tr');tr.className='border-b border-gray-100';
      [i+1,item.nome,item.tipoMovel,item.descricao||item.caracteristicas||'—'].forEach(v=>tr.append(td(v)));
      const a=td('');
-     a.append(btn('Medidas',()=>goItem(id,item.idItem)));
-     a.append(btn('Materiais',()=>go('10-estimativa-materiais.html','?itemId='+item.idItem)));
-     a.append(btn('Produção',()=>go('13-planejamento-producao.html','?itemId='+item.idItem)));
+     if(!funcionario){
+       a.append(btn('Medidas',()=>goItem(id,item.idItem)));
+       a.append(btn('Materiais',()=>go('10-estimativa-materiais.html','?itemId='+item.idItem)));
+     }
+     a.append(btn('Produção',()=>go(funcionario?'14-acompanhamento-producao.html':'13-planejamento-producao.html','?itemId='+item.idItem)));
      tr.append(a);tbody.append(tr);
    });if(!itens.length)empty(tbody,'Ainda não há móveis neste pedido. Clique em Adicionar Item.',5);
  }
  // Os cartões de status iniciais continham um exemplo fixo; substitua por informação confiável.
+ // Exibir a situação real da entrega, sem manter o aviso fictício após a conclusão.
+ const faixaEntrega=[...document.querySelectorAll('span')].find(el=>el.textContent.trim()==='Status de Entrega:');
+ const valorEntrega=faixaEntrega?.parentElement?.querySelector('span.font-medium');
+ if(valorEntrega){
+   let estado='Sem entrega cadastrada';
+   try{const entrega=await api('/pedidos/'+id+'/entrega');estado=fmtStatus(entrega.status,statusEntrega);}
+   catch(e){if(pedido.status==='ENTREGUE')estado='Entregue';else if(pedido.status==='CONCLUIDO')estado='Pronto para agendamento';else estado='Aguardando a produção';}
+   valorEntrega.textContent=estado;
+   colorStatus(valorEntrega,pedido.status==='ENTREGUE'?'ENTREGUE':pedido.status);
+ }
  const statusBox=document.querySelector('[data-purpose="order-details-tabs"] .rounded-xl.border');
  if(statusBox){const badges=statusBox.querySelectorAll('span.inline-flex');badges.forEach(b=>b.remove());}
- if(['PENDENTE','EM_PRODUCAO'].includes(pedido.status)){
+ if(!funcionario&&['PENDENTE','EM_PRODUCAO'].includes(pedido.status)){
    const action=document.querySelector('[data-purpose="order-details-tabs"] .p-4.rounded-xl');
    action?.append(btn('Concluir produção do pedido',()=>run(async()=>{
      if(!confirm('Concluir o pedido? É necessário que Corte, Montagem e Acabamento estejam finalizados em TODOS os móveis.'))return;
@@ -189,6 +203,10 @@ if(screen===8){
    })));
  }
  navBack('06-lista-pedidos.html');click('Adicionar Item',()=>goItem(id));click('Editar Pedido',()=>go('07-cadastro-edicao-pedido.html','?id='+id));
+ // Evita ações duplicadas: Produção e Materiais permanecem em cada linha de móvel.
+ document.querySelectorAll('[data-purpose="order-details-tabs"] nav button').forEach(b=>{
+   if(['Produção','Materiais'].includes(b.textContent.trim()))b.remove();
+ });
  const tabs={ 'Produção':()=>{if(!itens.length){aviso('Cadastre um item antes de planejar a produção.',true);return;}go('13-planejamento-producao.html','?itemId='+itens[0].idItem);},
  'Materiais':()=>{if(!itens.length)return aviso('Cadastre o móvel primeiro.',true);go('10-estimativa-materiais.html','?itemId='+itens[0].idItem);},
  'Histórico':()=>{if(!itens.length)return aviso('Cadastre o móvel primeiro.',true);go('16-historico-producao.html','?itemId='+itens[0].idItem);},
@@ -257,6 +275,7 @@ if(screen===11){
      [m.idMaterial,m.nome,m.tipo,m.unidadeMedida].forEach((v,i)=>text(cells[i],v));
      const buttons=cells[4]?.querySelectorAll('button')||[];buttons.forEach(b=>{
        const a=(b.getAttribute('aria-label')||'').split(' ')[0];b.setAttribute('aria-label',a+' '+m.nome);
+       if(funcionario){b.hidden=true;return;}
        b.addEventListener('click',()=>run(async()=>{
          if(a==='Editar')go('12-cadastro-edicao-material.html','?id='+m.idMaterial);
          if(a==='Excluir'){
@@ -293,6 +312,7 @@ if(screen===12){
    await api(id?'/materiais/'+id:'/materiais',{method:id?'PUT':'POST',body});go('11-lista-materiais.html');
  });
  document.querySelector('form')?.addEventListener('submit',e=>{e.preventDefault();save();});
+
 }
 if(screen===10){
  const itemId=idParam('itemId');
@@ -409,7 +429,8 @@ if(screen===14){
    });if(!etapas.length)empty(tbody,'Ainda não há etapas. Abra o planejamento da produção.',7);
  }
  navBack('08-detalhes-pedido.html?id='+item.idPedido);
- const main=document.querySelector('main');const link=btn('Planejar / Ver Etapas',()=>go('13-planejamento-producao.html','?itemId='+itemId));main?.prepend(link);
+ const main=document.querySelector('main');
+ if(!funcionario)main?.prepend(btn('Planejar / Ver Etapas',()=>go('13-planejamento-producao.html','?itemId='+itemId)));
 }
 
 if(screen===15){
@@ -432,7 +453,7 @@ if(screen===15){
  sel.disabled=allowed.length===0;const saveBtn=document.querySelector('[data-mw-action="salvar-etapa"]');if(saveBtn)saveBtn.disabled=allowed.length===0;
  document.querySelectorAll('[data-mw-action="voltar-producao"]').forEach(b=>b.addEventListener('click',()=>go('14-acompanhamento-producao.html','?itemId='+itemId)));
  saveBtn?.addEventListener('click',()=>run(async()=>{
-   await api('/etapas/'+etapaId+'/status',{method:'PATCH',body:{status:sel.value,idUsuario:1,observacao:field('observacoes')}});
+   await api('/etapas/'+etapaId+'/status',{method:'PATCH',body:{status:sel.value,idUsuario:window.MWAuth?.usuario()?.idUsuario,observacao:field('observacoes')}});
    go('14-acompanhamento-producao.html','?itemId='+itemId);
  }));
 }
@@ -557,6 +578,21 @@ if(screen===19){
  const allowed={PENDENTE:['AGENDADA','CANCELADA'],AGENDADA:['EM_TRANSPORTE','CANCELADA'],EM_TRANSPORTE:['ENTREGUE','PROBLEMA_NA_ENTREGA'],PROBLEMA_NA_ENTREGA:['EM_TRANSPORTE','CANCELADA']};
  const sel=byId('status');sel.replaceChildren();(allowed[status]||[]).forEach(code=>sel.add(new Option(statusEntrega[code],code)));
  if(!sel.options.length){sel.add(new Option(statusEntrega[status]||status,status));sel.disabled=true;}
+ // O histórico de entregas agora tem acesso próprio; não confundir com o histórico de produção.
+ const historicoButton=btn('Histórico da entrega',()=>run(async()=>{
+   const linhas=await api('/entregas/'+entregaId+'/historico');
+   const modal=document.createElement('dialog');modal.style.cssText='border:1px solid #e6ddd6;border-radius:14px;width:min(95vw,760px);max-height:80vh;overflow:auto;padding:24px;background:white;box-shadow:0 15px 55px #0003';
+   const heading=document.createElement('h2');heading.textContent='Histórico da entrega #'+entregaId;heading.style.cssText='font-size:18px;font-weight:bold;margin-bottom:12px';
+   const help=document.createElement('p');help.textContent='Alterações registradas após a implantação do histórico; registros antigos podem ter apenas um estado inicial.';help.style.cssText='font-size:12px;color:#666;margin-bottom:14px';
+   const tabela=document.createElement('table');tabela.style.cssText='width:100%;border-collapse:collapse;text-align:left;font-size:12px';
+   const header=document.createElement('tr');['Data','Anterior','Novo','Usuário','Observação'].forEach(t=>{const th=document.createElement('th');th.textContent=t;th.style.cssText='padding:7px;border-bottom:1px solid #ddd';header.append(th);});tabela.append(header);
+   for(const h of linhas){const tr=document.createElement('tr');const d=h.dataAlteracao?new Date(h.dataAlteracao).toLocaleString('pt-BR'):'—';
+     [d,h.statusAnterior,h.statusNovo,h.usuario||'Não informado',h.observacao||'—'].forEach(t=>{const cell=document.createElement('td');cell.textContent=t||'—';cell.style.cssText='padding:8px;border-bottom:1px solid #eee';tr.append(cell);});tabela.append(tr);}
+   if(!linhas.length){const empty=document.createElement('p');empty.textContent='Nenhuma alteração registrada.';modal.append(empty);}
+   const fechar=btn('Fechar',()=>{modal.close();modal.remove();});
+   modal.append(heading,help,tabela,fechar);document.body.append(modal);modal.showModal();
+ }));
+ const head=document.querySelector('main h1,main h2');head?.parentElement?.append(historicoButton);
  navBack('17-lista-entregas.html');click('Salvar atualização',()=>run(async()=>{
    if(sel.disabled)return aviso('Entrega finalizada; não há transições disponíveis.',true);
    if(sel.value==='CANCELADA'&&!confirm('ATENÇÃO: cancelar esta entrega bloqueará novas atualizações. Deseja realmente cancelar?'))return;

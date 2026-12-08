@@ -1,4 +1,4 @@
-/* MarcenWork — acesso à API REST local. NÃO há autenticação nesta versão.
+/* MarcenWork — acesso à API REST local autenticada na Etapa 5.
    Iniciar o backend no localhost:8080 e abrir as telas via Live Server (porta 5500). */
 (() => {
  'use strict';
@@ -11,7 +11,10 @@
        opt.headers={...(opt.headers||{}),'Content-Type':'application/json'};
        opt.body=JSON.stringify(opt.body);
      }
+     const sessao=window.MWAuth?.token();
+     if(sessao)opt.headers={...(opt.headers||{}),Authorization:'Bearer '+sessao};
      response=await fetch(base+path, opt);
+     if(response.status===401){window.MWAuth?.sairLocal();window.location.replace('01-login.html');throw Error('Sessão expirada. Faça login novamente.');}
    } catch (_) { throw Error('Não foi possível acessar a API. Verifique o backend (porta 8080) e o Live Server (porta 5500).'); }
    if (response.status===204)return null;
    let content;const raw=await response.text();
@@ -49,6 +52,6 @@
    const el=document.createElement('div');el.className='mw-api-context';el.style.cssText='background:#fff;border:1px solid #e8e1db;border-radius:9px;padding:12px 16px;margin:0 0 17px;color:#513d2e;font:14px Arial';el.textContent=heading;main.prepend(el);return el;};
  const btn=(title,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.style.cssText='background:#785034;color:white;border:none;border-radius:6px;padding:6px 11px;margin:2px;cursor:pointer;font-size:12px';b.addEventListener('click',fn);return b;};
  const pending=(reason)=>{area('Módulo ainda demonstrativo: '+reason+'. O acesso seguro e a persistência completa serão concluídos em etapas posteriores.');};
- const currentUserId=1; // V2 cria um usuário de referência. Não equivale a login/autenticação.
+ const currentUserId=window.MWAuth?.usuario()?.idUsuario || null;
  window.MW={api,byId,params,go,date,iso,text,click,aviso,fail,run,statusPedido,statusEtapa,statusEntrega,badge,td,empty,area,btn,pending,currentUserId};
 })();

@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.net.URI;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
 import java.util.*;
 
@@ -37,10 +38,10 @@ public class PedidoController {
 
     @PostMapping
     @Transactional
-    public ResponseEntity<PedidoResponse> criar(@Valid @RequestBody PedidoRequest request) {
+    public ResponseEntity<PedidoResponse> criar(@Valid @RequestBody PedidoRequest request, HttpServletRequest http) {
         Cliente c = clientes.findById(request.idCliente()).orElseThrow(() ->
             new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente não encontrado."));
-        Usuario u = usuarios.findById(request.idUsuario()).orElseThrow(() ->
+        Usuario u = usuarios.findById((Integer) http.getAttribute("mw.usuarioId")).orElseThrow(() ->
             new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado."));
         if (!Boolean.TRUE.equals(u.getAtivo())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Usuário inativo.");
