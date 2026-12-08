@@ -1,0 +1,358 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Atualização de Etapa de Produção — MarcenWork</title>
+<!-- Google Fonts: Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration verbatim -->
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed": "#ffdcc6",
+            "on-surface-variant": "#51443c",
+            "on-secondary-fixed": "#2f1500",
+            "tertiary-fixed": "#91f8b8",
+            "on-error-container": "#93000a",
+            "surface-container-highest": "#e4e2df",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#ffb77d",
+            "outline": "#83746b",
+            "on-tertiary-fixed": "#002110",
+            "secondary-container": "#fe932c",
+            "surface-container-low": "#f5f3f0",
+            "tertiary": "#004c2b",
+            "error": "#ba1a1a",
+            "inverse-surface": "#30312f",
+            "surface-dim": "#dbdad7",
+            "on-primary-fixed": "#311400",
+            "surface-variant": "#e4e2df",
+            "inverse-primary": "#f7b990",
+            "on-surface": "#1b1c1a",
+            "on-primary": "#ffffff",
+            "surface-container": "#efeeeb",
+            "tertiary-container": "#00663b",
+            "on-secondary-container": "#663500",
+            "on-background": "#1b1c1a",
+            "error-container": "#ffdad6",
+            "surface-container-high": "#eae8e5",
+            "primary-fixed-dim": "#f7b990",
+            "primary-container": "#7c4e2d",
+            "outline-variant": "#d6c3b8",
+            "on-secondary-fixed-variant": "#6e3900",
+            "on-tertiary": "#ffffff",
+            "surface-bright": "#fbf9f6",
+            "on-tertiary-container": "#7de4a5",
+            "on-tertiary-fixed-variant": "#00522f",
+            "surface-tint": "#825332",
+            "inverse-on-surface": "#f2f0ed",
+            "primary": "#613718",
+            "tertiary-fixed-dim": "#74db9d",
+            "secondary-fixed": "#ffdcc3",
+            "on-primary-container": "#ffc39d",
+            "on-primary-fixed-variant": "#673c1d",
+            "surface-container-lowest": "#ffffff",
+            "background": "#fbf9f6",
+            "on-error": "#ffffff",
+            "surface": "#fbf9f6",
+            "secondary": "#904d00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "gutter": "1.25rem",
+            "margin-desktop": "2rem",
+            "margin-tablet": "1.5rem",
+            "space-2xl": "2.5rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem",
+            "margin": "1rem",
+            "gutter-desktop": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-xl-mobile": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "caption": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-xl": ["Inter"],
+            "body-lg": ["Inter"],
+            "display-kpi": ["Inter"]
+          },
+          "fontSize": {
+            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-xl-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "caption": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "display-kpi": ["36px", { "lineHeight": "42px", "letterSpacing": "-0.03em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body data-mw-screen="15" class="bg-background text-on-surface min-h-screen flex antialiased selection:bg-primary-fixed selection:text-primary">
+<!-- BARRA LATERAL (SideNavBar) -->
+<aside class="fixed left-0 top-0 bottom-0 w-60 z-40 flex flex-col justify-between p-4 bg-surface-container-lowest border-r border-surface-container shadow-sm">
+<!-- Topo da Sidebar: Identificação & Navegação Principal -->
+<div class="flex flex-col gap-6">
+<!-- Marca & Subtexto -->
+<div class="px-2 pt-2">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<rect height="7" width="7" x="3" y="3"></rect>
+<rect height="7" width="7" x="14" y="3"></rect>
+<rect height="7" width="7" x="14" y="14"></rect>
+<rect height="7" width="7" x="3" y="14"></rect>
+</svg>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tight leading-none">MarcenWork</h1>
+<p class="font-caption text-caption text-outline tracking-wider mt-0.5">GESTÃO PARA MARCENARIAS</p>
+</div>
+</div>
+</div>
+<!-- Links de Navegação com Produção Ativo -->
+<nav aria-label="Navegação Principal" class="flex flex-col gap-1.5">
+<!-- Início -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md" href="#">
+<svg class="w-5 h-5 text-outline" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<rect height="9" width="7" x="3" y="3"></rect>
+<rect height="5" width="7" x="14" y="3"></rect>
+<rect height="9" width="7" x="14" y="12"></rect>
+<rect height="5" width="7" x="3" y="16"></rect>
+</svg>
+<span>Início</span>
+</a>
+<!-- Pedidos -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md" href="#">
+<svg class="w-5 h-5 text-outline" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+<path d="m3.3 7 8.7 5 8.7-5"></path>
+<path d="M12 22V12"></path>
+</svg>
+<span>Pedidos</span>
+</a>
+<!-- Produção (Ativo Conforme Imagem) -->
+<a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-surface-container text-primary font-label-md font-semibold" href="#">
+<svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M6 18h12"></path>
+<path d="M3 21h18"></path>
+<path d="M19 10v4"></path>
+<path d="M10 2v2"></path>
+<path d="M7 6l3.5 3.5"></path>
+<path d="M17 6l-3.5 3.5"></path>
+<rect height="5" rx="1" width="8" x="8" y="13"></rect>
+</svg>
+<span>Produção</span>
+</a>
+<!-- Entregas -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md" href="#">
+<svg class="w-5 h-5 text-outline" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path>
+<path d="M15 18H9"></path>
+<path d="M19 18h2a1 1 0 0 0 1-1v-5.2a2 2 0 0 0-.6-1.4L18.8 8A2 2 0 0 0 17.4 7.4H14"></path>
+<circle cx="17" cy="18" r="2"></circle>
+<circle cx="7" cy="18" r="2"></circle>
+</svg>
+<span>Entregas</span>
+</a>
+</nav>
+</div>
+<!-- Rodapé da Sidebar: Sair -->
+<div class="border-t border-surface-container pt-4">
+<button class="flex items-center gap-3 px-3 py-2 w-full rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md">
+<svg class="w-5 h-5 text-outline" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+<polyline points="16 17 21 12 16 7"></polyline>
+<line x1="21" x2="9" y1="12" y2="12"></line>
+</svg>
+<span>Sair</span>
+</button>
+</div>
+</aside>
+<!-- ÁREA DE CONTEÚDO PRINCIPAL -->
+<main class="ml-60 flex-1 px-8 py-8 max-w-5xl">
+<!-- Cabeçalho da Página com Título e Botão Voltar -->
+<header class="flex items-center justify-between mb-8">
+<h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">
+        Atualização de Etapa de Produção
+      </h2>
+<button class="inline-flex items-center gap-2 px-4 py-2 bg-surface-container-lowest border border-outline-variant rounded-xl font-label-md text-on-surface hover:bg-surface-container-low hover:border-outline transition-colors duration-150 shadow-sm" data-mw-action="voltar-producao">
+<svg class="w-4 h-4 text-on-surface" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<line x1="19" x2="5" y1="12" y2="12"></line>
+<polyline points="12 19 5 12 12 5"></polyline>
+</svg>
+<span>Voltar</span>
+</button>
+</header>
+<!-- Card 1: Identificação Rápida da Etapa Selecionada -->
+<section class="bg-surface-container-lowest border border-[#EBE6DF] rounded-xl px-7 py-5 mb-6 shadow-sm">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 divide-y md:divide-y-0 md:divide-x divide-surface-container">
+<!-- Pedido -->
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm text-on-surface-variant mb-1">Pedido:</span>
+<span class="font-headline-sm text-headline-sm font-semibold text-on-surface">#1024</span>
+</div>
+<!-- Item (Móvel) -->
+<div class="flex flex-col md:pl-6 pt-3 md:pt-0">
+<span class="font-body-sm text-body-sm text-on-surface-variant mb-1">Item (móvel):</span>
+<span class="font-headline-sm text-headline-sm font-semibold text-on-surface">Armário Aéreo</span>
+</div>
+<!-- Etapa Selecionada -->
+<div class="flex flex-col md:pl-6 pt-3 md:pt-0">
+<span class="font-body-sm text-body-sm text-on-surface-variant mb-1">Etapa selecionada:</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Montagem</span>
+</div>
+</div>
+</section>
+<!-- Card 2: Formulário "Dados da etapa" -->
+<section class="bg-surface-container-lowest border border-[#EBE6DF] rounded-xl p-7 shadow-sm mb-6">
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-6 font-semibold">
+        Dados da etapa
+      </h3>
+<form class="space-y-6" id="stageUpdateForm">
+<!-- Linha 1: Responsável, Prazo, Data de Início -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+<!-- Responsável -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-2 font-medium" for="responsavel">
+              Responsável
+            </label>
+<input class="w-full h-11 px-3.5 rounded-lg border border-[#DFD9D0] bg-[#FCFBF9] text-on-surface font-body-md text-body-md placeholder:text-outline-variant focus:border-primary-container focus:ring-1 focus:ring-primary-container focus:outline-none transition-colors" id="responsavel" name="responsavel" placeholder="Ex: Carlos Mendes" type="text" value="Batista">
+</div>
+<!-- Prazo -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-2 font-medium" for="prazo">
+              Prazo
+            </label>
+<input class="w-full h-11 px-3.5 rounded-lg border border-[#DFD9D0] bg-[#FCFBF9] text-on-surface font-body-md text-body-md focus:border-primary-container focus:ring-1 focus:ring-primary-container focus:outline-none transition-colors" id="prazo" name="prazo" type="text" value="12/11/2026">
+</div>
+<!-- Data de Início -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-2 font-medium" for="dataInicio">
+              Data de Início
+            </label>
+<input class="w-full h-11 px-3.5 rounded-lg border border-[#DFD9D0] bg-[#FCFBF9] text-on-surface font-body-md text-body-md focus:border-primary-container focus:ring-1 focus:ring-primary-container focus:outline-none transition-colors" id="dataInicio" name="dataInicio" type="text" value="04/11/2026">
+</div>
+</div>
+<!-- Linha 2: Status atual & Novo Status* -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+<!-- Status atual (Somente Leitura) -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-2 font-medium">
+              Status atual
+            </label>
+<div class="w-full h-11 px-3.5 rounded-lg border border-[#DFD9D0] bg-[#FAF8F5] flex items-center gap-2 cursor-not-allowed select-none">
+<span class="w-2 h-2 rounded-full bg-[#D97706] inline-block"></span>
+<span class="font-body-md text-body-md text-on-surface-variant font-medium">Em andamento</span>
+</div>
+</div>
+<!-- Novo Status* (Dropdown) -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-2 font-medium" for="novoStatus">
+              Novo Status*
+            </label>
+<div class="relative">
+<select class="w-full h-11 px-3.5 pr-10 rounded-lg border border-[#DFD9D0] bg-[#FCFBF9] text-on-surface font-body-md text-body-md appearance-none focus:border-primary-container focus:ring-1 focus:ring-primary-container focus:outline-none transition-colors cursor-pointer" id="novoStatus" name="novoStatus">
+<option selected="" value="concluida">Concluída</option>
+<option value="em_andamento">Em andamento</option>
+
+
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-outline">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<polyline points="6 9 12 15 18 9"></polyline>
+</svg>
+</div>
+</div>
+</div>
+<!-- Data de Conclusão -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-2 font-medium" for="dataConclusao">
+              Data de Conclusão
+            </label>
+<input class="w-full h-11 px-3.5 rounded-lg border border-[#DFD9D0] bg-[#FAF8F5] text-on-surface-variant font-body-md text-body-md placeholder:text-outline-variant cursor-not-allowed select-none transition-colors" id="dataConclusao" name="dataConclusao" placeholder="Preenchida automaticamente ao concluir" readonly="" disabled="" type="text" value="">
+<span class="block font-caption text-caption text-outline mt-1">Registrada automaticamente ao salvar como Concluída</span>
+</div>
+</div>
+<!-- Linha 3: Observações -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-2 font-medium" for="observacoes">
+            Observações
+          </label>
+<textarea class="w-full p-3.5 rounded-lg border border-[#DFD9D0] bg-[#FCFBF9] text-on-surface font-body-md text-body-md placeholder:text-outline-variant focus:border-primary-container focus:ring-1 focus:ring-primary-container focus:outline-none transition-colors resize-y" id="observacoes" name="observacoes" placeholder="Ex: Montagem finalizada e conferida" rows="3">Montagem estrutural e fixação de corrediças concluídas</textarea>
+</div>
+</form>
+</section>
+<!-- Card 3: Caixa de Informação / Regra de Negócio -->
+<div class="bg-[#F5EFEB] border border-[#E7DFD5] rounded-xl p-4 mb-8 flex items-start gap-3.5">
+<div class="flex-shrink-0 text-[#7C4E2D] mt-0.5">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<line x1="12" x2="12" y1="16" y2="12"></line>
+<line x1="12" x2="12.01" y1="8" y2="8"></line>
+</svg>
+</div>
+<div>
+<p class="font-body-md text-body-md font-semibold text-[#4A3D34]">Ao concluir, o sistema registra a data de conclusão no histórico.</p>
+<p class="font-body-sm text-body-sm text-[#70645B] mt-0.5">
+          A etapa seguinte só pode começar após a conclusão da anterior.
+        </p>
+</div>
+</div>
+<!-- Botões de Ação Centralizados no Rodapé -->
+<div class="flex items-center justify-center gap-4 pt-2">
+<!-- Botão Primário Salvar -->
+<button class="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-[#7C4E2D] hover:bg-[#653D20] text-white rounded-lg font-label-md text-label-md font-semibold transition-all duration-150 shadow-sm active:scale-95" data-mw-action="salvar-etapa" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+<polyline points="17 21 17 13 7 13 7 21"></polyline>
+<polyline points="7 3 7 8 15 8"></polyline>
+</svg>
+<span>Salvar</span>
+</button>
+<!-- Botão Secundário Cancelar -->
+<button class="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-surface-container-lowest hover:bg-[#FAF7F2] text-[#4A3D34] border border-[#D8D1C7] hover:border-[#C8BFB2] rounded-lg font-label-md text-label-md font-medium transition-all duration-150 active:scale-95" data-mw-action="voltar-producao" type="button">
+<svg class="w-4 h-4 text-[#83746B]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+<line x1="18" x2="6" y1="6" y2="18"></line>
+<line x1="6" x2="18" y1="6" y2="18"></line>
+</svg>
+<span>Cancelar</span>
+</button>
+</div>
+</main>
+
+
+
+<script src="assets/js/navegacao-demo.js"></script>
+<script src="assets/js/integracao-lote03.js"></script>
+</body></html>

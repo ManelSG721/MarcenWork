@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MarcenWork - Cadastro/Edição de Clientes</title>
+<!-- Tailwind CSS CDN com plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Configuração personalizada Tailwind -->
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              brown: '#754b2d',
+              'brown-hover': '#633e24',
+              'active-bg': '#f2e8dc',
+              'active-text': '#5a3821',
+              bg: '#fbf9f6',
+              sidebar: '#ffffff'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<!-- Estilos complementares estruturais -->
+<style data-purpose="custom-layout">
+    body {
+      background-color: #fbf9f6;
+      color: #1f2937;
+    }
+    input::placeholder {
+      color: #9ca3af;
+    }
+  </style>
+</head>
+<body data-mw-screen="05" class="min-h-screen bg-[#fbf9f6] flex flex-row antialiased select-none">
+<!-- BEGIN: Sidebar -->
+<aside class="w-60 bg-white border-r border-[#ece8e3] flex flex-col justify-between shrink-0 min-h-screen" data-purpose="sidebar">
+<!-- Top Navigation Links -->
+<div class="p-4 pt-6">
+<nav aria-label="Menu Principal" class="space-y-1">
+<!-- Início -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-[#555] hover:bg-[#faf7f3] transition-colors font-medium text-[15px]" href="#">
+<svg class="w-5 h-5 stroke-[1.75] text-[#666]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Início</span>
+</a>
+<!-- Clientes (Ativo) -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-lg bg-[#f4ebe1] text-[#4f321d] font-semibold text-[15px] shadow-sm transition-colors" href="#">
+<svg class="w-5 h-5 stroke-[1.8] text-[#4f321d]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Clientes</span>
+</a>
+<!-- Pedidos -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-[#555] hover:bg-[#faf7f3] transition-colors font-medium text-[15px]" href="#">
+<svg class="w-5 h-5 stroke-[1.75] text-[#666]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25zM6.75 12h.008v.008H6.75V12zm0 3h.008v.008H6.75V15zm0 3h.008v.008H6.75V18z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Pedidos</span>
+</a>
+<!-- Produção -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-[#555] hover:bg-[#faf7f3] transition-colors font-medium text-[15px]" href="#">
+<svg class="w-5 h-5 stroke-[1.75] text-[#666]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.05a4.5 4.5 0 004.486-6.32l-3.232 3.232a.75.75 0 01-1.06 0l-2.122-2.122a.75.75 0 010-1.06l3.232-3.232a4.5 4.5 0 00-6.32 4.486c.138.58.114 1.193-.05 1.743z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Produção</span>
+</a>
+<!-- Entregas -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-[#555] hover:bg-[#faf7f3] transition-colors font-medium text-[15px]" href="#">
+<svg class="w-5 h-5 stroke-[1.75] text-[#666]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.25V3.75c0-.621-.504-1.125-1.125-1.125H2.25C1.629 2.625 1.125 3.129 1.125 3.75v10.5c0 .621.504 1.125 1.125 1.125h12.375" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Entregas</span>
+</a>
+<!-- Materiais -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-[#555] hover:bg-[#faf7f3] transition-colors font-medium text-[15px]" href="#">
+<svg class="w-5 h-5 stroke-[1.75] text-[#666]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Materiais</span>
+</a>
+<!-- Relatórios -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-[#555] hover:bg-[#faf7f3] transition-colors font-medium text-[15px]" href="#">
+<svg class="w-5 h-5 stroke-[1.75] text-[#666]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Relatórios</span>
+</a>
+<!-- Usuários -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-[#555] hover:bg-[#faf7f3] transition-colors font-medium text-[15px]" href="#">
+<svg class="w-5 h-5 stroke-[1.75] text-[#666]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Usuários</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Action (Sair) -->
+<div class="p-4 border-t border-[#f0ede8] mb-2">
+<a class="flex items-center gap-3 px-4 py-2 text-[#555] hover:text-red-700 transition-colors font-medium text-[15px]" href="#">
+<svg class="w-5 h-5 stroke-[1.75]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Sair</span>
+</a>
+</div>
+</aside>
+<!-- END: Sidebar -->
+<!-- BEGIN: MainContent -->
+<main class="flex-1 p-8 lg:p-10 max-w-[1200px] overflow-y-auto" data-purpose="main-content">
+<!-- Header Title Section -->
+<div class="mb-7" data-purpose="header-section">
+<div class="flex items-center gap-2.5 text-[#1e2329]">
+<svg class="w-7 h-7 stroke-[1.8] text-[#2b2b2b]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<h1 class="text-[28px] font-bold tracking-tight text-[#1a1c1e]">Clientes</h1>
+</div>
+<p class="text-[13.5px] text-[#787b80] mt-0.5 font-normal">Cadastro/Edição de Clientes</p>
+</div>
+<!-- Main Card Container -->
+<div class="bg-white rounded-2xl border border-[#e8e4df] shadow-[0_2px_8px_rgba(0,0,0,0.02)] overflow-hidden" data-purpose="client-form-card">
+<!-- Card Sub-header -->
+<div class="px-8 py-5 border-b border-[#f0ece7]">
+<h2 class="text-base font-semibold text-[#1a1c1e]">Novo Cliente</h2>
+</div>
+<!-- Form Content -->
+<form class="p-8 space-y-6" data-purpose="client-form" onsubmit="event.preventDefault();">
+<!-- Two Column Grid for Main Personal Details -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+<!-- Nome Completo -->
+<div class="space-y-2">
+<label class="block text-[14px] font-medium text-[#2d3138]" for="nome-completo">Nome Completo</label>
+<input class="w-full h-11 px-4 rounded-xl border border-[#dedad5] text-sm text-[#1f2937] focus:border-[#754b2d] focus:ring-1 focus:ring-[#754b2d] focus:outline-none transition-colors" id="nome-completo" name="nome-completo" required="" placeholder="" type="text"/>
+</div>
+<!-- CPF -->
+<div class="space-y-2">
+<label class="block text-[14px] font-medium text-[#2d3138]" for="cpf">CPF</label>
+<input class="w-full h-11 px-4 rounded-xl border border-[#dedad5] text-sm text-[#1f2937] focus:border-[#754b2d] focus:ring-1 focus:ring-[#754b2d] focus:outline-none transition-colors" id="cpf" name="cpf" placeholder="" type="text"/>
+</div>
+<!-- Telefone -->
+<div class="space-y-2">
+<label class="block text-[14px] font-medium text-[#2d3138]" for="telefone">Telefone</label>
+<input class="w-full h-11 px-4 rounded-xl border border-[#dedad5] text-sm text-[#1f2937] focus:border-[#754b2d] focus:ring-1 focus:ring-[#754b2d] focus:outline-none transition-colors" id="telefone" name="telefone" placeholder="" type="tel"/>
+</div>
+<!-- E-mail -->
+<div class="space-y-2">
+<label class="block text-[14px] font-medium text-[#2d3138]" for="email">E-mail</label>
+<input class="w-full h-11 px-4 rounded-xl border border-[#dedad5] text-sm text-[#1f2937] focus:border-[#754b2d] focus:ring-1 focus:ring-[#754b2d] focus:outline-none transition-colors" id="email" name="email" placeholder="" type="email"/>
+</div>
+</div>
+<!-- Full Width Column: Endereço -->
+<div class="space-y-2">
+<label class="block text-[14px] font-medium text-[#2d3138]" for="endereco">Endereço</label>
+<input class="w-full h-11 px-4 rounded-xl border border-[#dedad5] text-sm text-[#1f2937] focus:border-[#754b2d] focus:ring-1 focus:ring-[#754b2d] focus:outline-none transition-colors" id="endereco" name="endereco" placeholder="" type="text"/>
+</div>
+</form>
+<!-- Action Footer with Buttons -->
+<div class="px-8 py-5 border-t border-[#f0ece7] flex items-center justify-center gap-3.5 bg-white" data-purpose="form-actions">
+<!-- Salvar Button -->
+<button class="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-[#7c4e2d] hover:bg-[#684124] text-white text-sm font-medium transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#7c4e2d]" type="button">
+<svg class="w-4 h-4 text-white" fill="currentColor" viewbox="0 0 24 24">
+<path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"></path>
+</svg>
+<span>Salvar</span>
+</button>
+<!-- Cancelar Button -->
+<button class="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-white border border-[#dedad5] hover:bg-[#faf8f6] text-[#4b4e54] text-sm font-medium transition-colors focus:outline-none focus:ring-1 focus:ring-[#7c4e2d]" type="button">
+<svg class="w-4 h-4 text-[#666]" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Cancelar</span>
+</button>
+<!-- Voltar Button -->
+<button class="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-white border border-[#dedad5] hover:bg-[#faf8f6] text-[#4b4e54] text-sm font-medium transition-colors focus:outline-none focus:ring-1 focus:ring-[#7c4e2d]" type="button">
+<svg class="w-4 h-4 text-[#666]" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Voltar</span>
+</button>
+</div>
+</div>
+</main>
+<!-- END: MainContent -->
+  <script defer src="assets/js/navegacao-demo.js"></script>
+</body></html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MarcenWork — Cadastro/Edição de Pedido</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              brown: '#7c4e2d',
+              'brown-hover': '#6b4124',
+              activeBg: '#f2eae1',
+              activeText: '#7c4e2d',
+              bg: '#fbf9f6',
+              border: '#e7e3dc',
+              muted: '#716e68',
+              dark: '#24211e',
+              disabledBg: '#f6f4f0'
+            }
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="custom-typography-and-resets">
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+  </style>
+</head>
+<body data-mw-screen="07" class="bg-brand-bg text-brand-dark min-h-screen flex antialiased selection:bg-amber-100 selection:text-amber-900">
+<!-- BEGIN: Sidebar -->
+<aside class="w-60 bg-white border-r border-[#ece8e1] flex flex-col justify-between shrink-0 select-none min-h-screen py-5 px-3" data-purpose="main-sidebar">
+<!-- Top Navigation Menu -->
+<div class="space-y-6">
+<nav aria-label="Navegação Principal" class="space-y-1">
+<!-- Início -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#5c5852] hover:bg-[#f8f6f2] transition-colors" href="#">
+<svg class="w-5 h-5 text-[#88837c]" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<rect height="7" rx="1.5" width="7" x="3" y="3"></rect>
+<rect height="7" rx="1.5" width="7" x="14" y="3"></rect>
+<rect height="7" rx="1.5" width="7" x="14" y="14"></rect>
+<rect height="7" rx="1.5" width="7" x="3" y="14"></rect>
+</svg>
+<span>Início</span>
+</a>
+<!-- Clientes -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#5c5852] hover:bg-[#f8f6f2] transition-colors" href="#">
+<svg class="w-5 h-5 text-[#88837c]" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+<circle cx="9" cy="7" r="4"></circle>
+<path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+<path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+</svg>
+<span>Clientes</span>
+</a>
+<!-- Pedidos (Active) -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-brand-activeBg text-brand-activeText transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)]" href="#">
+<svg class="w-5 h-5 text-brand-activeText" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<rect height="16" rx="2" width="16" x="4" y="4"></rect>
+<path d="M9 4v16"></path>
+<path d="M14 9h3"></path>
+<path d="M14 13h3"></path>
+</svg>
+<span>Pedidos</span>
+</a>
+<!-- Produção -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#5c5852] hover:bg-[#f8f6f2] transition-colors" href="#">
+<svg class="w-5 h-5 text-[#88837c]" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="m14 12-8.5 8.5a2.12 2.12 0 1 1-3-3L11 9"></path>
+<path d="M15 13 9 7l4-4 6 6-4 4z"></path>
+</svg>
+<span>Produção</span>
+</a>
+<!-- Entregas -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#5c5852] hover:bg-[#f8f6f2] transition-colors" href="#">
+<svg class="w-5 h-5 text-[#88837c]" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<rect height="13" rx="1" width="15" x="1" y="3"></rect>
+<polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+<circle cx="5.5" cy="18.5" r="2.5"></circle>
+<circle cx="18.5" cy="18.5" r="2.5"></circle>
+</svg>
+<span>Entregas</span>
+</a>
+<!-- Materiais -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#5c5852] hover:bg-[#f8f6f2] transition-colors" href="#">
+<svg class="w-5 h-5 text-[#88837c]" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="m12 2 10 5-10 5L2 7l10-5z"></path>
+<path d="m2 17 10 5 10-5"></path>
+<path d="m2 12 10 5 10-5"></path>
+</svg>
+<span>Materiais</span>
+</a>
+<!-- Relatórios -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#5c5852] hover:bg-[#f8f6f2] transition-colors" href="#">
+<svg class="w-5 h-5 text-[#88837c]" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<line x1="18" x2="18" y1="20" y2="10"></line>
+<line x1="12" x2="12" y1="20" y2="4"></line>
+<line x1="6" x2="6" y1="20" y2="14"></line>
+</svg>
+<span>Relatórios</span>
+</a>
+<!-- Usuários -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#5c5852] hover:bg-[#f8f6f2] transition-colors" href="#">
+<svg class="w-5 h-5 text-[#88837c]" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+<circle cx="9" cy="7" r="4"></circle>
+<line x1="19" x2="19" y1="8" y2="14"></line>
+<line x1="22" x2="16" y1="11" y2="11"></line>
+</svg>
+<span>Usuários</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Action (Sair) -->
+<div class="pt-4 border-t border-[#ece8e1]">
+<a class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-[#5c5852] hover:text-red-700 transition-colors" href="#">
+<svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+<polyline points="16 17 21 12 16 7"></polyline>
+<line x1="21" x2="9" y1="12" y2="12"></line>
+</svg>
+<span>Sair</span>
+</a>
+</div>
+</aside>
+<!-- END: Sidebar -->
+<!-- BEGIN: MainContent -->
+<main class="flex-1 px-10 py-8 overflow-y-auto">
+<div class="max-w-6xl mx-auto space-y-6">
+<!-- Top Title and Return Action -->
+<header class="flex items-start justify-between">
+<div>
+<h1 class="text-2xl font-bold tracking-tight text-[#1c1a17]">Cadastro/Edição de Pedido</h1>
+<p class="text-sm text-[#736f68] mt-1">Exemplo de novo pedido: campos obrigatórios e status inicial definido pelo sistema</p>
+</div>
+<button class="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-[#dbd7cf] rounded-lg text-sm font-medium text-[#2d2a26] hover:bg-[#fbf9f6] transition-colors shadow-sm" type="button">
+<svg class="w-4 h-4 text-[#44403c]" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<polyline points="15 18 9 12 15 6"></polyline>
+</svg>
+<span>Voltar</span>
+</button>
+</header>
+<!-- Section Card 1: Dados do Pedido -->
+<section class="bg-white border border-[#e5e1d8] rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-hidden" data-purpose="order-form-details">
+<div class="px-6 py-4 border-b border-[#eeebe4]">
+<h2 class="text-base font-semibold text-[#24211e]">Dados do pedido</h2>
+</div>
+<div class="p-6 space-y-5">
+<!-- Row 1: Cliente & Data de Cadastro -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div>
+<label class="block text-xs font-semibold text-[#2c2925] mb-2" for="cliente">Cliente *</label>
+<div class="relative">
+<select class="w-full bg-white border border-[#dcd7ce] rounded-lg py-2.5 px-3.5 pr-10 text-sm text-[#716e68] focus:ring-1 focus:ring-[#7c4e2d] focus:border-[#7c4e2d] appearance-none cursor-pointer" id="cliente">
+<option selected="">Selecione um cliente...</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-[#85817a]">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<polyline points="6 9 12 15 18 9"></polyline>
+</svg>
+</div>
+</div>
+</div>
+<div>
+<label class="block text-xs font-semibold text-[#2c2925] mb-2" for="data-cadastro">Data do cadastro</label>
+<input class="w-full bg-brand-disabledBg border border-[#dcd7ce] rounded-lg py-2.5 px-3.5 text-sm text-[#736f68] cursor-not-allowed select-none" disabled="" id="data-cadastro" type="text" value="10/11/2026 — preenchimento automático"/>
+</div>
+</div>
+<!-- Row 2: Descrição do Pedido -->
+<div>
+<label class="block text-xs font-semibold text-[#2c2925] mb-2" for="descricao">Descrição do pedido *</label>
+<textarea class="w-full bg-white border border-[#dcd7ce] rounded-lg p-3.5 text-sm text-[#2c2925] placeholder-[#9c978f] focus:ring-1 focus:ring-[#7c4e2d] focus:border-[#7c4e2d] resize-none" id="descricao" placeholder="Ex.: armários planejados para cozinha e lavanderia" rows="3"></textarea>
+</div>
+<!-- Row 3: Prazo de Entrega & Status Inicial -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div>
+<label class="block text-xs font-semibold text-[#2c2925] mb-2" for="prazo-entrega">Prazo de entrega *</label>
+<input class="w-full bg-white border border-[#dcd7ce] rounded-lg py-2.5 px-3.5 text-sm text-[#2c2925] placeholder-[#9c978f] focus:ring-1 focus:ring-[#7c4e2d] focus:border-[#7c4e2d]" id="prazo-entrega" placeholder="dd/mm/aaaa" type="text"/>
+</div>
+<div>
+<label class="block text-xs font-semibold text-[#2c2925] mb-2" for="status-inicial">Status inicial</label>
+<input class="w-full bg-brand-disabledBg border border-[#dcd7ce] rounded-lg py-2.5 px-3.5 text-sm text-[#736f68] cursor-not-allowed select-none" disabled="" id="status-inicial" type="text" value="Pendente"/>
+</div>
+</div>
+</div>
+</section>
+<!-- Section Card 2: Itens do Pedido (Móveis) -->
+<section class="bg-white border border-[#e5e1d8] rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-hidden" data-purpose="order-furniture-items">
+<div class="px-6 py-4 border-b border-[#eeebe4]">
+<h2 class="text-base font-semibold text-[#24211e]">Itens do pedido (móveis)</h2>
+</div>
+<div class="p-6">
+<!-- Empty State Container -->
+<div class="border border-dashed border-[#dcd7ce] rounded-xl py-12 px-6 flex flex-col items-center justify-center text-center">
+<!-- Layers / Furniture Icon -->
+<div class="text-[#a8a39a] mb-3">
+<svg class="w-10 h-10 stroke-1.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="m12 2 10 5-10 5L2 7l10-5z"></path>
+<path d="m2 12 10 5 10-5"></path>
+<path d="m2 17 10 5 10-5"></path>
+</svg>
+</div>
+<h3 class="text-base font-semibold text-[#24211e]">Nenhum móvel cadastrado</h3>
+<p class="text-sm text-[#78746c] mt-1 max-w-md">Depois de salvar o pedido, você poderá adicionar os itens e suas medidas.</p>
+</div>
+</div>
+</section>
+<!-- Bottom Actions -->
+<div class="flex items-center justify-center gap-3 pt-3 pb-8" data-purpose="form-actions">
+<!-- Botão Salvar Pedido -->
+<button class="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-brand-brown hover:bg-brand-brown-hover text-white rounded-lg text-sm font-medium transition-colors shadow-sm cursor-pointer" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+<polyline points="17 21 17 13 7 13 7 21"></polyline>
+<polyline points="7 3 7 8 15 8"></polyline>
+</svg>
+<span>Salvar pedido</span>
+</button>
+<!-- Botão Cancelar -->
+<button class="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-white border border-[#dbd7cf] hover:bg-[#fbf9f6] text-[#2c2925] rounded-lg text-sm font-medium transition-colors shadow-sm cursor-pointer" type="button">
+<svg class="w-4 h-4 text-[#57534e]" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<line x1="18" x2="6" y1="6" y2="18"></line>
+<line x1="6" x2="18" y1="6" y2="18"></line>
+</svg>
+<span>Cancelar</span>
+</button>
+</div>
+</div>
+</main>
+<!-- END: MainContent -->
+  <script defer src="assets/js/navegacao-demo.js"></script>
+  <script defer src="assets/js/integracao-lote02.js"></script>
+</body></html>

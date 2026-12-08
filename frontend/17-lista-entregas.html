@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Lista de Entregas - MarcenWork</title>
+<!-- Tailwind CSS v3 CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            page: '#fbf9f6',
+            brand: {
+              DEFAULT: '#7c4e2d',
+              hover: '#684125',
+              light: '#f4ede6',
+              activeBg: '#efe7df'
+            }
+          }
+        }
+      }
+    }
+  </script>
+<!-- Google Fonts: Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<style data-purpose="typography">
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body data-mw-screen="17" class="bg-[#fbf9f6] text-gray-800 antialiased min-h-screen flex">
+<!-- BEGIN: Sidebar -->
+<aside class="w-60 bg-white border-r border-[#eee9e2] flex flex-col justify-between py-6 px-4 shrink-0 min-h-screen" data-purpose="sidebar-navigation">
+<!-- Menu Superior -->
+<div>
+<!-- Marca/Logo simplificada ou espaço superior -->
+<div class="px-3 mb-6 flex items-center gap-2">
+<span class="text-xl font-bold tracking-tight text-[#7c4e2d]">MarcenWork</span>
+</div>
+<!-- Links de Navegação -->
+<nav aria-label="Navegação Principal" class="space-y-1">
+<!-- Início -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors text-sm font-medium" href="#">
+<svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+          Início
+        </a>
+<!-- Clientes -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors text-sm font-medium" href="#">
+<svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+          Clientes
+        </a>
+<!-- Pedidos -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors text-sm font-medium" href="#">
+<svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+          Pedidos
+        </a>
+<!-- Produção -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors text-sm font-medium" href="#">
+<svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+          Produção
+        </a>
+<!-- Entregas (Item Ativo) -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-[#efe7df] text-[#7c4e2d] font-semibold text-sm transition-colors" href="#">
+<svg class="w-5 h-5 text-[#7c4e2d]" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M8 17a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4zM3 9h10v6H3V9zm10 2h4l3 3v3h-7v-6z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+          Entregas
+        </a>
+<!-- Materiais -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors text-sm font-medium" href="#">
+<svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+          Materiais
+        </a>
+<!-- Relatórios -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors text-sm font-medium" href="#">
+<svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+          Relatórios
+        </a>
+<!-- Usuários -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors text-sm font-medium" href="#">
+<svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+          Usuários
+        </a>
+</nav>
+</div>
+<!-- Rodapé Sidebar: Sair -->
+<div class="pt-4 border-t border-[#eee9e2]">
+<a class="flex items-center gap-3 px-3 py-2 text-gray-600 hover:text-gray-900 transition-colors text-sm font-medium" href="#">
+<svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+        Sair
+      </a>
+</div>
+</aside>
+<!-- END: Sidebar -->
+<!-- BEGIN: MainContent -->
+<main class="flex-1 p-8 lg:p-10 overflow-y-auto" data-purpose="main-layout">
+<!-- Cabeçalho Superior -->
+<div class="flex items-center justify-between mb-8" data-purpose="page-header">
+<h1 class="text-2xl font-bold text-gray-900">Lista de Entregas</h1>
+<button class="inline-flex items-center gap-2 bg-[#7c4e2d] hover:bg-[#684125] text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-sm transition-colors" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+        Nova entrega
+      </button>
+</div>
+<!-- BEGIN: Filtros -->
+<section class="bg-white rounded-xl border border-gray-200/80 p-5 mb-8 shadow-sm" data-purpose="filter-bar">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+<!-- Pesquisar pedido ou cliente -->
+<div class="md:col-span-7">
+<label class="block text-xs font-semibold text-gray-700 mb-2" for="search-input">Pesquisar pedido ou cliente</label>
+<input class="w-full text-sm rounded-lg border-gray-300 focus:border-[#7c4e2d] focus:ring-1 focus:ring-[#7c4e2d] py-2 px-3 placeholder-gray-400" id="search-input" placeholder="Número do pedido ou nome do cliente..." type="text"/>
+</div>
+<!-- Status da entrega -->
+<div class="md:col-span-3">
+<label class="block text-xs font-semibold text-gray-700 mb-2" for="status-filter">Status da entrega</label>
+<select class="w-full text-sm rounded-lg border-gray-300 focus:border-[#7c4e2d] focus:ring-1 focus:ring-[#7c4e2d] py-2 px-3 text-gray-700" id="status-filter">
+<option value="">Todos</option>
+<option value="agendada">Agendada</option>
+<option value="em-transporte">Em transporte</option>
+<option value="entregue">Entregue</option>
+<option value="pendente">Pendente</option>
+<option value="problema">Problema na entrega</option>
+<option value="cancelada">Cancelada</option>
+</select>
+</div>
+<!-- Botão Buscar -->
+<div class="md:col-span-2">
+<button class="w-full inline-flex items-center justify-center gap-2 border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-medium py-2 px-4 rounded-lg transition-colors bg-white" type="button">
+<svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+            Buscar
+          </button>
+</div>
+</div>
+</section>
+<!-- END: Filtros -->
+<!-- BEGIN: Card Tabela de Entregas -->
+<section class="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden" data-purpose="deliveries-card">
+<div class="px-6 py-4 border-b border-gray-100">
+<h2 class="text-base font-semibold text-gray-900">Entregas cadastradas</h2>
+</div>
+<!-- Tabela com as colunas e linhas exatas -->
+<div class="overflow-x-auto">
+<table class="w-full text-left text-sm" data-purpose="deliveries-table">
+<thead class="bg-white text-gray-500 text-xs border-b border-gray-100">
+<tr>
+<th class="px-6 py-3.5 font-medium" scope="col">Entrega</th>
+<th class="px-6 py-3.5 font-medium" scope="col">Pedido</th>
+<th class="px-6 py-3.5 font-medium" scope="col">Cliente</th>
+<th class="px-6 py-3.5 font-medium" scope="col">Data prevista</th>
+<th class="px-6 py-3.5 font-medium" scope="col">Status</th>
+<th class="px-6 py-3.5 font-medium text-right pr-8" scope="col">Ações</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-gray-100 text-gray-700">
+<!-- Linha 1 -->
+<tr class="hover:bg-gray-50/50 transition-colors">
+<td class="px-6 py-4 font-semibold text-gray-900">#0015</td>
+<td class="px-6 py-4 text-gray-600">#1040</td>
+<td class="px-6 py-4 text-gray-800">Ana Ramos</td>
+<td class="px-6 py-4 text-gray-600">14/11/2026</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#eaf4ec] text-[#2d7a38]">
+<span class="text-[9px]">●</span> Agendada
+                </span>
+</td>
+<td class="px-6 py-4 text-right">
+<div class="inline-flex items-center gap-2 justify-end">
+<button class="inline-flex items-center gap-1.5 border border-gray-200 rounded-lg px-2.5 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors" type="button">
+<svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                    Ver
+                  </button>
+<button class="inline-flex items-center gap-1.5 border border-gray-200 rounded-lg px-2.5 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors" type="button">
+<svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                    Editar
+                  </button>
+</div>
+</td>
+</tr>
+<!-- Linha 2 -->
+<tr class="hover:bg-gray-50/50 transition-colors">
+<td class="px-6 py-4 font-semibold text-gray-900">#0016</td>
+<td class="px-6 py-4 text-gray-600">#1041</td>
+<td class="px-6 py-4 text-gray-800">Bruna Lima</td>
+<td class="px-6 py-4 text-gray-600">10/11/2026</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#faeee2] text-[#b45309]">
+<span class="text-[9px]">●</span> Em transporte
+                </span>
+</td>
+<td class="px-6 py-4 text-right">
+<div class="inline-flex items-center gap-2 justify-end">
+<button class="inline-flex items-center gap-1.5 border border-gray-200 rounded-lg px-2.5 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors" type="button">
+<svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                    Ver
+                  </button>
+<button class="inline-flex items-center gap-1.5 border border-gray-200 rounded-lg px-2.5 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors" type="button">
+<svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                    Editar
+                  </button>
+</div>
+</td>
+</tr>
+<!-- Linha 3 -->
+<tr class="hover:bg-gray-50/50 transition-colors">
+<td class="px-6 py-4 font-semibold text-gray-900">#0017</td>
+<td class="px-6 py-4 text-gray-600">#1038</td>
+<td class="px-6 py-4 text-gray-800">Carla Costa</td>
+<td class="px-6 py-4 text-gray-600">06/11/2026</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#eaf4ec] text-[#2d7a38]">
+<span class="text-[9px]">●</span> Entregue
+                </span>
+</td>
+<td class="px-6 py-4 text-right">
+<div class="inline-flex items-center gap-2 justify-end">
+<button class="inline-flex items-center gap-1.5 border border-gray-200 rounded-lg px-2.5 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors" type="button">
+<svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                    Ver
+                  </button>
+</div>
+</td>
+</tr>
+<!-- Linha 4 -->
+<tr class="hover:bg-gray-50/50 transition-colors">
+<td class="px-6 py-4 font-semibold text-gray-900">#0018</td>
+<td class="px-6 py-4 text-gray-600">#1042</td>
+<td class="px-6 py-4 text-gray-800">Diego Melo</td>
+<td class="px-6 py-4 text-gray-600">16/11/2026</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#fcf3e6] text-[#b45309]">
+<span class="text-[9px]">●</span> Pendente
+                </span>
+</td>
+<td class="px-6 py-4 text-right">
+<div class="inline-flex items-center gap-2 justify-end">
+<button class="inline-flex items-center gap-1.5 border border-gray-200 rounded-lg px-2.5 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors" type="button">
+<svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                    Ver
+                  </button>
+<button class="inline-flex items-center gap-1.5 border border-gray-200 rounded-lg px-2.5 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors" type="button">
+<svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                    Editar
+                  </button>
+</div>
+</td>
+</tr>
+<!-- Linha 5 -->
+<tr class="hover:bg-gray-50/50 transition-colors">
+<td class="px-6 py-4 font-semibold text-gray-900">#0019</td>
+<td class="px-6 py-4 text-gray-600">#1039</td>
+<td class="px-6 py-4 text-gray-800">Elisa Alves</td>
+<td class="px-6 py-4 text-gray-600">07/11/2026</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#fbeaea] text-[#c53030]">
+<span class="text-[9px]">●</span> Problema na entrega
+                </span>
+</td>
+<td class="px-6 py-4 text-right">
+<div class="inline-flex items-center gap-2 justify-end">
+<button class="inline-flex items-center gap-1.5 border border-gray-200 rounded-lg px-2.5 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors" type="button">
+<svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                    Ver
+                  </button>
+<button class="inline-flex items-center gap-1.5 border border-gray-200 rounded-lg px-2.5 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors" type="button">
+<svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                    Editar
+                  </button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- BEGIN: Paginação e Contador -->
+<div class="px-6 py-4 flex items-center justify-between border-t border-gray-100" data-purpose="table-footer">
+<p class="text-xs text-gray-500">
+          Mostrando 5 de 8 entregas
+        </p>
+<div class="flex items-center gap-1">
+<!-- Página 1 (Ativa) -->
+<button class="w-8 h-8 flex items-center justify-center rounded-lg bg-[#7c4e2d] text-white text-xs font-semibold shadow-sm" type="button">
+            1
+          </button>
+<!-- Página 2 -->
+<button class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 text-xs font-medium transition-colors" type="button">
+            2
+          </button>
+</div>
+</div>
+<!-- END: Paginação e Contador -->
+</section>
+<!-- END: Card Tabela de Entregas -->
+</main>
+<!-- END: MainContent -->
+<script src="assets/js/navegacao-demo.js"></script>
+<script src="assets/js/integracao-lote03.js"></script>
+<script defer src="assets/js/integracao-lote04.js"></script>
+</body></html>

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MarcenWork - Clientes</title>
+<!-- Tailwind CSS v3 CDN com plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              brown: '#7c4e2d',
+              'brown-hover': '#6a4225',
+              'light-bg': '#fbf9f6',
+              'active-pill': '#f4ede6',
+              border: '#e8e4de',
+              text: '#2e2c29',
+              muted: '#7d7a75'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<!-- BEGIN: CustomStyles -->
+<style data-purpose="custom-scroll-and-layout">
+    body {
+      background-color: #fbf9f6;
+      color: #2e2c29;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Estilização suave para campos de seleção e foco */
+    input:focus, select:focus, button:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(124, 78, 45, 0.2);
+    }
+  </style>
+<!-- END: CustomStyles -->
+</head>
+<body data-mw-screen="04" class="min-h-screen flex bg-[#fbf9f6] text-[#33312e] text-[14px]">
+<!-- BEGIN: Sidebar -->
+<aside class="w-64 bg-white border-r border-[#ece8e1] flex flex-col justify-between shrink-0 min-h-screen" data-purpose="sidebar-navigation">
+<!-- Top Navigation Links -->
+<div class="py-6 px-4">
+<nav class="space-y-1">
+<!-- Início -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-[#66635f] hover:text-[#2e2c29] hover:bg-[#faf7f2] font-medium transition-colors" href="#">
+<svg class="w-5 h-5 shrink-0 stroke-[#73706a]" fill="none" stroke="currentColor" stroke-width="1.75" viewbox="0 0 24 24">
+<rect height="7" rx="1.5" width="7" x="3" y="3"></rect>
+<rect height="7" rx="1.5" width="7" x="14" y="3"></rect>
+<rect height="7" rx="1.5" width="7" x="14" y="14"></rect>
+<rect height="7" rx="1.5" width="7" x="3" y="14"></rect>
+</svg>
+<span class="text-[14px]">Início</span>
+</a>
+<!-- Clientes (Ativo) -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-r-2xl rounded-l-md bg-[#f4ede6] text-[#7c4e2d] font-semibold transition-colors" href="#">
+<svg class="w-5 h-5 shrink-0 stroke-[#7c4e2d]" fill="none" stroke="currentColor" stroke-width="1.85" viewbox="0 0 24 24">
+<path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[14px]">Clientes</span>
+</a>
+<!-- Pedidos -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-[#66635f] hover:text-[#2e2c29] hover:bg-[#faf7f2] font-medium transition-colors" href="#">
+<svg class="w-5 h-5 shrink-0 stroke-[#73706a]" fill="none" stroke="currentColor" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[14px]">Pedidos</span>
+</a>
+<!-- Produção -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-[#66635f] hover:text-[#2e2c29] hover:bg-[#faf7f2] font-medium transition-colors" href="#">
+<svg class="w-5 h-5 shrink-0 stroke-[#73706a]" fill="none" stroke="currentColor" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[14px]">Produção</span>
+</a>
+<!-- Entregas -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-[#66635f] hover:text-[#2e2c29] hover:bg-[#faf7f2] font-medium transition-colors" href="#">
+<svg class="w-5 h-5 shrink-0 stroke-[#73706a]" fill="none" stroke="currentColor" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M8 17a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M3 5h3l2 8h10l2.5-6H6" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M17 17h2a1 1 0 001-1v-4.5a1.5 1.5 0 00-.44-1.06L17.5 8.38A1.5 1.5 0 0016.44 8H14" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[14px]">Entregas</span>
+</a>
+<!-- Materiais -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-[#66635f] hover:text-[#2e2c29] hover:bg-[#faf7f2] font-medium transition-colors" href="#">
+<svg class="w-5 h-5 shrink-0 stroke-[#73706a]" fill="none" stroke="currentColor" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[14px]">Materiais</span>
+</a>
+<!-- Relatórios -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-[#66635f] hover:text-[#2e2c29] hover:bg-[#faf7f2] font-medium transition-colors" href="#">
+<svg class="w-5 h-5 shrink-0 stroke-[#73706a]" fill="none" stroke="currentColor" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[14px]">Relatórios</span>
+</a>
+<!-- Usuários -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-lg text-[#66635f] hover:text-[#2e2c29] hover:bg-[#faf7f2] font-medium transition-colors" href="#">
+<svg class="w-5 h-5 shrink-0 stroke-[#73706a]" fill="none" stroke="currentColor" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[14px]">Usuários</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Logout -->
+<div class="p-6 border-t border-[#f0ede6]">
+<button class="flex items-center gap-3 text-[#66635f] hover:text-[#2e2c29] transition-colors w-full px-2 py-1.5 font-medium" type="button">
+<svg class="w-5 h-5 stroke-[#73706a]" fill="none" stroke="currentColor" stroke-width="1.75" viewbox="0 0 24 24">
+<path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[14px]">Sair</span>
+</button>
+</div>
+</aside>
+<!-- END: Sidebar -->
+<!-- BEGIN: MainContent -->
+<main class="flex-1 px-10 py-8 overflow-y-auto" data-purpose="main-layout">
+<div class="max-w-6xl mx-auto space-y-6">
+<!-- Header Title Section -->
+<div class="flex items-center gap-3">
+<!-- Ícone Clientes com traçado limpo -->
+<svg class="w-7 h-7 text-[#242220] stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24">
+<path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<h1 class="text-2xl font-bold text-[#1f1d1b] tracking-tight">Clientes</h1>
+</div>
+<!-- Action and Filter Bar -->
+<div class="flex items-center justify-between gap-4">
+<!-- Search Input -->
+<div class="relative flex-1 max-w-3xl">
+<span class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+<svg class="w-4 h-4 text-[#9c9790]" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</span>
+<input class="w-full bg-white border border-[#e8e4de] text-[#33312e] text-[13.5px] rounded-lg pl-11 pr-4 py-2.5 placeholder-[#9c9790] focus:border-[#7c4e2d] transition-all shadow-sm" placeholder="Pesquisar por nome ou telefone..." type="text"/>
+</div>
+<!-- Add Client Button -->
+<button class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#7c4e2d] hover:bg-[#683f23] text-white font-medium text-[13.5px] shadow-sm transition-colors duration-150 cursor-pointer" type="button">
+<span class="text-base font-semibold leading-none">+</span>
+<span>Novo Cliente</span>
+</button>
+</div>
+<!-- BEGIN: TableCard -->
+<section class="bg-white rounded-xl border border-[#ece8e1] shadow-sm overflow-hidden" data-purpose="clients-data-table">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="text-[12.5px] text-[#858079] font-medium border-b border-[#f0ede6]">
+<th class="py-4 px-6 w-20" scope="col">ID</th>
+<th class="py-4 px-6" scope="col">Nome</th>
+<th class="py-4 px-6" scope="col">Telefone</th>
+<th class="py-4 px-6" scope="col">E-mail</th>
+<th class="py-4 px-6 text-right w-36" scope="col">Ações</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#f5f2ed] text-[13.5px] text-[#4d4a46]">
+<!-- Linha 1: Catrina -->
+<tr class="hover:bg-[#fcfaf7] transition-colors">
+<td class="py-4 px-6 text-[#7d7973]">#001</td>
+<td class="py-4 px-6 font-medium text-[#262422]">Catrina</td>
+<td class="py-4 px-6 text-[#57534e]">Telefone de exemplo</td>
+<td class="py-4 px-6 text-[#57534e]">catrinasilva@example.com</td>
+<td class="py-4 px-6 text-right">
+<div class="inline-flex items-center justify-end gap-1.5">
+<!-- Ver -->
+<button aria-label="Visualizar Catrina" class="p-1.5 rounded-md text-[#78746e] hover:text-[#7c4e2d] hover:bg-[#f5ede5] transition-colors border border-transparent hover:border-[#ebdcd0]" type="button">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<!-- Editar -->
+<button aria-label="Editar Catrina" class="p-1.5 rounded-md text-[#78746e] hover:text-[#7c4e2d] hover:bg-[#f5ede5] transition-colors border border-transparent hover:border-[#ebdcd0]" type="button">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<!-- Excluir -->
+<button aria-label="Excluir Catrina" class="p-1.5 rounded-md text-[#78746e] hover:text-red-700 hover:bg-red-50 transition-colors border border-transparent hover:border-red-100" type="button">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+</td>
+</tr>
+<!-- Linha 2: Julia -->
+<tr class="hover:bg-[#fcfaf7] transition-colors">
+<td class="py-4 px-6 text-[#7d7973]">#002</td>
+<td class="py-4 px-6 font-medium text-[#262422]">Julia</td>
+<td class="py-4 px-6 text-[#57534e]">Telefone de exemplo</td>
+<td class="py-4 px-6 text-[#57534e]">juliacosta@example.com</td>
+<td class="py-4 px-6 text-right">
+<div class="inline-flex items-center justify-end gap-1.5">
+<button aria-label="Visualizar Julia" class="p-1.5 rounded-md text-[#78746e] hover:text-[#7c4e2d] hover:bg-[#f5ede5] transition-colors border border-transparent hover:border-[#ebdcd0]" type="button">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<button aria-label="Editar Julia" class="p-1.5 rounded-md text-[#78746e] hover:text-[#7c4e2d] hover:bg-[#f5ede5] transition-colors border border-transparent hover:border-[#ebdcd0]" type="button">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<button aria-label="Excluir Julia" class="p-1.5 rounded-md text-[#78746e] hover:text-red-700 hover:bg-red-50 transition-colors border border-transparent hover:border-red-100" type="button">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+</td>
+</tr>
+<!-- Linha 3: Rafa -->
+<tr class="hover:bg-[#fcfaf7] transition-colors">
+<td class="py-4 px-6 text-[#7d7973]">#003</td>
+<td class="py-4 px-6 font-medium text-[#262422]">Rafa</td>
+<td class="py-4 px-6 text-[#57534e]">Telefone de exemplo</td>
+<td class="py-4 px-6 text-[#57534e]">rafacordeiro@example.com</td>
+<td class="py-4 px-6 text-right">
+<div class="inline-flex items-center justify-end gap-1.5">
+<button aria-label="Visualizar Rafa" class="p-1.5 rounded-md text-[#78746e] hover:text-[#7c4e2d] hover:bg-[#f5ede5] transition-colors border border-transparent hover:border-[#ebdcd0]" type="button">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<button aria-label="Editar Rafa" class="p-1.5 rounded-md text-[#78746e] hover:text-[#7c4e2d] hover:bg-[#f5ede5] transition-colors border border-transparent hover:border-[#ebdcd0]" type="button">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<button aria-label="Excluir Rafa" class="p-1.5 rounded-md text-[#78746e] hover:text-red-700 hover:bg-red-50 transition-colors border border-transparent hover:border-red-100" type="button">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+</td>
+</tr>
+<!-- Linha 4: Diogo -->
+<tr class="hover:bg-[#fcfaf7] transition-colors">
+<td class="py-4 px-6 text-[#7d7973]">#004</td>
+<td class="py-4 px-6 font-medium text-[#262422]">Diogo</td>
+<td class="py-4 px-6 text-[#57534e]">Telefone de exemplo</td>
+<td class="py-4 px-6 text-[#57534e]">diogosantos@example.com</td>
+<td class="py-4 px-6 text-right">
+<div class="inline-flex items-center justify-end gap-1.5">
+<button aria-label="Visualizar Diogo" class="p-1.5 rounded-md text-[#78746e] hover:text-[#7c4e2d] hover:bg-[#f5ede5] transition-colors border border-transparent hover:border-[#ebdcd0]" type="button">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<button aria-label="Editar Diogo" class="p-1.5 rounded-md text-[#78746e] hover:text-[#7c4e2d] hover:bg-[#f5ede5] transition-colors border border-transparent hover:border-[#ebdcd0]" type="button">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<button aria-label="Excluir Diogo" class="p-1.5 rounded-md text-[#78746e] hover:text-red-700 hover:bg-red-50 transition-colors border border-transparent hover:border-red-100" type="button">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+</td>
+</tr>
+<!-- Linha 5: Zacarias -->
+<tr class="hover:bg-[#fcfaf7] transition-colors">
+<td class="py-4 px-6 text-[#7d7973]">#005</td>
+<td class="py-4 px-6 font-medium text-[#262422]">Zacarias</td>
+<td class="py-4 px-6 text-[#57534e]">Telefone de exemplo</td>
+<td class="py-4 px-6 text-[#57534e]">zacariassilva@example.com</td>
+<td class="py-4 px-6 text-right">
+<div class="inline-flex items-center justify-end gap-1.5">
+<button aria-label="Visualizar Zacarias" class="p-1.5 rounded-md text-[#78746e] hover:text-[#7c4e2d] hover:bg-[#f5ede5] transition-colors border border-transparent hover:border-[#ebdcd0]" type="button">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<button aria-label="Editar Zacarias" class="p-1.5 rounded-md text-[#78746e] hover:text-[#7c4e2d] hover:bg-[#f5ede5] transition-colors border border-transparent hover:border-[#ebdcd0]" type="button">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<button aria-label="Excluir Zacarias" class="p-1.5 rounded-md text-[#78746e] hover:text-red-700 hover:bg-red-50 transition-colors border border-transparent hover:border-red-100" type="button">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer / Pagination -->
+<div class="py-4 px-6 border-t border-[#f0ede6] flex flex-wrap items-center justify-between gap-4 text-[13px] text-[#7d7973]" data-purpose="table-footer-pagination">
+<!-- Showing count -->
+<div>
+            Mostrando <span class="font-medium text-[#403e3a]">1</span> a <span class="font-medium text-[#403e3a]">5</span> de <span class="font-medium text-[#403e3a]">12</span> registros
+          </div>
+<!-- Pagination Controls -->
+<div class="flex items-center gap-1.5">
+<!-- « First -->
+<button class="w-7 h-7 flex items-center justify-center rounded border border-[#e5e0d8] bg-white text-[#7d7973] hover:bg-[#faf7f2] transition-colors" type="button">
+<svg class="w-3.5 h-3.5 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24">
+<path d="M11 19l-7-7 7-7m8 14l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<!-- < Prev -->
+<button class="w-7 h-7 flex items-center justify-center rounded border border-[#e5e0d8] bg-white text-[#7d7973] hover:bg-[#faf7f2] transition-colors" type="button">
+<svg class="w-3.5 h-3.5 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24">
+<path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<!-- Page 1 (Active) -->
+<button class="w-7 h-7 flex items-center justify-center rounded bg-[#7c4e2d] text-white font-medium shadow-xs" type="button">
+              1
+            </button>
+<!-- Page 2 -->
+<button class="w-7 h-7 flex items-center justify-center rounded border border-[#e5e0d8] bg-white text-[#524e49] hover:bg-[#faf7f2] transition-colors" type="button">
+              2
+            </button>
+<!-- Page 3 -->
+<button class="w-7 h-7 flex items-center justify-center rounded border border-[#e5e0d8] bg-white text-[#524e49] hover:bg-[#faf7f2] transition-colors" type="button">
+              3
+            </button>
+<!-- > Next -->
+<button class="w-7 h-7 flex items-center justify-center rounded border border-[#e5e0d8] bg-white text-[#7d7973] hover:bg-[#faf7f2] transition-colors" type="button">
+<svg class="w-3.5 h-3.5 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<!-- » Last -->
+<button class="w-7 h-7 flex items-center justify-center rounded border border-[#e5e0d8] bg-white text-[#7d7973] hover:bg-[#faf7f2] transition-colors" type="button">
+<svg class="w-3.5 h-3.5 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24">
+<path d="M13 5l7 7-7 7M5 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+<!-- Items per page selector -->
+<div class="flex items-center gap-2">
+<span>Itens mostrados por página:</span>
+<div class="relative">
+<select class="appearance-none bg-white border border-[#e5e0d8] text-[#403e3a] text-[13px] rounded py-1 pl-3 pr-7 focus:border-[#7c4e2d] cursor-pointer">
+<option selected="" value="5">5</option>
+<option value="10">10</option>
+<option value="25">25</option>
+<option value="50">50</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-[#8c8882]">
+<svg class="w-3.5 h-3.5 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24">
+<path d="M8 9l4-4 4 4m0 6l-4 4-4-4" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- END: TableCard -->
+</div>
+</main>
+<!-- END: MainContent -->
+  <script defer src="assets/js/navegacao-demo.js"></script>
+</body></html>

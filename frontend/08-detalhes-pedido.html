@@ -1,0 +1,283 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Detalhes do Pedido - MarcenWork</title>
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              brown: '#8b5738',
+              brownHover: '#74462c',
+              brownDark: '#5a341e',
+              warmBg: '#fbf9f6',
+              sidebarActive: '#f5ece5',
+              badgeBg: '#fef3e7',
+              badgeText: '#b46e27',
+              borderLine: '#eee8e2'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="custom-layout">
+    body {
+      background-color: #fbf9f6;
+      color: #333333;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+  </style>
+</head>
+<body data-mw-screen="08" class="min-h-screen flex bg-[#fbf9f6] text-neutral-800 antialiased selection:bg-[#f5ece5]">
+<!-- BEGIN: Sidebar -->
+<aside class="w-64 bg-white border-r border-[#ece7e1] flex flex-col justify-between shrink-0 min-h-screen" data-purpose="main-navigation">
+<!-- Top Nav items -->
+<div class="py-6 flex flex-col">
+<nav class="space-y-1 px-4 text-sm font-medium">
+<!-- Início -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-neutral-600 hover:text-neutral-900 hover:bg-[#faf7f4] transition-colors" href="#">
+<svg class="w-5 h-5 text-neutral-400 stroke-current" fill="none" stroke-width="1.75" viewBox="0 0 24 24">
+<rect height="7" rx="1.5" width="7" x="3" y="3"></rect>
+<rect height="7" rx="1.5" width="7" x="14" y="3"></rect>
+<rect height="7" rx="1.5" width="7" x="3" y="14"></rect>
+<rect height="7" rx="1.5" width="7" x="14" y="14"></rect>
+</svg>
+<span>Início</span>
+</a>
+<!-- Clientes -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-neutral-600 hover:text-neutral-900 hover:bg-[#faf7f4] transition-colors" href="#">
+<svg class="w-5 h-5 text-neutral-400 stroke-current" fill="none" stroke-width="1.75" viewBox="0 0 24 24">
+<path d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Clientes</span>
+</a>
+<!-- Pedidos (Ativo) -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-xl bg-[#f5ece5] text-[#8b5738] font-semibold transition-colors" href="#">
+<svg class="w-5 h-5 text-[#8b5738] stroke-current" fill="none" stroke-width="1.75" viewBox="0 0 24 24">
+<path d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Pedidos</span>
+</a>
+<!-- Produção -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-neutral-600 hover:text-neutral-900 hover:bg-[#faf7f4] transition-colors" href="#">
+<svg class="w-5 h-5 text-neutral-400 stroke-current" fill="none" stroke-width="1.75" viewBox="0 0 24 24">
+<path d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091.713.013 1.442-.232 2.11z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Produção</span>
+</a>
+<!-- Entregas -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-neutral-600 hover:text-neutral-900 hover:bg-[#faf7f4] transition-colors" href="#">
+<svg class="w-5 h-5 text-neutral-400 stroke-current" fill="none" stroke-width="1.75" viewBox="0 0 24 24">
+<path d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.25V3.75A1.125 1.125 0 0013.125 2.625H4.125A1.125 1.125 0 003 3.75v10.5m11.25-6.75H4.125" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Entregas</span>
+</a>
+<!-- Materiais -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-neutral-600 hover:text-neutral-900 hover:bg-[#faf7f4] transition-colors" href="#">
+<svg class="w-5 h-5 text-neutral-400 stroke-current" fill="none" stroke-width="1.75" viewBox="0 0 24 24">
+<path d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Materiais</span>
+</a>
+<!-- Relatórios -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-neutral-600 hover:text-neutral-900 hover:bg-[#faf7f4] transition-colors" href="#">
+<svg class="w-5 h-5 text-neutral-400 stroke-current" fill="none" stroke-width="1.75" viewBox="0 0 24 24">
+<path d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Relatórios</span>
+</a>
+<!-- Usuários -->
+<a class="flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-neutral-600 hover:text-neutral-900 hover:bg-[#faf7f4] transition-colors" href="#">
+<svg class="w-5 h-5 text-neutral-400 stroke-current" fill="none" stroke-width="1.75" viewBox="0 0 24 24">
+<path d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.999-3.198a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Usuários</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Nav items / Logout -->
+<div class="p-4 border-t border-[#ece7e1] mb-2">
+<a class="flex items-center gap-3 px-4 py-2 text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors" href="#">
+<svg class="w-5 h-5 text-neutral-500 stroke-current" fill="none" stroke-width="1.75" viewBox="0 0 24 24">
+<path d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Sair</span>
+</a>
+</div>
+</aside>
+<!-- END: Sidebar -->
+<!-- BEGIN: MainContent -->
+<main class="flex-1 p-8 lg:px-12 overflow-y-auto">
+<div class="max-w-[1140px] mx-auto space-y-6">
+<!-- Header Section: Title and Back button -->
+<section class="space-y-4" data-purpose="page-header">
+<h1 class="text-2xl font-bold text-neutral-900 tracking-tight">Detalhes do Pedido</h1>
+<div>
+<button class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white border border-[#e5dfd8] rounded-lg text-xs font-medium text-neutral-700 hover:bg-[#faf7f4] transition shadow-xs" type="button">
+<svg class="w-3.5 h-3.5 text-neutral-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Voltar</span>
+</button>
+</div>
+</section>
+<!-- BEGIN: OrderSummaryCard -->
+<section class="bg-white rounded-2xl border border-[#ece7e1] p-6 shadow-xs" data-purpose="order-summary-card">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-y-3 gap-x-8">
+<!-- Coluna Esquerda -->
+<div class="space-y-2"><h2 class="text-base font-bold text-neutral-900">Pedido nº 1024</h2>
+<p class="text-xs text-neutral-500">
+              Cliente: <span class="font-medium text-neutral-800">João Pereira</span>
+</p>
+<p class="text-xs text-neutral-500">
+              Descrição: <span class="font-medium text-neutral-800">Armário aéreo planejado para cozinha</span>
+</p></div>
+<!-- Coluna Direita -->
+<div class="space-y-2 md:pl-6"><p class="text-xs text-neutral-500">
+              Data do pedido: <span class="font-medium text-neutral-800">02/11/2026</span>
+</p>
+<p class="text-xs text-neutral-500">
+              Prazo de Entrega: <span class="font-medium text-neutral-800">20/11/2026</span>
+</p>
+<div class="flex items-center gap-2 text-xs text-neutral-500">
+<span>Status:</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#fcf2e6] text-[#b46e27]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#b46e27]"></span>
+                Em produção
+              </span>
+</div></div>
+</div>
+</section>
+<!-- END: OrderSummaryCard -->
+<!-- BEGIN: OrderDetailTabsCard -->
+<section class="bg-white rounded-2xl border border-[#ece7e1] shadow-xs overflow-hidden" data-purpose="order-details-tabs">
+<!-- Navigation Tabs -->
+<div class="border-b border-[#ece7e1] px-6 pt-2">
+<nav class="flex gap-6 -mb-px text-xs font-medium text-neutral-500">
+<button class="py-3 px-1 border-b-2 border-[#8b5738] text-neutral-900 font-bold transition">
+              Itens do Pedido
+            </button>
+<button class="py-3 px-1 border-b-2 border-transparent hover:text-neutral-800 transition">
+              Produção
+            </button>
+<button class="py-3 px-1 border-b-2 border-transparent hover:text-neutral-800 transition">
+              Materiais
+            </button>
+<button class="py-3 px-1 border-b-2 border-transparent hover:text-neutral-800 transition">
+              Entrega
+            </button>
+<button class="py-3 px-1 border-b-2 border-transparent hover:text-neutral-800 transition">
+              Histórico
+            </button>
+</nav>
+</div>
+<!-- Tab Content: Itens do Pedido -->
+<div class="p-6 space-y-6">
+<!-- Botão Adicionar Item -->
+<div>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#dfd7ce] rounded-lg text-xs font-medium text-neutral-700 bg-white hover:bg-[#faf7f4] transition shadow-xs" type="button">
+<svg class="w-3.5 h-3.5 text-neutral-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<path d="M12 4.5v15m7.5-7.5h-15" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Adicionar Item</span>
+</button>
+</div>
+<!-- Tabela de Itens -->
+<div class="overflow-x-auto">
+<table class="w-full text-left text-xs border-collapse">
+<thead>
+<tr class="border-b border-[#ece7e1] text-neutral-400 font-medium">
+<th class="pb-3 w-12 font-normal" scope="col">#</th>
+<th class="pb-3 font-normal" scope="col">Móvel/Item</th>
+<th class="pb-3 font-normal" scope="col">Tipo</th>
+<th class="pb-3 font-normal" scope="col">Descrições</th>
+<th class="pb-3 text-right pr-2 font-normal" scope="col">Ações</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#ece7e1] text-neutral-800"><tr class="group hover:bg-[#fbf9f6] transition-colors">
+<td class="py-4 text-neutral-500">1</td>
+<td class="py-4 font-semibold text-neutral-900">Armário Aéreo</td>
+<td class="py-4 text-neutral-600">Armário</td>
+<td class="py-4 text-neutral-600">
+<div class="space-y-0.5">
+<p class="text-neutral-900 font-medium">Armário aéreo com duas portas</p>
+<p class="text-[11px] text-neutral-500">MDF branco, puxadores slim</p>
+</div>
+</td>
+<td class="py-4 text-right">
+<div class="flex items-center justify-end gap-1 text-neutral-400">
+<!-- Editar item -->
+<button aria-label="Editar Armário Aéreo" class="p-1 rounded hover:text-neutral-700 hover:bg-neutral-100 transition" type="button">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="1.75" viewBox="0 0 24 24">
+<path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<!-- Excluir item -->
+<button aria-label="Excluir Armário Aéreo" class="p-1 rounded hover:text-rose-600 hover:bg-neutral-100 transition" type="button">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="1.75" viewBox="0 0 24 24">
+<path d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+</td>
+</tr></tbody>
+</table>
+</div>
+<!-- Botão Marrom: Editar Pedido -->
+<div class="p-4 rounded-xl border border-[#ece7e1] bg-[#fbf9f6] flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="text-xs font-semibold text-neutral-800">Status da Produção</span>
+<span class="text-[11px] text-neutral-500">(Etapas do Pedido)</span>
+</div>
+<div class="flex flex-wrap items-center gap-2 pt-1">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+Corte: Concluída
+</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#fcf2e6] text-[#b46e27] border border-[#f5ece5]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#b46e27]"></span>
+Montagem: Em andamento
+</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-neutral-100 text-neutral-600 border border-neutral-200">
+<span class="w-1.5 h-1.5 rounded-full bg-neutral-400"></span>
+Acabamento: Pendente
+</span>
+</div>
+</div>
+<div class="text-xs border-t md:border-t-0 md:border-l border-[#ece7e1] md:pl-4 pt-2 md:pt-0 flex flex-col justify-center text-neutral-500">
+<span class="text-neutral-400 text-[11px]">Status de Entrega:</span>
+<span class="font-medium text-neutral-700 flex items-center gap-1.5 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-neutral-400"></span>
+Aguardando conclusão da produção
+</span>
+</div>
+</div><div class="pt-2">
+<button class="inline-flex items-center gap-2 px-4 py-2 bg-[#8b5738] hover:bg-[#74462c] text-white rounded-lg text-xs font-semibold shadow-sm transition" type="button">
+<svg class="w-3.5 h-3.5 stroke-current" fill="none" stroke-width="2" viewBox="0 0 24 24">
+<path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Editar Pedido</span>
+</button>
+</div>
+</div>
+</section>
+<!-- END: OrderDetailTabsCard -->
+</div>
+</main>
+<!-- END: MainContent -->
+
+
+  <script defer src="assets/js/navegacao-demo.js"></script>
+  <script defer src="assets/js/integracao-lote02.js"></script>
+</body></html>
