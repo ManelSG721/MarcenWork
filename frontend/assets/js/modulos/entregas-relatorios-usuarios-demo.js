@@ -100,12 +100,12 @@
     }));
   }
   const defaults=[
-    {id:'001',nome:'João Silva',email:'joao@example.com',perfil:'Administrador',ativo:true},
-    {id:'002',nome:'Carlos Mendes',email:'carlos@example.com',perfil:'Funcionário',ativo:true},
-    {id:'003',nome:'Mariana Souza',email:'mariana@example.com',perfil:'Funcionário',ativo:false},
-    {id:'004',nome:'Ricardo Alves',email:'ricardo@example.com',perfil:'Funcionário',ativo:true},
-    {id:'005',nome:'Hugo',email:'hugo@example.com',perfil:'Funcionário',ativo:true},
-    {id:'006',nome:'Batista',email:'batista@example.com',perfil:'Funcionário',ativo:true}
+    {id:'001',nome:'João Silva',email:'contato@example.com',perfil:'Administrador',ativo:true},
+    {id:'002',nome:'Carlos Mendes',email:'contato@example.com',perfil:'Funcionário',ativo:true},
+    {id:'003',nome:'Mariana Souza',email:'contato@example.com',perfil:'Funcionário',ativo:false},
+    {id:'004',nome:'Ricardo Alves',email:'contato@example.com',perfil:'Funcionário',ativo:true},
+    {id:'005',nome:'Hugo',email:'contato@example.com',perfil:'Funcionário',ativo:true},
+    {id:'006',nome:'Batista',email:'contato@example.com',perfil:'Funcionário',ativo:true}
   ];
   function getUsers(){
     const saved=safeRead(usersKey,null);return Array.isArray(saved)?saved:defaults.map(u=>({...u}));

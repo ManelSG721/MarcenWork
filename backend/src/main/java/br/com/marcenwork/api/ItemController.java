@@ -68,6 +68,50 @@ public class ItemController {
         return ResponseEntity.created(URI.create("/api/medidas/" + m.getIdMedida())).body(respostaMedida(m));
     }
 
+    @PutMapping("/api/itens/{itemId}")
+    @Transactional
+    public ItemResponse atualizarItem(@PathVariable Integer itemId, @Valid @RequestBody ItemRequest r) {
+        ItemPedido i = exigirItem(itemId);
+        if (Set.of("CONCLUIDO", "CANCELADO").contains(i.getPedido().getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido encerrado não pode ter o item alterado.");
+        }
+        i.setNome(r.nome().strip());
+        i.setTipoMovel(r.tipoMovel().strip());
+        i.setDescricao(r.descricao());
+        i.setCaracteristicas(r.caracteristicas());
+        return respostaItem(itens.saveAndFlush(i));
+    }
+
+    @PutMapping("/api/medidas/{medidaId}")
+    @Transactional
+    public MedidaResponse atualizarMedida(@PathVariable Integer medidaId, @Valid @RequestBody MedidaRequest r) {
+        Medida m = exigirMedida(medidaId);
+        if (Set.of("CONCLUIDO", "CANCELADO").contains(m.getItem().getPedido().getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido encerrado não pode ter medidas alteradas.");
+        }
+        m.setLargura(r.largura());m.setAltura(r.altura());m.setProfundidade(r.profundidade());
+        return respostaMedida(medidas.saveAndFlush(m));
+    }
+
+    @DeleteMapping("/api/medidas/{medidaId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    public void removerMedida(@PathVariable Integer medidaId) {
+        Medida m = exigirMedida(medidaId);
+        if (Set.of("CONCLUIDO", "CANCELADO").contains(m.getItem().getPedido().getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido encerrado não pode ter medidas removidas.");
+        }
+        if (medidas.findAll().stream().filter(x -> x.getItem().getIdItem().equals(m.getItem().getIdItem())).count() <= 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "É preciso manter pelo menos uma medida no item.");
+        }
+        medidas.delete(m);medidas.flush();
+    }
+
+    private Medida exigirMedida(Integer id) {
+        return medidas.findById(id).orElseThrow(() ->
+            new ResponseStatusException(HttpStatus.NOT_FOUND, "Medida não encontrada."));
+    }
+
     private Pedido exigirPedido(Integer id) {
         return pedidos.findById(id).orElseThrow(() ->
             new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido não encontrado."));

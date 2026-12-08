@@ -52,7 +52,7 @@
       e.preventDefault();
       if(!loginForm.reportValidity())return;
       const email=(document.getElementById('email')?.value||'').trim().toLowerCase();
-      const role=email==='funcionario@example.com'?'funcionario':'administrador';
+      const role=email==='funcionario@demo.marcenwork.local'?'funcionario':'administrador';
       sessionStorage.setItem('mw_role_demo',role);
       // Demo navigation ONLY. It accepts any non-empty password; never use as authentication.
       go(role==='funcionario'?routes.employee:routes.admin);
@@ -77,7 +77,7 @@
   }
   function clients() { try {return JSON.parse(localStorage.getItem(storageKey)||'[]');}catch{return [];} }
   function saveClients(data){localStorage.setItem(storageKey,JSON.stringify(data));}
-  if(page==='04') {
+  if(page==='04' && !window.MW_REAL) {
     const table=document.querySelector('table');const tbody=table?.querySelector('tbody');
     if(table&&tbody) {
       let records=clients();
@@ -113,7 +113,7 @@
       });
     }
   }
-  if(page==='05') {
+  if(page==='05' && !window.MW_REAL) {
     const form=document.querySelector('form');
     const params=new URLSearchParams(location.search);
     const id=params.get('id');const isView=params.get('modo')==='visualizar';
@@ -143,7 +143,7 @@
       }
     });
   }
-  if(page==='06') {
+  if(page==='06' && !window.MW_REAL) {
     const search=document.getElementById('search-input');
     const status=document.getElementById('status-filter');
     const rows=[...document.querySelectorAll('table tbody tr')];
