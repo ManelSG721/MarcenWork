@@ -1,5 +1,4 @@
-/* Integração das telas 04–19 com a API real. Autenticação e perfis via API. Uso local.
-   Telas 01/20/21/22 permanecem demonstrativas. */
+/* Integração das telas 04–19 com a API real. */
 (async () => {
 'use strict';
 const {api,byId,params,go,date,iso,text,click,aviso,fail,run,statusPedido,statusEtapa,statusEntrega,badge,td,empty,area,btn}=window.MW;
@@ -14,8 +13,8 @@ const firstTable=()=>document.querySelector('main table')||document.querySelecto
 const navBack=(target)=>{click('Cancelar',()=>go(target));click('Voltar',()=>go(target));document.querySelectorAll('main a').forEach(a=>{if(a.textContent.trim()==='Voltar')a.href=target;});};
 
 const chooseItem=async target=>{
- const row=area('Selecione um móvel real cadastrado. Os valores originais da página são somente exemplos.');
- document.querySelectorAll('main table tbody').forEach(t=>t.replaceChildren());
+ document.querySelector('main')?.replaceChildren();
+ const row=area('Selecione um móvel cadastrado.');
  const all=await run(()=>api('/pedidos'));if(!all)return;
  const out=await run(()=>Promise.all(all.map(p=>api('/pedidos/'+p.idPedido+'/itens'))));if(!out)return;
  const items=out.flat();const wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px';
@@ -47,23 +46,17 @@ const updatePedidoLabel=async (container,pedidoId,opts={})=>{
     if(!payload)return;
     const [pedido,clientes]=payload;
     const cliente=clientes?.find(c=>c.idCliente===pedido.idCliente)?.nome||'Cliente #'+pedido.idCliente;
-    const all=[...container.querySelectorAll('*')].filter(el=>!el.children.length);
-    all.forEach(el=>{
-       const v=el.textContent.trim();
-       if(v==='#1024'||v==='#1041'||v==='#1045')text(el,'#'+pedidoId);
-       if(['João Pereira','Bruna Lima','Ricardo Nunes'].includes(v))text(el,cliente);
-       if(v==='Armário Aéreo' && opts.itemName)text(el,opts.itemName);
-    });
-    const status=container.querySelector('.rounded-full');
-    if(!opts.skipStatus && status&&status.textContent.match(/Em produção|Pendente|Concluído|Agendada|Em transporte/)) {
-       status.textContent=fmtStatus(pedido.status,statusPedido);colorStatus(status,pedido.status);
+    for(const [key,value] of Object.entries({pedido:'#'+pedidoId,cliente,movel:opts.itemName,tipo:opts.itemType})){
+      if(value!==undefined)container.querySelectorAll('[data-mw-context="'+key+'"]').forEach(el=>text(el,value));
     }
+    const status=container.querySelector('[data-mw-context="status"]');
+    if(!opts.skipStatus && status){text(status,fmtStatus(pedido.status,statusPedido));colorStatus(status,pedido.status);}
 };
 
 if(screen===4){
  tagCurrent('Clientes — registros reais do PostgreSQL.');
- const tbody=firstTable()?.querySelector('tbody');const template=tbody?.querySelector('tr')?.cloneNode(true);
- if(!tbody)return;
+ const tbody=firstTable()?.querySelector('tbody');const template=tbody?.querySelector('tr')?.cloneNode(true);if(template)template.hidden=false;tbody?.replaceChildren();
+ if(!tbody||!template)return;
  let clientes=await run(()=>api('/clientes'));if(!clientes)return;
  const search=document.querySelector('main input[type="text"]');
  const render=()=>{
@@ -88,8 +81,7 @@ if(screen===4){
    }
    if(!filtered.length)empty(tbody,'Nenhum cliente encontrado no PostgreSQL.',5);
    const footer=document.querySelector('[data-purpose="table-footer-pagination"]');
-   if(footer){ const counter=footer.querySelector('p');if(counter)counter.textContent=filtered.length+' cliente(s) encontrado(s)';
-     footer.querySelectorAll('button').forEach(b=>b.hidden=true); }
+   if(footer){footer.hidden=false;footer.textContent=filtered.length+' cliente(s) encontrado(s)';}
  };
  search?.addEventListener('input',render);
  document.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('Novo Cliente'))b.addEventListener('click',()=>go('05-cadastro-cliente.html'));});
@@ -162,7 +154,7 @@ if(screen===7){
 }
 
 if(screen===8){
- const id=idParam('id');if(!id){tagCurrent('Escolha um pedido real na Tela 06. Os valores originais desta tela eram apenas exemplos.');go('06-lista-pedidos.html');return;}
+ const id=idParam('id');if(!id){go('06-lista-pedidos.html');return;}
  const out=await run(()=>Promise.all([api('/pedidos/'+id),api('/pedidos/'+id+'/itens'),api('/clientes')]));if(!out)return;
  const [pedido,itens,clientes]=out, cliente=clientes.find(c=>c.idCliente===pedido.idCliente);
  tagCurrent('Pedido #'+id+' carregado do PostgreSQL.');
@@ -194,8 +186,18 @@ if(screen===8){
    valorEntrega.textContent=estado;
    colorStatus(valorEntrega,pedido.status==='ENTREGUE'?'ENTREGUE':pedido.status);
  }
- const statusBox=document.querySelector('[data-purpose="order-details-tabs"] .rounded-xl.border');
- if(statusBox){const badges=statusBox.querySelectorAll('span.inline-flex');badges.forEach(b=>b.remove());}
+ const producaoResumo=byId('mw6-producao-resumo');
+ if(producaoResumo){
+   try{const etapas=(await Promise.all(itens.map(i=>api('/itens/'+i.idItem+'/etapas')))).flat();
+     producaoResumo.replaceChildren();
+     if(!itens.length)producaoResumo.textContent='Nenhum móvel cadastrado.';
+     for(const nome of (itens.length?['CORTE','MONTAGEM','ACABAMENTO']:[])){
+       const done=etapas.filter(e=>e.nomeEtapa===nome&&e.status==='CONCLUIDA').length;
+       const l=document.createElement('span');l.textContent=nome+': '+done+'/'+itens.length+' concluída(s)';
+       l.className='px-2 py-1 rounded bg-neutral-100';producaoResumo.append(l);
+     }
+   }catch{producaoResumo.textContent='Não foi possível consultar as etapas.';}
+ }
  if(!funcionario&&['PENDENTE','EM_PRODUCAO'].includes(pedido.status)){
    const action=document.querySelector('[data-purpose="order-details-tabs"] .p-4.rounded-xl');
    action?.append(btn('Concluir produção do pedido',()=>run(async()=>{
@@ -219,9 +221,9 @@ if(screen===8){
 
 if(screen===9){
  const pedidoId=idParam('pedidoId'),itemId=idParam('itemId');
- if(!pedidoId&&!itemId){tagCurrent('Para cadastrar o móvel, abra um pedido real na Tela 08 e clique em Adicionar Item.');return;}
+ if(!pedidoId&&!itemId){go('06-lista-pedidos.html');return;}
  tagCurrent(itemId?'Editando item real #'+itemId:'Novo móvel no pedido #'+pedidoId);
- const tbody=firstTable()?.querySelector('tbody');const template=tbody?.querySelector('tr')?.cloneNode(true);if(!tbody)return;
+ const tbody=firstTable()?.querySelector('tbody');const template=tbody?.querySelector('tr')?.cloneNode(true);if(template)template.hidden=false;tbody?.replaceChildren();if(!tbody)return;
  let item=null,medidas=[];
  const typeSelect=byId('item-type');
  const customType=document.createElement('input');customType.id='mw-custom-item-type';customType.placeholder='Informe o tipo de móvel';customType.maxLength=80;
@@ -238,7 +240,7 @@ if(screen===9){
    else {typeSelect.value='Outros';customType.value=item.tipoMovel;}
    toggleCustom();byId('item-description').value=item.descricao||'';byId('item-features').value=item.caracteristicas||'';
  }
- // Cabeçalho com pedido/cliente/status reais, em vez de #1024 e João Pereira.
+ // Cabeçalho com pedido/cliente/status reais.
  await updatePedidoLabel(document.querySelector('[data-purpose="order-summary"]'),pedidoId||item?.idPedido);
  tbody.replaceChildren();
  const addMeasure=(m=null)=>{const tr=template.cloneNode(true);const inputs=tr.querySelectorAll('input');
@@ -269,7 +271,7 @@ if(screen===9){
 
 if(screen===11){
  tagCurrent('Catálogo de materiais — dados reais do PostgreSQL.');
- const tbody=firstTable()?.querySelector('tbody');const template=tbody?.querySelector('tr')?.cloneNode(true);if(!tbody)return;
+ const tbody=firstTable()?.querySelector('tbody');const template=tbody?.querySelector('tr')?.cloneNode(true);if(template)template.hidden=false;tbody?.replaceChildren();if(!tbody||!template)return;
  let records=await run(()=>api('/materiais'));if(!records)return;
  const search=byId('search-material');
  const render=()=>{tbody.replaceChildren();const q=(search?.value||'').toLowerCase();
@@ -282,9 +284,9 @@ if(screen===11){
        b.addEventListener('click',()=>run(async()=>{
          if(a==='Editar')go('12-cadastro-edicao-material.html','?id='+m.idMaterial);
          if(a==='Excluir'){
-           if(!confirm('Excluir '+m.nome+'? Materiais vinculados a móveis não podem ser excluídos.'))return;
+           if(!await window.MWModals.confirmar({titulo:'Excluir material',mensagem:'Materiais com estimativas ou movimentações não podem ser excluídos.',detalhes:m.nome,confirmar:'Excluir',danger:true}))return;
            await api('/materiais/'+m.idMaterial,{method:'DELETE'});
-           records=records.filter(x=>x.idMaterial!==m.idMaterial);render();
+           records=await api('/itens/'+itemId+'/materiais');render();
          }
        }));
      });tbody.append(row);
@@ -330,26 +332,28 @@ if(screen===10){
  }
  const tbody=firstTable()?.querySelector('tbody');let records=data[3];
  const render=()=>{tbody.replaceChildren();records.forEach(m=>{const tr=document.createElement('tr');tr.className='border-b border-gray-100';
-   [m.nome,m.unidadeMedida,Number(m.quantidadeEstimada).toLocaleString('pt-BR',{maximumFractionDigits:3})].forEach(v=>tr.append(td(v,'px-6 py-4 text-sm')));
+   [m.nome,m.unidadeMedida,Number(m.quantidadeEstimada).toLocaleString('pt-BR',{maximumFractionDigits:3}),m.revisaoNecessaria?'Revisão necessária':Number(m.retirado)>0?'Retirado: '+MW6.num(m.retirado):Number(m.reservado)>0?'Reservado: '+MW6.num(m.reservado):'Sem reserva'].forEach(v=>tr.append(td(v,'px-6 py-4 text-sm')));
    const act=td('','px-4 py-3 text-right');act.append(btn('Ajustar',()=>editar(m)));
    act.append(btn('Excluir',()=>run(async()=>{if(!await window.MWModals.confirmar({titulo:'Remover material',mensagem:'Deseja remover o material estimado deste móvel?',
        detalhes:m.nome,confirmar:'Remover material',danger:true}))return;
-     await api(`/itens/${itemId}/materiais/${m.idMaterial}`,{method:'DELETE'});records=records.filter(x=>x.idMaterial!==m.idMaterial);render();})));
+     await api(`/itens/${itemId}/materiais/${m.idMaterial}`,{method:'DELETE'});records=await api('/itens/'+itemId+'/materiais');render();})));
    tr.append(act);tbody.append(tr);
- });if(!records.length)empty(tbody,'Nenhum material estimado para este móvel. Utilize Adicionar.',4);};
- const editar=m=>run(async()=>{
-   const value=prompt(`Quantidade de ${m.nome} (${m.unidadeMedida}):`,m.quantidadeEstimada||'1');if(value===null)return;
-   const n=Number(value.trim().replace(',','.'));if(!Number.isFinite(n)||n<=0)return aviso('Informe uma quantidade positiva.',true);
-   await api(`/itens/${itemId}/materiais/${m.idMaterial}`,{method:'PUT',body:{quantidadeEstimada:n,observacao:'Estimativa manual conferida'}});
-   records=await api('/itens/'+itemId+'/materiais');render();aviso('Estimativa manual salva no PostgreSQL.');
- });
- click('Adicionar',()=>run(async()=>{
-   const options=materiais.map(m=>`${m.idMaterial} — ${m.nome} (${m.unidadeMedida})`).join('\n');
-   if(!options)return aviso('Cadastre um material na Tela 12 antes.',true);
-   const answer=prompt('Informe o número (ID) do material:\n'+options);if(answer===null)return;
-   const m=materiais.find(x=>x.idMaterial===Number(answer));if(!m)return aviso('Material não encontrado.',true);
-   editar({...m,quantidadeEstimada:1});
- }));
+ });if(!records.length)empty(tbody,'Nenhum material estimado para este móvel. Utilize Adicionar.',5);};
+ const editar=(m=null)=>{
+   const {el,button,dialog,field}=window.MW6;const d=dialog(m?'Ajustar estimativa':'Adicionar material complementar');
+   const f=el('form');d.body.append(f);const label=el('label','Material');const sel=el('select');sel.required=true;
+   sel.add(new Option('Selecione',''));materiais.forEach(x=>sel.add(new Option(x.nome+' — '+x.unidadeMedida,x.idMaterial)));label.append(sel);f.append(label);
+   if(m){sel.value=String(m.idMaterial);sel.disabled=true;}
+   const q=field(f,'Quantidade na unidade do material','number',m?.quantidadeEstimada??'',{required:true,min:'0.001',step:'0.001',max:'999999999.999'});
+   const obs=field(f,'Observação (opcional)','text',m?.observacao||'',{maxLength:500});
+   d.body.append(el('p','Informe a quantidade calculada ou conferida. Ferragens, cola, parafusos e fita podem ser registrados sem presumir coeficientes. O sistema tentará reservar todos os materiais do item, sem dar baixa física.'));
+   const save=button('Salvar estimativa',async()=>{if(!f.reportValidity())return;const id=Number(sel.value);
+     if(!m&&records.some(x=>x.idMaterial===id)){d.error.textContent='Já existe uma estimativa desse material. Utilize Ajustar.';return;}
+     save.disabled=true;d.close.disabled=true;d.error.textContent='';try{const resultado=await api(`/itens/${itemId}/materiais/${id}`,{method:'PUT',body:{quantidadeEstimada:Number(q.value),observacao:obs.value.trim()}});d.d.close();records=await api('/itens/'+itemId+'/materiais');render();aviso(resultado.reservaIntegral?'Estimativa salva e materiais reservados.':'Estimativa salva. Reserva pendente: confira as quantidades ou reponha o estoque.',!resultado.reservaIntegral);}catch(e){if(d.d.open)d.error.textContent=e.message;else aviso('Registro salvo, mas a atualização da lista falhou.',true);}finally{save.disabled=false;d.close.disabled=false;}
+   });d.footer.append(save);f.addEventListener('submit',e=>{e.preventDefault();if(!save.disabled)save.click();});d.d.addEventListener('cancel',e=>{if(save.disabled)e.preventDefault();});
+ };
+ click('Adicionar',()=>editar());
+ if(window.MWAuth?.usuario()?.perfil==='ADMINISTRADOR'){document.querySelector('main').prepend(window.MW6.button('Confirmar reserva de materiais',()=>run(async()=>{const x=await api('/estoque/itens/'+itemId+'/reservar',{method:'POST'});records=await api('/itens/'+itemId+'/materiais');render();window.MW6.message('Reserva de materiais',x.reservado?'Todos os materiais do item estão reservados.':'Reserva não realizada: confira estimativas pendentes de revisão ou reponha o estoque.');})));}
  click('Gerar estimativa',()=>run(()=>window.MWModals.estimativa({
    api,itemId,item,medidas,materiais,records,
    onSaved:async()=>{records=await api('/itens/'+itemId+'/materiais');render();aviso('Estimativa registrada no PostgreSQL.');}
@@ -364,20 +368,22 @@ if(screen===13){
  const item=await run(()=>api('/itens/'+itemId));if(!item)return;
  const etapas=await run(()=>api('/itens/'+itemId+'/etapas'));if(!etapas)return;
  const banner=tagCurrent('Planejamento de produção');
- await updatePedidoLabel(document.querySelector('main form section'),item.idPedido,{itemName:item.nome});
+ await updatePedidoLabel(document.querySelector('main form section'),item.idPedido,{itemName:item.nome,itemType:item.tipoMovel});
  document.querySelectorAll('main form section:first-child input').forEach(x=>x.value='');
- const meta=document.querySelector('main form section');if(meta){
-   const literal=[...meta.querySelectorAll('*')].filter(el=>el.children.length===0&&['#1024','Armário Aéreo'].includes(el.textContent.trim()));
-   literal.forEach(el=>{if(el.textContent.trim()==='#1024')text(el,'#'+item.idPedido);else text(el,item.nome);});
- }
+
  const form=document.querySelector('main form'),table=form?.querySelector('table');
+ const usuarios=etapas.length?[]:(await run(()=>api('/usuarios'))||[]).filter(u=>u.ativo);
  form?.addEventListener('submit',e=>e.preventDefault());
  // A apresentação inicial da tela foi desenhada com dados fixos de 2026. Substituir sem reutilizá-los.
  if(table){const body=table.querySelector('tbody');if(body){body.replaceChildren();
    const nomes=['CORTE','MONTAGEM','ACABAMENTO'];
    nomes.forEach((nome,i)=>{
      const etapa=etapas.find(e=>e.nomeEtapa===nome);const tr=document.createElement('tr');
-     tr.append(td(nome.charAt(0)+nome.slice(1).toLowerCase()));tr.append(td('Usuário de referência #1'));
+     tr.append(td(nome.charAt(0)+nome.slice(1).toLowerCase()));const responsavel=td('');
+     if(etapa)responsavel.textContent=etapa.responsavel||'—';
+     else {const sel=document.createElement('select');sel.dataset.responsavel=nome;sel.required=true;sel.className='border rounded p-2 bg-white';
+       sel.add(new Option('Selecione um responsável',''));usuarios.forEach(u=>sel.add(new Option(u.nome,u.idUsuario)));sel.value=String(window.MWAuth?.usuario()?.idUsuario||'');responsavel.append(sel);}
+     tr.append(responsavel);
      const prazo=td('');const inp=document.createElement('input');inp.type='date';inp.dataset.prazo=nome;inp.required=true;
      inp.className='border rounded p-2 bg-white';if(etapa?.prazo)inp.value=String(etapa.prazo).slice(0,10);prazo.append(inp);tr.append(prazo);
      tr.append(td(fmtStatus(etapa?.status||'PENDENTE',statusEtapa)));body.append(tr);
@@ -391,7 +397,9 @@ if(screen===13){
    click('Salvar',()=>run(async()=>{
      const v=Object.fromEntries([...document.querySelectorAll('input[data-prazo]')].map(i=>[i.dataset.prazo,i.value]));
      if(!v.CORTE||!v.MONTAGEM||!v.ACABAMENTO)return aviso('Preencha as três datas.',true);
-     await api('/itens/'+itemId+'/etapas/planejar',{method:'POST',body:{prazoCorte:v.CORTE,prazoMontagem:v.MONTAGEM,prazoAcabamento:v.ACABAMENTO,idResponsavel:1}});
+     const resp=Object.fromEntries([...document.querySelectorAll('select[data-responsavel]')].map(i=>[i.dataset.responsavel,Number(i.value)]));
+     if(!resp.CORTE||!resp.MONTAGEM||!resp.ACABAMENTO)return aviso('Selecione os responsáveis das três etapas.',true);
+     await api('/itens/'+itemId+'/etapas/planejar',{method:'POST',body:{prazoCorte:v.CORTE,prazoMontagem:v.MONTAGEM,prazoAcabamento:v.ACABAMENTO,responsavelCorte:resp.CORTE,responsavelMontagem:resp.MONTAGEM,responsavelAcabamento:resp.ACABAMENTO}});
      go('14-acompanhamento-producao.html','?itemId='+itemId);
    }));
  }
@@ -402,13 +410,10 @@ if(screen===14){
  const itemId=idParam('itemId');if(!itemId){await chooseItem('14-acompanhamento-producao.html');return;}
  const result=await run(()=>Promise.all([api('/itens/'+itemId),api('/itens/'+itemId+'/etapas')]));if(!result)return;
  const [item,etapas]=result;tagCurrent('Acompanhamento da produção');
- const summary=document.querySelector('main section');await updatePedidoLabel(summary,item.idPedido,{itemName:item.nome});if(summary){[...summary.querySelectorAll('*')].filter(el=>el.children.length===0).forEach(el=>{
-   if(el.textContent.trim()==='#1024')text(el,'#'+item.idPedido);
-   if(el.textContent.trim()==='Armário Aéreo')text(el,item.nome);
- });}
+ const summary=document.querySelector('main section');await updatePedidoLabel(summary,item.idPedido,{itemName:item.nome,itemType:item.tipoMovel});
  const tbody=firstTable()?.querySelector('tbody');if(tbody){tbody.replaceChildren();
    etapas.forEach(e=>{const tr=document.createElement('tr');tr.className='border-b border-gray-100';
-     [e.nomeEtapa,'Referência #'+(e.idUsuario||1),date(e.dataInicio),date(e.prazo),date(e.dataConclusao),fmtStatus(e.status,statusEtapa)].forEach(v=>tr.append(td(v,'px-5 py-4 text-sm')));
+     [e.nomeEtapa,e.responsavel||'—',date(e.dataInicio),date(e.prazo),date(e.dataConclusao),(fmtStatus(e.status,statusEtapa)+(e.atrasada?' — atrasada':''))].forEach(v=>tr.append(td(v,'px-5 py-4 text-sm')));
      colorStatus(tr.children[5],e.status);
      const actions=td('');
      actions.append(btn(e.status==='CONCLUIDA'?'Histórico':'Atualizar',()=>{
@@ -429,10 +434,11 @@ if(screen===15){
  const e=stages.find(x=>x.idEtapa===etapaId);if(!e)return aviso('Etapa não encontrada.',true);
  tagCurrent('Atualização da produção');
  const item=await run(()=>api('/itens/'+itemId));if(item)await updatePedidoLabel(document.querySelector('main section'),item.idPedido,{itemName:item.nome});
+ text(document.querySelector('[data-mw-context="etapa"]'),e.nomeEtapa);
  [...document.querySelectorAll('main label')].filter(x=>x.textContent.trim()==='Status atual').forEach(l=>{
    const info=l.nextElementSibling;if(info)info.textContent=fmtStatus(e.status,statusEtapa);
  });
- byId('responsavel').value='Usuário de referência #'+(e.idUsuario||1);byId('responsavel').readOnly=true;
+ byId('responsavel').value=e.responsavel||'—';byId('responsavel').readOnly=true;
  byId('prazo').value=date(e.prazo);byId('prazo').readOnly=true;
  byId('dataInicio').value=e.dataInicio?date(e.dataInicio):'';byId('dataInicio').readOnly=true;
  byId('dataConclusao').value=e.dataConclusao?date(e.dataConclusao):'';byId('dataConclusao').readOnly=true;
@@ -442,8 +448,8 @@ if(screen===15){
  sel.disabled=allowed.length===0;const saveBtn=document.querySelector('[data-mw-action="salvar-etapa"]');if(saveBtn)saveBtn.disabled=allowed.length===0;
  document.querySelectorAll('[data-mw-action="voltar-producao"]').forEach(b=>b.addEventListener('click',()=>go('14-acompanhamento-producao.html','?itemId='+itemId)));
  saveBtn?.addEventListener('click',()=>run(async()=>{
-   if(!await window.MWModals.confirmar({titulo:'Confirmar atualização da etapa',mensagem:'Deseja registrar a mudança de status? A alteração ficará no histórico.',detalhes:e.nomeEtapa+' → '+(statusEtapa[sel.value]||sel.value),confirmar:'Salvar alteração'}))return;
-   await api('/etapas/'+etapaId+'/status',{method:'PATCH',body:{status:sel.value,idUsuario:window.MWAuth?.usuario()?.idUsuario,observacao:field('observacoes')}});
+   if(!await window.MWModals.confirmar({titulo:'Confirmar atualização da etapa',mensagem:e.nomeEtapa==='CORTE'&&sel.value==='EM_ANDAMENTO'?'Confirma que retirou fisicamente todos os materiais reservados? A baixa será automática.':'Deseja registrar a mudança de status? A alteração ficará no histórico.',detalhes:e.nomeEtapa+' → '+(statusEtapa[sel.value]||sel.value),confirmar:'Salvar alteração'}))return;
+   await api('/etapas/'+etapaId+'/status',{method:'PATCH',body:{status:sel.value,idUsuario:window.MWAuth?.usuario()?.idUsuario,observacao:field('observacoes'),retiradaConfirmada:e.nomeEtapa==='CORTE'&&sel.value==='EM_ANDAMENTO'}});
    go('14-acompanhamento-producao.html','?itemId='+itemId);
  }));
 }
@@ -466,8 +472,8 @@ if(screen===16){
    matches.forEach(h=>{
      const tr=document.createElement('tr');tr.className='border-b border-gray-100';
      const when=h.dataAlteracao?new Date(h.dataAlteracao).toLocaleString('pt-BR'):'';
-     [when,h.nomeEtapa,fmtStatus(h.statusAnterior,statusEtapa),fmtStatus(h.statusNovo,statusEtapa),h.usuario].forEach(v=>tr.append(td(v,'px-5 py-4 text-sm')));tbody.append(tr);
-   });if(!matches.length)empty(tbody,'Não há mudanças registradas.',5);
+     [when,h.nomeEtapa,fmtStatus(h.statusAnterior,statusEtapa),fmtStatus(h.statusNovo,statusEtapa),h.usuario,h.observacao||'—'].forEach(v=>tr.append(td(v,'px-5 py-4 text-sm')));tbody.append(tr);
+   });if(!matches.length)empty(tbody,'Não há mudanças registradas.',6);
  };
  byId('filter-stage')?.addEventListener('change',render);click('Pesquisar',render);document.querySelector('form')?.addEventListener('submit',e=>{e.preventDefault();render();});
  navBack('14-acompanhamento-producao.html?itemId='+itemId);render();
@@ -524,7 +530,8 @@ if(screen===18){
    if(addressInput&&!addressInput.dataset.touched)addressInput.value=lookup.get(p?.idCliente)?.endereco||'';
    const initial=document.querySelector('main section');if(initial){
      [...initial.querySelectorAll('*')].filter(el=>el.children.length===0).forEach(el=>{
-       if(el.textContent.includes('#1045'))text(el,p?'#'+p.idPedido+' — '+(lookup.get(p.idCliente)?.nome||''):'Selecione um pedido concluído');
+       if(el.dataset.mwContext==='pedido-entrega')text(el,p?'#'+p.idPedido+' — '+(lookup.get(p.idCliente)?.nome||''):'Selecione um pedido concluído');
+       if(el.hasAttribute('data-mw-validacao'))text(el,p?'Validado':'—');
      });
    }
  };
@@ -544,20 +551,20 @@ if(screen===18){
 }
 
 if(screen===19){
- const entregaId=idParam('entregaId');if(!entregaId){tagCurrent('Abra uma entrega real na Tela 17 para atualizar seu status.');return;}
+ const entregaId=idParam('entregaId');if(!entregaId){go('17-lista-entregas.html');return;}
  const e=await run(()=>api('/entregas/'+entregaId));if(!e)return;
  const status=e.status;
  await updatePedidoLabel(document.querySelector('[data-purpose="resumo-entrega"]'),e.id_pedido,{skipStatus:true});
  const sum=document.querySelector('main section');if(sum){
    const all=sum.querySelectorAll('*');all.forEach(el=>{
      if(el.children.length)return;
-     if(el.textContent.includes('#0016'))text(el,el.textContent.replace('#0016','#'+entregaId));
-     if(el.textContent.includes('#1041'))text(el,el.textContent.replace('#1041','#'+e.id_pedido));
+     if(el.dataset.mwContext==='entrega')text(el,'#'+entregaId);
+     if(el.dataset.mwContext==='pedido')text(el,'#'+e.id_pedido);
    });
  }
  tagCurrent('Entrega real');
  const resumo=document.querySelector('[data-purpose="resumo-entrega"]');
- if(resumo){const badge=[...resumo.querySelectorAll('span')].find(x=>/Em transporte|Pendente|Agendada|Entregue|Cancelada/.test(x.textContent.trim()) && x.classList.contains('inline-flex'));
+ if(resumo){const badge=resumo.querySelector('[data-mw-context="status"]');
    if(badge){badge.textContent=fmtStatus(status,statusEntrega);colorStatus(badge,status);} }
 
  byId('address').value=e.endereco_entrega||'';byId('address').readOnly=true;

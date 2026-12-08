@@ -1,65 +1,66 @@
-<!DOCTYPE html><html lang="pt-BR"><head>
-<meta charset="utf-8">
-<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>MarcenWork — Planejamento da Produção</title>
-<link href="https://fonts.googleapis.com" rel="preconnect">
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script src="assets/js/config/shared-13-tailwind.js" data-mw-style-config="true"></script>
-<link rel="stylesheet" href="assets/css/paginas/13-planejamento-producao.css" data-mw-page-style="true">
-<link rel="stylesheet" href="assets/css/base.css">
-<link rel="stylesheet" href="assets/css/layout.css">
-<link rel="stylesheet" href="assets/css/componentes.css">
-</head>
-<body data-mw-screen="13" class="bg-background text-on-surface flex min-h-screen antialiased selection:bg-primary-fixed selection:text-on-primary-fixed" data-mw-fixed-sidebar="true">
+<script data-mw-style-config="true" src="assets/js/config/shared-13-tailwind.js"></script>
+<link data-mw-page-style="true" href="assets/css/paginas/13-planejamento-producao.css" rel="stylesheet"/>
+<link href="assets/css/base.css" rel="stylesheet"/>
+<link href="assets/css/layout.css" rel="stylesheet"/>
+<link href="assets/css/componentes.css" rel="stylesheet"/>
+<link rel="stylesheet" href="assets/css/animacoes.css"></head>
+<body class="bg-background text-on-surface flex min-h-screen antialiased selection:bg-primary-fixed selection:text-on-primary-fixed" data-mw-fixed-sidebar="true" data-mw-screen="13">
 <!-- SideNavBar Component -->
 <aside class="fixed left-0 top-0 bottom-0 w-60 z-40 flex flex-col justify-between p-4 bg-surface-container-lowest border-r border-surface-container shadow-sm">
 <div class="flex flex-col gap-6">
 <!-- Header Brand Logo -->
-<div class="mw-sidebar-brand"><div class="mw-sidebar-brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"></path></svg></div><div><h1 class="mw-sidebar-brand-title">MarcenWork</h1><p class="mw-sidebar-brand-subtitle">GEST&Atilde;O PARA MARCENARIAS</p></div></div>
+<div class="mw-sidebar-brand"><div class="mw-sidebar-brand-mark"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"></path></svg></div><div><h1 class="mw-sidebar-brand-title">MarcenWork</h1><p class="mw-sidebar-brand-subtitle">GESTÃO PARA MARCENARIAS</p></div></div>
 <!-- Navigation Links -->
 <nav aria-label="Navegação Principal" class="flex flex-col gap-1.5 mw-sidebar-nav">
 <!-- Início -->
 <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md" href="#">
-<svg class="mw-menu-icon mw-menu-icon-home" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg>
+<svg class="mw-menu-icon mw-menu-icon-home" fill="currentColor" stroke="none" viewbox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg>
 <span>Início</span>
 </a>
 <!-- Clientes -->
 <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md" href="#">
-<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+<svg class="mw-menu-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
 <span>Clientes</span>
 </a>
 <!-- Pedidos -->
 <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md" href="#">
-<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<svg class="mw-menu-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 <span>Pedidos</span>
 </a>
 <!-- Produção (Active) -->
 <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-[#f3ece4] text-primary font-label-md font-semibold transition-colors duration-150 mw-sidebar-active" href="#">
-<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<svg class="mw-menu-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 <span>Produção</span>
 </a>
 <!-- Entregas -->
 <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md" href="#">
-<svg class="mw-menu-icon mw-menu-icon-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"></path></svg>
+<svg class="mw-menu-icon mw-menu-icon-truck" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"></path></svg>
 <span>Entregas</span>
 </a>
 <!-- Materiais -->
 <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md" href="#">
-<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<svg class="mw-menu-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 <span>Materiais</span>
 </a>
 <!-- Relatórios -->
 <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md" href="#">
-<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<svg class="mw-menu-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 <span>Relatórios</span>
 </a>
 <!-- Usuários -->
 <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md" href="#">
-<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<svg class="mw-menu-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 <span>Usuários</span>
 </a>
 </nav>
@@ -67,7 +68,7 @@
 <!-- Sair CTA -->
 <div class="pt-4 border-t border-surface-container">
 <button class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 font-label-md text-left" type="button">
-<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<svg class="mw-menu-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 <span>Sair</span>
 </button>
 </div>
@@ -77,10 +78,10 @@
 <!-- Top Action Bar / Page Header -->
 <div class="flex items-center justify-between pb-8">
 <div>
-<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight mw-page-title"><svg aria-hidden="true" class="mw-page-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" stroke-linecap="round" stroke-linejoin="round"></path></svg>Planejamento da produção</h1>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight mw-page-title"><svg aria-hidden="true" class="mw-page-title-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" stroke-linecap="round" stroke-linejoin="round"></path></svg>Planejamento da produção</h1>
 </div>
 <a class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-container-lowest border border-[#dfd9d0] hover:bg-[#faf7f2] hover:border-[#c8bfb2] text-[#4a3d34] font-label-md transition-all shadow-xs" href="#">
-<svg class="w-4 h-4 text-outline" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<svg class="w-4 h-4 text-outline" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
 <path d="m15 18-6-6 6-6"></path>
 </svg>
 <span>Voltar</span>
@@ -93,17 +94,17 @@
 <!-- Coluna 1: Pedido -->
 <div class="flex flex-col gap-1 pr-4">
 <span class="font-label-sm text-label-sm text-[#8e8276] uppercase tracking-wide">Pedido</span>
-<span class="font-headline-sm text-headline-sm font-bold text-on-surface">#1024</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface" data-mw-context="pedido">—</span>
 </div>
 <!-- Coluna 2: Item do Pedido -->
 <div class="flex flex-col gap-1 md:pl-6 pr-4 pt-4 md:pt-0">
 <span class="font-label-sm text-label-sm text-[#8e8276] uppercase tracking-wide">Item do Pedido</span>
-<span class="font-headline-sm text-headline-sm font-semibold text-on-surface">Armário Aéreo</span>
+<span class="font-headline-sm text-headline-sm font-semibold text-on-surface" data-mw-context="movel">—</span>
 </div>
 <!-- Coluna 3: Tipo -->
 <div class="flex flex-col gap-1 md:pl-6 pt-4 md:pt-0">
 <span class="font-label-sm text-label-sm text-[#8e8276] uppercase tracking-wide">Tipo</span>
-<span class="font-headline-sm text-headline-sm font-semibold text-on-surface">Armário</span>
+<span class="font-headline-sm text-headline-sm font-semibold text-on-surface" data-mw-context="tipo">—</span>
 </div>
 </div>
 </section>
@@ -125,121 +126,7 @@
 <th class="pb-3 font-medium text-right w-1/6" scope="col">Status</th>
 </tr>
 </thead>
-<tbody class="divide-y divide-[#f2ece4]"><!-- Linha 1: Corte (Concluída) -->
-<tr class="hover:bg-[#faf7f2] transition-colors duration-150 bg-[#faf8f6]/50">
-<td class="py-4 pr-4">
-<div class="flex items-center gap-2">
-<span class="font-label-md text-label-md font-bold text-on-surface">Corte</span>
-<span class="material-symbols-outlined text-emerald-600 text-sm" data-mw-inline="mw-inline-13-01">check_circle</span>
-</div>
-</td>
-<td class="py-4 px-2">
-<div class="relative max-w-sm">
-<input class="w-full h-11 bg-surface-container-low/60 border border-[#dfd9d0] rounded-lg px-3.5 text-body-md text-on-surface font-medium cursor-not-allowed opacity-90" disabled="" readonly="" type="text" value="Hugo">
-</div>
-</td>
-<td class="py-4 px-2">
-<div class="relative max-w-xs">
-<input class="w-full h-11 bg-surface-container-low/60 border border-[#dfd9d0] rounded-lg pl-3.5 pr-10 text-body-md text-on-surface font-medium cursor-not-allowed opacity-90" disabled="" readonly="" type="text" value="03/11/2026">
-<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#8e8276]">
-<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-<rect height="18" rx="2" ry="2" width="18" x="3" y="4"></rect>
-<line x1="16" x2="16" y1="2" y2="6"></line>
-<line x1="8" x2="8" y1="2" y2="6"></line>
-<line x1="3" x2="21" y1="10" y2="10"></line>
-</svg>
-</div>
-</div>
-</td>
-<td class="py-4 pl-4 text-right">
-<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-label-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs">
-<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-Concluída
-</span>
-</td>
-</tr>
-<!-- Linha 2: Montagem (Em andamento) -->
-<tr class="hover:bg-[#faf7f2] transition-colors duration-150">
-<td class="py-4 pr-4">
-<span class="font-label-md text-label-md font-bold text-on-surface">Montagem</span>
-</td>
-<td class="py-4 px-2">
-<div class="relative max-w-sm">
-<select class="w-full h-11 bg-[#fcfbf9] border border-[#dfd9d0] rounded-lg px-3.5 pr-9 text-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-[#7c4e2d]/15 appearance-none transition-all cursor-pointer font-medium">
-<option value="batista" selected="">Batista</option>
-<option value="hugo">Hugo</option>
-<option value="carlos">Carlos Silva (Mestre Cortador)</option>
-<option value="tiago">Tiago Mendes (Montador Líder)</option>
-<option value="lucas">Lucas Prado</option>
-</select>
-<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[#8e8276]">
-<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-<polyline points="6 9 12 15 18 9"></polyline>
-</svg>
-</div>
-</div>
-</td>
-<td class="py-4 px-2">
-<div class="relative max-w-xs">
-<input class="w-full h-11 bg-[#fcfbf9] border border-[#dfd9d0] rounded-lg pl-3.5 pr-10 text-body-md text-on-surface font-medium focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-[#7c4e2d]/15 transition-all" placeholder="dd/mm/aaaa" type="text" value="12/11/2026">
-<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#8e8276]">
-<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-<rect height="18" rx="2" ry="2" width="18" x="3" y="4"></rect>
-<line x1="16" x2="16" y1="2" y2="6"></line>
-<line x1="8" x2="8" y1="2" y2="6"></line>
-<line x1="3" x2="21" y1="10" y2="10"></line>
-</svg>
-</div>
-</div>
-</td>
-<td class="py-4 pl-4 text-right">
-<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-label-sm font-semibold bg-amber-50 text-amber-800 border border-amber-200 shadow-xs">
-<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-Em andamento
-</span>
-</td>
-</tr>
-<!-- Linha 3: Acabamento (Pendente) -->
-<tr class="hover:bg-[#faf7f2] transition-colors duration-150">
-<td class="py-4 pr-4">
-<span class="font-label-md text-label-md font-bold text-on-surface">Acabamento</span>
-</td>
-<td class="py-4 px-2">
-<div class="relative max-w-sm">
-<select class="w-full h-11 bg-[#fcfbf9] border border-[#dfd9d0] rounded-lg px-3.5 pr-9 text-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-[#7c4e2d]/15 appearance-none transition-all cursor-pointer font-medium">
-<option value="batista" selected="">Batista</option>
-<option value="andre">André Valente (Lustrador / Vernizes)</option>
-<option value="gustavo">Gustavo Rocha</option>
-<option value="julio">Júlio Cesar</option>
-<option value="hugo">Hugo</option>
-</select>
-<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[#8e8276]">
-<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-<polyline points="6 9 12 15 18 9"></polyline>
-</svg>
-</div>
-</div>
-</td>
-<td class="py-4 px-2">
-<div class="relative max-w-xs">
-<input class="w-full h-11 bg-[#fcfbf9] border border-[#dfd9d0] rounded-lg pl-3.5 pr-10 text-body-md text-on-surface font-medium focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-[#7c4e2d]/15 transition-all" placeholder="dd/mm/aaaa" type="text" value="16/11/2026">
-<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#8e8276]">
-<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-<rect height="18" rx="2" ry="2" width="18" x="3" y="4"></rect>
-<line x1="16" x2="16" y1="2" y2="6"></line>
-<line x1="8" x2="8" y1="2" y2="6"></line>
-<line x1="3" x2="21" y1="10" y2="10"></line>
-</svg>
-</div>
-</div>
-</td>
-<td class="py-4 pl-4 text-right">
-<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-label-sm font-medium bg-[#f5f3f0] text-outline border border-[#ebe6df]">
-<span class="w-1.5 h-1.5 rounded-full bg-[#8e8276]"></span>
-Pendente
-</span>
-</td>
-</tr></tbody>
+<tbody class="divide-y divide-[#f2ece4]"></tbody>
 </table>
 </div>
 </div>
@@ -247,7 +134,7 @@ Pendente
 <!-- Botões de Ação Centralizados no Rodapé -->
 <div class="pt-4 flex items-center justify-center gap-3">
 <button class="inline-flex items-center justify-center gap-2 h-11 px-7 rounded-[10px] bg-[#7c4e2d] hover:bg-[#653d20] text-on-primary font-label-md font-semibold transition-all duration-150 shadow-sm active:scale-98" type="submit">
-<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
 <polyline points="17 21 17 13 7 13 7 21"></polyline>
 <polyline points="7 3 7 8 15 8"></polyline>
@@ -255,7 +142,7 @@ Pendente
 <span>Salvar</span>
 </button>
 <button class="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-[10px] bg-surface-container-lowest border border-[#dfd9d0] hover:bg-[#faf7f2] hover:border-[#c8bfb2] text-[#4a3d34] font-label-md font-semibold transition-all duration-150 active:scale-98" type="button">
-<svg class="w-4 h-4 text-outline" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<svg class="w-4 h-4 text-outline" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
 <line x1="18" x2="6" y1="6" y2="18"></line>
 <line x1="6" x2="18" y1="6" y2="18"></line>
 </svg>
@@ -265,11 +152,9 @@ Pendente
 </form>
 </main>
 
-
-<script src="assets/js/core/navegacao-demo.js"></script>
-<script defer src="assets/js/core/auth.js"></script>
-<script defer src="assets/js/core/forms-demo.js"></script>
+<script defer="" src="assets/js/core/auth.js"></script><script defer="" src="assets/js/core/navegacao.js"></script>
+<script defer="" src="assets/js/core/formularios.js"></script>
 <script>window.MW_REAL=true;</script>
-<script defer src="assets/js/core/api-real.js"></script>
-<script defer src="assets/js/paginas/api-integracao.js"></script>
+<script defer="" src="assets/js/core/api-real.js"></script>
+<script defer="" src="assets/js/paginas/api-integracao.js"></script>
 </body></html>

@@ -1,4 +1,5 @@
 package br.com.marcenwork.api;
+import br.com.marcenwork.service.ReservaEstoque;
 
 import br.com.marcenwork.service.EstimativaGeometrica;
 import br.com.marcenwork.service.EstimativaGeometrica.*;
@@ -30,7 +31,8 @@ public class EstimativaController {
 
     @PostMapping("/aplicar")
     @Transactional
-    public Map<String,Object> aplicar(@PathVariable Integer itemId, @RequestBody AplicarEstimativa r) {
+    public Map<String,Object> aplicar(@PathVariable Integer itemId, @RequestBody AplicarEstimativa r, jakarta.servlet.http.HttpServletRequest http) {
+        ReservaEstoque.lock(jdbc); ReservaEstoque.editavel(jdbc,itemId);
         String status = exigirItem(itemId);
         if (!Set.of("PENDENTE", "EM_PRODUCAO").contains(status))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido finalizado não pode ter materiais alterados.");
@@ -39,7 +41,8 @@ public class EstimativaController {
         Resultado estimativa = calcular(itemId,
             r.modelo() == null ? "TAMPO_MESA" : r.modelo(),
             r.perdaPercentual() == null ? new BigDecimal("10") : r.perdaPercentual());
-        var materiais = jdbc.queryForList("SELECT unidade_medida FROM material WHERE id_material = ?", r.idMaterial());
+        if(estimativa.areaComPerdaM2().signum()<=0 || estimativa.areaComPerdaM2().compareTo(new BigDecimal("999999999.999"))>0)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Estimativa fora dos limites de estoque.");
+        var materiais = jdbc.queryForList("SELECT unidade_medida FROM material WHERE id_material = ? FOR UPDATE", r.idMaterial());
         if (materiais.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Material não encontrado.");
         String unidade = ((String) materiais.get(0).get("unidade_medida"))
             .replace("²", "2").replace(" ", "").toUpperCase(Locale.ROOT);
@@ -53,15 +56,16 @@ public class EstimativaController {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                 "Ja existe uma quantidade para este material. Use sobrescrever=true para atualizar.");
         jdbc.update("""
-            INSERT INTO item_material (id_item,id_material,quantidade_estimada,observacao)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO item_material (id_item,id_material,quantidade_estimada,observacao,modelo_calculo,perda_percentual,revisao_necessaria)
+            VALUES (?, ?, ?, ?, ?, ?, FALSE)
             ON CONFLICT(id_item,id_material) DO UPDATE SET
                 quantidade_estimada = EXCLUDED.quantidade_estimada,
-                observacao = EXCLUDED.observacao
+                observacao = EXCLUDED.observacao, modelo_calculo=EXCLUDED.modelo_calculo, perda_percentual=EXCLUDED.perda_percentual, revisao_necessaria=FALSE
             """, itemId, r.idMaterial(), estimativa.areaComPerdaM2(),
             "Estimativa geometrica " + estimativa.modelo() +
-            ", perda de " + estimativa.perdaPercentual() + "%. Conferir plano de corte manualmente.");
-        return Map.of("idItem", itemId, "idMaterial", r.idMaterial(),
+            ", perda de " + estimativa.perdaPercentual() + "%. Conferir plano de corte manualmente.",estimativa.modelo(),estimativa.perdaPercentual());
+        boolean reservado=ReservaEstoque.reservar(jdbc,itemId,(Integer)http.getAttribute("mw.usuarioId"));
+        return Map.of("reservado",reservado,"idItem", itemId, "idMaterial", r.idMaterial(),
             "quantidadeEstimadaM2", estimativa.areaComPerdaM2(),
             "modelo", estimativa.modelo(), "sobrescreveu", existente != null && existente > 0);
     }

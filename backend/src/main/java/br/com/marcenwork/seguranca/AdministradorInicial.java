@@ -4,6 +4,7 @@ import br.com.marcenwork.repository.UsuarioRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.logging.Logger;
 
@@ -14,11 +15,24 @@ public class AdministradorInicial implements CommandLineRunner {
     private final UsuarioRepository usuarios;
     private final SenhaService senhas;
     @Value("${MW_ADMIN_INITIAL_PASSWORD:}") private String senhaInicial;
-    public AdministradorInicial(UsuarioRepository usuarios, SenhaService senhas) {
-        this.usuarios = usuarios; this.senhas = senhas;
+    @Value("${MW_TEST_ADMIN_RESET_PASSWORD:}") private String senhaResetTeste;
+    private final JdbcTemplate jdbc;
+    public AdministradorInicial(UsuarioRepository usuarios, SenhaService senhas, JdbcTemplate jdbc) {
+        this.usuarios = usuarios; this.senhas = senhas; this.jdbc=jdbc;
     }
     @Override @Transactional
     public void run(String... args) {
+        if(senhaResetTeste!=null && !senhaResetTeste.isBlank()) {
+            String banco=jdbc.queryForObject("SELECT current_database()",String.class);
+            if(!"marcenwork_test".equals(banco))throw new IllegalStateException("Redefinição bloqueada: somente marcenwork_test.");
+            var conta=usuarios.findByEmailIgnoreCase("admin@marcenwork.local").orElseThrow(()->new IllegalStateException("Administrador de teste ausente."));
+            if(!"ADMINISTRADOR".equals(conta.getPerfil())||!Boolean.TRUE.equals(conta.getAtivo()))
+                throw new IllegalStateException("Redefinição bloqueada: perfil/estado inesperado.");
+            conta.setSenha(senhas.hash(senhaResetTeste));usuarios.saveAndFlush(conta);
+            senhaResetTeste=null;
+            LOG.info("Senha do administrador de teste redefinida; banco confirmado. Reinicie sem a variável de recuperação.");
+            return;
+        }
         var referencia = usuarios.findByEmailIgnoreCase("admin@marcenwork.local");
         if (referencia.isEmpty()) return;
         var admin = referencia.get();

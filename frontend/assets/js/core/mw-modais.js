@@ -68,13 +68,13 @@
     const err=el('div','mw-dialog__alert');err.hidden=true;m.body.append(err);
     if(!comp.length)showError(err,'Cadastre primeiro um material com unidade m² na Tela 12. O cálculo pode ser visualizado, mas não salvo.');
     let preview=null,signature='';
-    const chave=()=>[modelo.value,margem.value].join('|');
-    const salvar=button('Salvar estimativa',{primary:true});salvar.disabled=true;
+    const chave=()=>[modelo.value,margem.value,material.value].join('|');
+    const salvar=button('Salvar e reservar',{primary:true});salvar.disabled=true;
     const calcular=button('Calcular');
     const cancelar=button('Cancelar',{action:m.fechar});
     m.footer.append(cancelar,calcular,salvar);
     const limpar=()=>{preview=null;signature='';results.hidden=true;salvar.disabled=true;};
-    modelo.addEventListener('change',limpar);margem.addEventListener('input',limpar);
+    material.addEventListener('change',limpar);modelo.addEventListener('change',limpar);margem.addEventListener('input',limpar);
     calcular.addEventListener('click',async()=>{
       const perda=Number(margem.value.replace(',','.'));
       if(!Number.isFinite(perda)||perda<0||perda>30){showError(err,'Informe uma margem de perda entre 0% e 30%.');return;}
@@ -85,7 +85,7 @@
         metrics.append(metric('Área líquida',numero(preview.areaLiquidaM2)+' m²'),metric('Perda aplicada',numero(perda)+'%'),
           metric('Total estimado',numero(preview.areaComPerdaM2)+' m²',true),metric('Fita de borda (referência)',numero(preview.bordaLinearMetros)+' m'));
         info.textContent=`Cálculo exibido pelo backend para ${modelo.options[modelo.selectedIndex].text}. A fita de borda é informativa e não será registrada automaticamente.`;
-        results.hidden=false;
+        if(material.value){const estoque=(await api('/estoque')).find(x=>x.idMaterial===Number(material.value));const reservas=await api('/estoque/itens/'+itemId+'/reservas');const atual=reservas.find(x=>x.idMaterial===estoque?.idMaterial);info.textContent+=` Disponível: ${numero(Number(estoque?.disponivel||0)+Number(atual?.quantidade||0))} m² (incluindo a reserva atual deste item). A reserva integral será verificada ao salvar.`;}results.hidden=false;
       }catch(e){preview=null;showError(err,e);}
       finally{calcular.disabled=false;salvar.disabled=!preview||!comp.length;}
     });
@@ -96,8 +96,8 @@
       if(existe && !await confirmar({titulo:'Substituir estimativa?',mensagem:'Já existe uma quantidade cadastrada para esse material. Deseja substituir pelo novo cálculo?',detalhes:material.options[material.selectedIndex].text,confirmar:'Substituir estimativa'}))return;
       err.hidden=true;setBusy([calcular,salvar],true);
       try{
-        await api('/itens/'+itemId+'/estimativa/aplicar',{method:'POST',body:{modelo:modelo.value,perdaPercentual:Number(margem.value.replace(',','.')),idMaterial,sobrescrever:existe}});
-        await onSaved();m.fechar();
+        const resultado=await api('/itens/'+itemId+'/estimativa/aplicar',{method:'POST',body:{modelo:modelo.value,perdaPercentual:Number(margem.value.replace(',','.')),idMaterial,sobrescrever:existe}});
+        await onSaved();m.fechar();if(!resultado.reservado)window.MW6.message('Estimativa salva','Reserva integral pendente. Confira as estimativas que precisam de revisão ou reponha os materiais e confirme a reserva na tela de estimativa.');
       }catch(e){showError(err,e);setBusy([calcular,salvar],false);}
     });
     return m.dialog;
@@ -113,12 +113,13 @@
     const a=el('p','mw-dialog__step','Etapa: '+etapa.nomeEtapa+' | Status atual: '+(descricaoStatus[etapa.status]||etapa.status));m.body.append(a);
     const novo=select(estados,estados[0][0]);const responsavel=input('text',window.MWAuth?.usuario()?.nome||'Usuário autenticado');responsavel.readOnly=true;
     m.body.append(row(field('Novo status *',novo),field('Responsável',responsavel)));
-    const obs=el('textarea');obs.rows=3;obs.placeholder='Descreva o que foi realizado (opcional)';m.body.append(field('Observações',obs));
+    const retirar=etapa.nomeEtapa==='CORTE'&&etapa.status==='PENDENTE';const check=el('input');check.type='checkbox';if(retirar){const reservas=await api('/estoque/itens/'+item.idItem+'/reservas');m.body.append(el('p','','Materiais reservados: '+(reservas.map(x=>x.nome+': '+numero(x.quantidade)+' '+x.unidade).join(' | ')||'Nenhum. Solicite a reserva ao administrador.')));m.body.append(field('Confirmo a retirada física dos materiais; será realizada a baixa automática.',check));}const obs=el('textarea');obs.rows=3;obs.maxLength=1000;obs.placeholder=etapa.atrasada?'Informe a justificativa do atraso ao concluir.':'Descreva o que foi realizado (opcional)';m.body.append(field('Observações',obs));
     const err=el('div','mw-dialog__alert');err.hidden=true;m.body.append(err);
     const salvar=button('Salvar alteração',{primary:true}),cancelar=button('Cancelar',{action:m.fechar});m.footer.append(cancelar,salvar);
     salvar.addEventListener('click',async()=>{
+      if(retirar&&!check.checked){showError(err,'Confirme a retirada física dos materiais antes de iniciar o corte.');return;}
       err.hidden=true;setBusy([salvar,cancelar],true);
-      try{await api('/etapas/'+id+'/status',{method:'PATCH',body:{status:novo.value,idUsuario:window.MWAuth?.usuario()?.idUsuario,observacao:obs.value.trim()}});
+      try{await api('/etapas/'+id+'/status',{method:'PATCH',body:{status:novo.value,idUsuario:window.MWAuth?.usuario()?.idUsuario,observacao:obs.value.trim(),retiradaConfirmada:retirar&&check.checked}});
         m.fechar();onSaved();
       }catch(e){showError(err,e);setBusy([salvar,cancelar],false);}
     });

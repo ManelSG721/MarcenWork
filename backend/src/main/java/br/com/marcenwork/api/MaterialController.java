@@ -1,4 +1,5 @@
 package br.com.marcenwork.api;
+import br.com.marcenwork.service.ReservaEstoque;
 
 import br.com.marcenwork.dto.*;
 import br.com.marcenwork.model.Material;
@@ -16,6 +17,7 @@ import java.util.*;
 @RequestMapping("/api/materiais")
 public class MaterialController {
     private final MaterialRepository repositorio;
+    @org.springframework.beans.factory.annotation.Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
     public MaterialController(MaterialRepository repositorio) { this.repositorio = repositorio; }
 
     @GetMapping
@@ -38,6 +40,7 @@ public class MaterialController {
     @PutMapping("/{id}")
     @Transactional
     public MaterialResponse editar(@PathVariable Integer id, @Valid @RequestBody MaterialRequest request) {
+        ReservaEstoque.lock(jdbc);
         Material m = exigir(id);
         preencher(m, request);
         return resposta(repositorio.saveAndFlush(m));
@@ -45,7 +48,7 @@ public class MaterialController {
     @DeleteMapping("/{id}")
     @Transactional
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void excluir(@PathVariable Integer id) { repositorio.delete(exigir(id)); repositorio.flush(); }
+    public void excluir(@PathVariable Integer id) { ReservaEstoque.lock(jdbc); repositorio.delete(exigir(id)); repositorio.flush(); }
     private Material exigir(Integer id) {
         return repositorio.findById(id).orElseThrow(() ->
             new ResponseStatusException(HttpStatus.NOT_FOUND, "Material não encontrado."));

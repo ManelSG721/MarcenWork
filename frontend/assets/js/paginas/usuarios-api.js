@@ -10,7 +10,7 @@ const footer=document.querySelector('[data-purpose="users-table-card"] footer');
 const error=e=>aviso(e.message||String(e),true);
 const nomePerfil=v=>v==='ADMINISTRADOR'?'Administrador':'Funcionário';
 if(tela===21){
- const tbody=document.querySelector('table tbody');const template=tbody?.querySelector('tr')?.cloneNode(true);
+ const tbody=document.querySelector('table tbody');const template=tbody?.querySelector('tr')?.cloneNode(true);if(template)template.hidden=false;
  const search=document.getElementById('search-user'),perfil=document.getElementById('filter-profile'),situacao=document.getElementById('filter-status');
  if(!tbody||!template)return;
  tbody.replaceChildren(); // nunca mostrar a tabela fictícia enquanto a API carrega

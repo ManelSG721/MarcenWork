@@ -11,7 +11,7 @@ public class HealthController {
     public HealthController(JdbcTemplate jdbc) { this.jdbc = jdbc; }
     @GetMapping
     public Map<String, String> health() {
-        jdbc.queryForObject("SELECT 1", Integer.class);
-        return Map.of("sistema", "MarcenWork", "api", "online", "banco", "conectado");
+        String nomeBanco = jdbc.queryForObject("SELECT current_database()", String.class);
+        return Map.of("sistema", "MarcenWork", "api", "online", "banco", "conectado", "nomeBanco", nomeBanco);
     }
 }

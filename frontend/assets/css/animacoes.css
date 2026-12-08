@@ -1,0 +1,9 @@
+/* Animações curtas, apenas CSS, sem bibliotecas ou loops. */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.mw6-page) main, .mw6-card {animation: mw-aparecer 180ms ease-out backwards;}
+  dialog[open], .mw-dialog[open] {animation: mw-modal-entrada 160ms ease-out backwards;}
+  button, a.mw6-link {transition: background-color 130ms ease, color 130ms ease, opacity 130ms ease;}
+  @keyframes mw-aparecer {from {opacity:0;transform:translateY(4px)} to {opacity:1;transform:translateY(0)}}
+  @keyframes mw-modal-entrada {from {opacity:0;transform:translateY(5px)} to {opacity:1;transform:translateY(0)}}
+}
+@media (prefers-reduced-motion: reduce) { body:not(.mw6-page) main, .mw6-card, dialog[open], .mw-dialog[open] {animation:none!important;transition:none!important;} }

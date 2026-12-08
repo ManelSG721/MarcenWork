@@ -27,9 +27,9 @@ if(screen===2){
  const names=new Map(clientes.map(c=>[c.idCliente,c.nome]));
  const orders=new Map(pedidos.map(p=>[p.idPedido,p]));
  const cards=kpi?.children||[];
- const metrics=[resumo.totalPedidos,resumo.pedidosPorStatus?.EM_PRODUCAO||0,resumo.pedidosAtrasados||0,resumo.entregasPorStatus?.AGENDADA||0];
+ const metrics=[resumo.totalPedidos,resumo.pedidosPorStatus?.EM_PRODUCAO||0,resumo.etapasAtrasadas||0,resumo.entregasPorStatus?.AGENDADA||0];
  Array.from(cards).forEach((card,i)=>{const value=card.querySelector('.font-display-kpi');if(value)value.textContent=String(metrics[i]??0);
-   if(i===2){const t=card.querySelector('span.font-body-md');if(t)t.textContent='Pedidos em atraso';}
+   if(i===2){const t=card.querySelector('span.font-body-md');if(t)t.textContent='Etapas em atraso';}
  });
  const bodies=main.querySelectorAll('table tbody');
  const producao=pedidos.filter(p=>p.status==='EM_PRODUCAO').slice(0,6);
@@ -44,7 +44,7 @@ if(screen===2){
    bodies[1]?.append(row);});
  if(!proximas.length)empty(bodies[1],4,'Não existem entregas pendentes ou agendadas.');
  // Substituir as barras fictícias por totais do banco.
- const graph=main.querySelector('[data-mw-inline="mw-inline-02-02"]')?.parentElement?.parentElement;
+ const graph=main.querySelector('[data-mw-chart="pedidos"]');
  if(graph){
    const codes=['PENDENTE','EM_PRODUCAO','CONCLUIDO','EM_TRANSPORTE','ENTREGUE','CANCELADO'];
    const colors=['#b7a690','#7c4e2d','#608f6b','#477ba5','#2e7d32','#c85a54'];

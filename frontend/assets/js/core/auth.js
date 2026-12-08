@@ -41,7 +41,7 @@ if(tela===1){
       sessionStorage.setItem(USER,JSON.stringify(result.usuario));
       document.getElementById('password').value='';
       location.replace(inicio(result.usuario));
-    }catch(e){alert(e.message||'Não foi possível fazer login.');button.disabled=false;}
+    }catch(e){window.MW6.message('Não foi possível entrar',e instanceof TypeError?'Backend indisponível. Verifique a conexão com o sistema.':(e.message||'Não foi possível fazer login.'));button.disabled=false;}
   });
   return;
 }

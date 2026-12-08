@@ -39,7 +39,7 @@ public class AutorizacaoFiltro extends OncePerRequestFilter {
         response.setHeader("Cache-Control","no-store");
         if ("OPTIONS".equals(request.getMethod())) { response.setStatus(204); return; }
         if (("/api/health".equals(caminho) && "GET".equals(request.getMethod())) ||
-            ("/api/auth/login".equals(caminho) && "POST".equals(request.getMethod()))) {
+            (("/api/auth/login".equals(caminho) || "/api/acompanhamento/consultar".equals(caminho)) && "POST".equals(request.getMethod()))) {
             chain.doFilter(request,response); return;
         }
         String header = request.getHeader("Authorization");

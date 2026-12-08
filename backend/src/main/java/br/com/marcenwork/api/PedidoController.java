@@ -1,4 +1,5 @@
 package br.com.marcenwork.api;
+import br.com.marcenwork.service.ReservaEstoque;
 
 import br.com.marcenwork.dto.*;
 import br.com.marcenwork.model.*;
@@ -61,6 +62,7 @@ public class PedidoController {
     @PutMapping("/{id}")
     @Transactional
     public PedidoResponse editar(@PathVariable Integer id, @Valid @RequestBody PedidoUpdateRequest request) {
+        ReservaEstoque.lock(jdbc);
         Pedido p = exigir(id);
         if (!Set.of("PENDENTE", "EM_PRODUCAO").contains(p.getStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido encerrado ou em entrega não pode ser editado.");
@@ -73,11 +75,13 @@ public class PedidoController {
 
     @PatchMapping("/{id}/cancelar")
     @Transactional
-    public PedidoResponse cancelar(@PathVariable Integer id) {
+    public PedidoResponse cancelar(@PathVariable Integer id, HttpServletRequest http) {
+        ReservaEstoque.lock(jdbc);
         Pedido p = exigir(id);
         if (!Set.of("PENDENTE", "EM_PRODUCAO").contains(p.getStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido concluído ou em entrega não pode ser cancelado.");
         }
+        for(Integer item:jdbc.queryForList("SELECT id_item FROM item_pedido WHERE id_pedido=?",Integer.class,id))ReservaEstoque.liberar(jdbc,item,(Integer)http.getAttribute("mw.usuarioId"));
         p.setStatus("CANCELADO");
         return resposta(pedidos.saveAndFlush(p));
     }
@@ -85,6 +89,7 @@ public class PedidoController {
     @PatchMapping("/{id}/concluir")
     @Transactional
     public PedidoResponse concluir(@PathVariable Integer id) {
+        ReservaEstoque.lock(jdbc);
         Pedido p = exigir(id);
         if (!Set.of("PENDENTE", "EM_PRODUCAO").contains(p.getStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido já concluído, em transporte ou cancelado.");

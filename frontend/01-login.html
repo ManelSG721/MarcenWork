@@ -1,29 +1,30 @@
-<!DOCTYPE html><html lang="pt-BR"><head>
-<meta charset="utf-8">
-<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>MarcenWork - Gestão para Marcenarias</title>
 <!-- Material Symbols Outlined -->
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <!-- Inter Font -->
-<link href="https://fonts.googleapis.com" rel="preconnect">
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <!-- Tailwind CSS v3 -->
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script src="assets/js/config/shared-01-tailwind.js" data-mw-style-config="true"></script>
-<link rel="stylesheet" href="assets/css/base.css">
-<link rel="stylesheet" href="assets/css/layout.css">
-<link rel="stylesheet" href="assets/css/componentes.css">
-</head>
-<body data-mw-screen="01" class="bg-background text-on-surface antialiased min-h-screen flex flex-col justify-between items-center px-4 py-8 selection:bg-primary-fixed selection:text-on-primary-fixed" data-mw-fixed-sidebar="false">
+<script data-mw-style-config="true" src="assets/js/config/shared-01-tailwind.js"></script>
+<link href="assets/css/base.css" rel="stylesheet"/>
+<link href="assets/css/layout.css" rel="stylesheet"/>
+<link href="assets/css/componentes.css" rel="stylesheet"/>
+<link href="assets/css/etapa6.css" rel="stylesheet"/><link rel="stylesheet" href="assets/css/animacoes.css"></head>
+<body class="bg-background text-on-surface antialiased min-h-screen flex flex-col justify-between items-center px-4 py-8 selection:bg-primary-fixed selection:text-on-primary-fixed" data-mw-fixed-sidebar="false" data-mw-screen="01">
 <!-- Main Container -->
 <main class="w-full max-w-[480px] my-auto flex flex-col items-center">
 <!-- Brand Header -->
 <header class="flex flex-col items-center mb-7 text-center">
 <!-- Clean Gear/Cog Icon -->
 <div class="mb-3 text-primary flex items-center justify-center">
-<svg class="w-10 h-10 stroke-primary stroke-[1.8] fill-none" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+<svg class="w-10 h-10 stroke-primary stroke-[1.8] fill-none" stroke-linecap="round" stroke-linejoin="round" viewbox="0 0 24 24">
 <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path>
 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
 </svg>
@@ -61,9 +62,9 @@
           </label>
 <div class="relative flex items-center">
 <span class="absolute left-3.5 flex items-center pointer-events-none text-outline">
-<svg class="w-5 h-5 text-outline" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+<svg class="w-5 h-5 text-outline" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><rect height="16" rx="2" width="20" x="2" y="4"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
 </span>
-<input class="w-full h-12 pl-11 pr-4 bg-[#FCFBF9] border border-outline-variant rounded-xl font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all duration-150" id="email" name="email" placeholder="seuemail@exemplo.com" required="" type="email">
+<input class="w-full h-12 pl-11 pr-4 bg-[#FCFBF9] border border-outline-variant rounded-xl font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all duration-150" id="email" name="email" placeholder="seuemail@exemplo.com" required="" type="email"/>
 </div>
 </div>
 <!-- Password Input Group -->
@@ -72,15 +73,14 @@
 <label class="block font-label-md text-label-md text-on-surface font-semibold" for="password">
               Senha
             </label>
-
 </div>
 <div class="relative flex items-center">
 <span class="absolute left-3.5 flex items-center pointer-events-none text-outline">
-<svg class="w-5 h-5 text-outline" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+<svg class="w-5 h-5 text-outline" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
 </span>
-<input class="w-full h-12 pl-11 pr-11 bg-[#FCFBF9] border border-outline-variant rounded-xl font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all duration-150" id="password" name="password" placeholder="Digite sua senha" required="" type="password">
+<input class="w-full h-12 pl-11 pr-11 bg-[#FCFBF9] border border-outline-variant rounded-xl font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all duration-150" id="password" name="password" placeholder="Digite sua senha" required="" type="password"/>
 <button aria-label="Alternar visibilidade da senha" class="absolute right-3.5 flex items-center text-outline hover:text-on-surface-variant transition-colors p-1" id="togglePassword" type="button">
-<svg class="w-5 h-5 text-outline" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+<svg class="w-5 h-5 text-outline" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
 </button>
 </div>
 </div>
@@ -93,25 +93,23 @@
 </div>
 <!-- Security Footer Badge -->
 <div class="pt-4 flex items-center justify-center gap-2 text-center text-on-surface-variant">
-<svg class="w-[18px] h-[18px] text-primary shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+<svg class="w-[18px] h-[18px] text-primary shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
 <span class="font-label-sm text-label-sm text-[#7E7368]">
             Seus trabalhos em boas mãos. Seu acesso protegido.
           </span>
 </div>
-</form>
+</form><p style="text-align:center;margin-top:18px"><a class="mw6-link" href="24-acompanhamento-cliente.html">Sou cliente — acompanhar pedido</a></p>
 </div>
 <!-- O perfil será identificado pelo backend; sem seleção manual. -->
-
 </main>
 <!-- Clean Bottom Attribution -->
 <footer class="mt-8 text-center text-on-surface-variant/80 font-caption text-caption">
     © 2026 MarcenWork Software de Marcenaria. Todos os direitos reservados.
   </footer>
 <!-- Inline Script for Interactions -->
-<script defer src="assets/js/core/auth.js"></script>
-<script defer src="assets/js/paginas/01-login.js"></script>
+<script defer="" src="assets/js/core/etapa6-ui.js"></script>
+<script defer="" src="assets/js/core/auth.js"></script><script defer="" src="assets/js/core/navegacao.js"></script>
+<script defer="" src="assets/js/paginas/01-login.js"></script>
 
-
-  <script defer src="assets/js/core/navegacao-demo.js"></script>
-<script defer src="assets/js/core/forms-demo.js"></script>
+<script defer="" src="assets/js/core/formularios.js"></script>
 </body></html>

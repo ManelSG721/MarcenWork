@@ -22,6 +22,7 @@ public class RelatorioController {
             SELECT count(*) FROM pedido WHERE prazo_entrega < CURRENT_DATE
             AND status NOT IN ('ENTREGUE','CANCELADO')
             """));
+        dados.put("etapasAtrasadas", contar("SELECT count(*) FROM etapa_producao e JOIN item_pedido i ON i.id_item=e.id_item JOIN pedido p ON p.id_pedido=i.id_pedido WHERE e.status<>'CONCLUIDA' AND e.prazo<CURRENT_DATE AND p.status IN ('PENDENTE','EM_PRODUCAO')"));
         dados.put("etapasPendentes", contar("SELECT count(*) FROM etapa_producao WHERE status = 'PENDENTE'"));
         dados.put("etapasEmAndamento", contar("SELECT count(*) FROM etapa_producao WHERE status = 'EM_ANDAMENTO'"));
         dados.put("etapasConcluidas", contar("SELECT count(*) FROM etapa_producao WHERE status = 'CONCLUIDA'"));
@@ -50,6 +51,19 @@ public class RelatorioController {
             FROM etapa_producao e
             GROUP BY e.nome_etapa, e.status
             ORDER BY CASE e.nome_etapa WHEN 'CORTE' THEN 1 WHEN 'MONTAGEM' THEN 2 ELSE 3 END, e.status
+            """);
+    }
+
+    @GetMapping("/etapas-atrasadas")
+    public List<Map<String,Object>> etapasAtrasadas() {
+        return jdbc.queryForList("""
+            SELECT e.id_etapa AS "idEtapa",p.id_pedido AS "idPedido",i.nome AS movel,
+                e.nome_etapa AS etapa,e.prazo,e.status,u.nome AS responsavel,
+                CURRENT_DATE-e.prazo AS "diasAtraso"
+            FROM etapa_producao e JOIN item_pedido i ON i.id_item=e.id_item
+            JOIN pedido p ON p.id_pedido=i.id_pedido LEFT JOIN usuario u ON u.id_usuario=e.id_usuario
+            WHERE e.status<>'CONCLUIDA' AND e.prazo<CURRENT_DATE AND p.status IN ('PENDENTE','EM_PRODUCAO')
+            ORDER BY e.prazo,e.id_etapa
             """);
     }
 

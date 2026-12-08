@@ -30,14 +30,14 @@ class AutorizacaoFiltroTest {
     @BeforeEach
     void configurar() {
         filtro = new AutorizacaoFiltro(sessoes, usuarios);
-        when(sessoes.identificar("token")).thenReturn(7);
+        lenient().when(sessoes.identificar("token")).thenReturn(7);
     }
 
     @Test
     void funcionarioPodeConsultarRecursosGeraisMasNaoUsuarios() throws Exception {
         autenticarComo("FUNCIONARIO");
 
-        for (String caminho : new String[]{"/api/pedidos", "/api/clientes", "/api/materiais", "/api/relatorios/resumo"}) {
+        for (String caminho : new String[]{"/api/pedidos", "/api/clientes", "/api/materiais", "/api/relatorios/resumo", "/api/estoque", "/api/estoque/1/movimentacoes"}) {
             Resultado resultado = executar("GET", caminho);
             assertEquals(200, resultado.resposta().getStatus(), caminho);
             assertTrue(resultado.continuou(), caminho);
@@ -62,7 +62,11 @@ class AutorizacaoFiltroTest {
                 {"POST", "/api/pedidos"},
                 {"PATCH", "/api/pedidos/42/cancelar"},
                 {"PUT", "/api/materiais/42"},
-                {"PATCH", "/api/entregas/42/outro"}
+                {"PATCH", "/api/entregas/42/outro"},
+                {"POST", "/api/estoque/1/movimentacoes"},
+                {"PUT", "/api/estoque/1/configuracao"},
+                {"POST", "/api/pedidos/42/acompanhamento"},
+                {"DELETE", "/api/pedidos/42/acompanhamento"}
         }) {
             Resultado resultado = executar(operacao[0], operacao[1]);
             assertEquals(403, resultado.resposta().getStatus(), operacao[1]);
@@ -81,6 +85,13 @@ class AutorizacaoFiltroTest {
         Resultado usuariosResult = executar("GET", "/api/usuarios");
         assertEquals(200, usuariosResult.resposta().getStatus());
         assertTrue(usuariosResult.continuou());
+    }
+
+    @Test
+    void consultaPublicaLimitadaAoEndpointExato() throws Exception {
+        assertTrue(executar("POST", "/api/acompanhamento/consultar").continuou());
+        assertEquals(401, executar("GET", "/api/acompanhamento/consultar").resposta().getStatus());
+        assertEquals(401, executar("POST", "/api/pedidos/1/acompanhamento").resposta().getStatus());
     }
 
     private void autenticarComo(String perfil) {
