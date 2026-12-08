@@ -61,10 +61,27 @@ public class EntregaController {
         return obter(id);
     }
 
+    @GetMapping("/api/entregas/{id}/historico")
+    public List<Map<String,Object>> historico(@PathVariable Integer id) {
+        obter(id);
+        return jdbc.queryForList("""
+            SELECT h.id_historico_entrega AS "idHistoricoEntrega", h.id_entrega AS "idEntrega",
+                   h.status_anterior AS "statusAnterior", h.status_novo AS "statusNovo",
+                   h.data_alteracao AS "dataAlteracao", h.observacao,
+                   u.nome AS "usuario"
+            FROM historico_entrega h
+            LEFT JOIN usuario u ON u.id_usuario = h.id_usuario
+            WHERE h.id_entrega = ? ORDER BY h.data_alteracao, h.id_historico_entrega
+            """, id);
+    }
+
     @PatchMapping("/api/entregas/{id}/status")
     @Transactional
     public Map<String,Object> status(@PathVariable Integer id, @RequestBody MudancaStatus r) {
-        Map<String,Object> entrega = obter(id);
+        // Bloqueia a linha durante a transicao para evitar atualizacoes concorrentes.
+        var registros = jdbc.queryForList("SELECT * FROM entrega WHERE id_entrega = ? FOR UPDATE", id);
+        if (registros.isEmpty()) throw erro(HttpStatus.NOT_FOUND, "Entrega não encontrada.");
+        Map<String,Object> entrega = registros.get(0);
         String atual = (String) entrega.get("status");
         String novo = r == null ? null : r.status();
         if (novo == null) throw erro(HttpStatus.BAD_REQUEST, "Informe o status da entrega.");
@@ -82,6 +99,21 @@ public class EntregaController {
             UPDATE entrega SET status = ?, data_entrega = ?, observacao = ? WHERE id_entrega = ?
             """, novo, "ENTREGUE".equals(novo) ? LocalDate.now() : entrega.get("data_entrega"),
                 r.observacao() == null ? entrega.get("observacao") : r.observacao().trim(), id);
+        // A situacao do pedido acompanha o transporte, na mesma transacao.
+        // CONCLUIDO significa fabricacao concluida/pronto para entrega nesta versao.
+        Integer pedidoId = ((Number) entrega.get("id_pedido")).intValue();
+        if ("ENTREGUE".equals(novo)) {
+            jdbc.update("UPDATE pedido SET status = 'ENTREGUE' WHERE id_pedido = ?", pedidoId);
+        } else if ("EM_TRANSPORTE".equals(novo) || "PROBLEMA_NA_ENTREGA".equals(novo)) {
+            jdbc.update("UPDATE pedido SET status = 'EM_TRANSPORTE' WHERE id_pedido = ?", pedidoId);
+        } else if ("CANCELADA".equals(novo)) {
+            // Cancelar a entrega nao cancela a fabricacao ja finalizada.
+            jdbc.update("UPDATE pedido SET status = 'CONCLUIDO' WHERE id_pedido = ?", pedidoId);
+        }
+        jdbc.update("""
+            INSERT INTO historico_entrega (id_entrega, status_anterior, status_novo, observacao)
+            VALUES (?, ?, ?, ?)
+            """, id, atual, novo, r.observacao() == null ? null : r.observacao().trim());
         return obter(id);
     }
     private String exigirPedido(Integer id) {

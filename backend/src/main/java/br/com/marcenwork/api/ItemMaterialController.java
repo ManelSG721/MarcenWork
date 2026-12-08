@@ -63,7 +63,7 @@ public class ItemMaterialController {
         String status=jdbc.queryForObject("""
             SELECT p.status FROM pedido p JOIN item_pedido i ON i.id_pedido=p.id_pedido WHERE i.id_item=?
             """,String.class,id);
-        if (Set.of("CONCLUIDO","CANCELADO").contains(status))
+        if (!Set.of("PENDENTE","EM_PRODUCAO").contains(status))
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Pedido encerrado não permite ajustes de materiais.");
     }
 }

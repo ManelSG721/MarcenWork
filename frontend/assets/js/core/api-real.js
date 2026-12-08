@@ -39,14 +39,14 @@
  };
  const fail=e=>{console.error('[MarcenWork API]',e);aviso(e?.message||String(e),true);};
  const run=async fn=>{try{return await fn();}catch(e){fail(e);return null;}};
- const statusPedido={PENDENTE:'Pendente',EM_PRODUCAO:'Em produção',CONCLUIDO:'Concluído',CANCELADO:'Cancelado'};
+ const statusPedido={PENDENTE:'Pendente',EM_PRODUCAO:'Em produção',CONCLUIDO:'Concluído — pronto para entrega',EM_TRANSPORTE:'Em transporte',ENTREGUE:'Entregue',CANCELADO:'Cancelado'};
  const statusEtapa={PENDENTE:'Pendente',EM_ANDAMENTO:'Em andamento',CONCLUIDA:'Concluída'};
  const statusEntrega={PENDENTE:'Pendente',AGENDADA:'Agendada',EM_TRANSPORTE:'Em transporte',ENTREGUE:'Entregue',CANCELADA:'Cancelada',PROBLEMA_NA_ENTREGA:'Problema na entrega'};
  const badge=(cell,label)=>{if(!cell)return;const span=cell.querySelector('span');text(span||cell,label);};
  const td=(v,cl='px-5 py-3')=>{const x=document.createElement('td');x.className=cl;x.textContent=v??'—';return x;};
  const empty=(tbody,msg,col=5)=>{tbody.replaceChildren();const tr=document.createElement('tr');const c=td(msg,'py-6 px-5 text-center text-gray-500');c.colSpan=col;tr.append(c);tbody.append(tr);};
- const area=(heading='Dados reais — PostgreSQL')=>{const main=document.querySelector('main');if(!main)return null;
-   const el=document.createElement('div');el.className='mw-api-context';el.style.cssText='background:#faf5ef;border:1px solid #dccbb9;border-radius:9px;padding:12px 16px;margin:0 0 17px;color:#563f30;font:14px Arial';el.textContent=heading;main.prepend(el);return el;};
+ const area=(heading='Selecione um registro')=>{const main=document.querySelector('main');if(!main)return null;
+   const el=document.createElement('div');el.className='mw-api-context';el.style.cssText='background:#fff;border:1px solid #e8e1db;border-radius:9px;padding:12px 16px;margin:0 0 17px;color:#513d2e;font:14px Arial';el.textContent=heading;main.prepend(el);return el;};
  const btn=(title,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.style.cssText='background:#785034;color:white;border:none;border-radius:6px;padding:6px 11px;margin:2px;cursor:pointer;font-size:12px';b.addEventListener('click',fn);return b;};
  const pending=(reason)=>{area('Módulo ainda demonstrativo: '+reason+'. O acesso seguro e a persistência completa serão concluídos em etapas posteriores.');};
  const currentUserId=1; // V2 cria um usuário de referência. Não equivale a login/autenticação.

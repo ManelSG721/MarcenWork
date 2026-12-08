@@ -33,7 +33,7 @@ public class ItemController {
     @Transactional
     public ResponseEntity<ItemResponse> criarItem(@PathVariable Integer pedidoId, @Valid @RequestBody ItemRequest r) {
         Pedido p = exigirPedido(pedidoId);
-        if (p.getStatus().equals("CONCLUIDO") || p.getStatus().equals("CANCELADO")) {
+        if (!Set.of("PENDENTE", "EM_PRODUCAO").contains(p.getStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido encerrado não aceita novos itens.");
         }
         ItemPedido i = new ItemPedido();
@@ -59,7 +59,7 @@ public class ItemController {
     public ResponseEntity<MedidaResponse> adicionarMedida(@PathVariable Integer itemId,
             @Valid @RequestBody MedidaRequest r) {
         ItemPedido item = exigirItem(itemId);
-        if (item.getPedido().getStatus().equals("CONCLUIDO") || item.getPedido().getStatus().equals("CANCELADO")) {
+        if (!Set.of("PENDENTE", "EM_PRODUCAO").contains(item.getPedido().getStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido encerrado não aceita novas medidas.");
         }
         Medida m = new Medida(); m.setItem(item);
@@ -72,7 +72,7 @@ public class ItemController {
     @Transactional
     public ItemResponse atualizarItem(@PathVariable Integer itemId, @Valid @RequestBody ItemRequest r) {
         ItemPedido i = exigirItem(itemId);
-        if (Set.of("CONCLUIDO", "CANCELADO").contains(i.getPedido().getStatus())) {
+        if (!Set.of("PENDENTE", "EM_PRODUCAO").contains(i.getPedido().getStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido encerrado não pode ter o item alterado.");
         }
         i.setNome(r.nome().strip());
@@ -86,7 +86,7 @@ public class ItemController {
     @Transactional
     public MedidaResponse atualizarMedida(@PathVariable Integer medidaId, @Valid @RequestBody MedidaRequest r) {
         Medida m = exigirMedida(medidaId);
-        if (Set.of("CONCLUIDO", "CANCELADO").contains(m.getItem().getPedido().getStatus())) {
+        if (!Set.of("PENDENTE", "EM_PRODUCAO").contains(m.getItem().getPedido().getStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido encerrado não pode ter medidas alteradas.");
         }
         m.setLargura(r.largura());m.setAltura(r.altura());m.setProfundidade(r.profundidade());
@@ -98,7 +98,7 @@ public class ItemController {
     @Transactional
     public void removerMedida(@PathVariable Integer medidaId) {
         Medida m = exigirMedida(medidaId);
-        if (Set.of("CONCLUIDO", "CANCELADO").contains(m.getItem().getPedido().getStatus())) {
+        if (!Set.of("PENDENTE", "EM_PRODUCAO").contains(m.getItem().getPedido().getStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido encerrado não pode ter medidas removidas.");
         }
         if (medidas.findAll().stream().filter(x -> x.getItem().getIdItem().equals(m.getItem().getIdItem())).count() <= 1) {

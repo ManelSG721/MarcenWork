@@ -61,8 +61,8 @@ public class PedidoController {
     @Transactional
     public PedidoResponse editar(@PathVariable Integer id, @Valid @RequestBody PedidoUpdateRequest request) {
         Pedido p = exigir(id);
-        if (p.getStatus().equals("CANCELADO")) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido cancelado não pode ser editado.");
+        if (!Set.of("PENDENTE", "EM_PRODUCAO").contains(p.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido encerrado ou em entrega não pode ser editado.");
         }
         verificarPrazo(p.getDataPedido(), request.prazoEntrega());
         p.setDescricao(request.descricao().strip());
@@ -74,8 +74,8 @@ public class PedidoController {
     @Transactional
     public PedidoResponse cancelar(@PathVariable Integer id) {
         Pedido p = exigir(id);
-        if (p.getStatus().equals("CONCLUIDO")) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido concluído não pode ser cancelado por esta operação.");
+        if (!Set.of("PENDENTE", "EM_PRODUCAO").contains(p.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido concluído ou em entrega não pode ser cancelado.");
         }
         p.setStatus("CANCELADO");
         return resposta(pedidos.saveAndFlush(p));
@@ -85,8 +85,8 @@ public class PedidoController {
     @Transactional
     public PedidoResponse concluir(@PathVariable Integer id) {
         Pedido p = exigir(id);
-        if (p.getStatus().equals("CANCELADO")) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido cancelado.");
+        if (!Set.of("PENDENTE", "EM_PRODUCAO").contains(p.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido já concluído, em transporte ou cancelado.");
         }
         Integer quantidadeItens = jdbc.queryForObject(
             "SELECT count(*) FROM item_pedido WHERE id_pedido = ?", Integer.class, id);

@@ -35,7 +35,7 @@ public class ProducaoController {
     public List<Map<String,Object>> planejar(@PathVariable Integer itemId, @RequestBody PlanejamentoRequest r) {
         Integer pedidoId = exigirItem(itemId);
         String pedidoStatus = jdbc.queryForObject("SELECT status FROM pedido WHERE id_pedido = ?", String.class, pedidoId);
-        if ("CANCELADO".equals(pedidoStatus) || "CONCLUIDO".equals(pedidoStatus))
+        if (!Set.of("PENDENTE", "EM_PRODUCAO").contains(pedidoStatus))
             throw erro(HttpStatus.CONFLICT, "Pedido encerrado não pode ser planejado.");
         if (r == null || r.prazoCorte() == null || r.prazoMontagem() == null || r.prazoAcabamento() == null)
             throw erro(HttpStatus.BAD_REQUEST, "Informe os três prazos.");
@@ -68,7 +68,7 @@ public class ProducaoController {
         Integer itemId = ((Number)etapa.get("id_item")).intValue();
         Integer pedidoId = exigirItem(itemId);
         String pedidoStatus = jdbc.queryForObject("SELECT status FROM pedido WHERE id_pedido = ?", String.class, pedidoId);
-        if ("CANCELADO".equals(pedidoStatus) || "CONCLUIDO".equals(pedidoStatus))
+        if (!Set.of("PENDENTE", "EM_PRODUCAO").contains(pedidoStatus))
             throw erro(HttpStatus.CONFLICT, "Não é possível alterar um pedido encerrado.");
         String anterior = (String) etapa.get("status");
         if ("CONCLUIDA".equals(anterior) || anterior.equals(r.status()))
