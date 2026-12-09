@@ -8,3 +8,9 @@ body {
       -webkit-font-smoothing: antialiased;
     }
 
+
+/* Ações do pedido no mesmo cabeçalho, com quebra em telas menores. */
+body[data-mw-screen="08"] [data-purpose="page-header"]{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+body[data-mw-screen="08"] [data-purpose="page-header"]>*{margin:0!important}
+.mw-order-header-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.mw-order-header-actions button{margin:0;min-height:38px}

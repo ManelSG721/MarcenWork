@@ -39,3 +39,16 @@ body.mw6-public > main.mw6-public-shell{width:min(100%,700px)!important;max-widt
 .mw6-pager-btn[aria-current=page]{background:var(--mw-brown,#7c4e2d);border-color:var(--mw-brown,#7c4e2d);color:white}.mw6-pager-btn:disabled{opacity:.45;cursor:default}
 .mw-dialog__field input[type=checkbox]{width:18px;height:18px;min-height:18px;padding:0;accent-color:var(--mw-brown,#7c4e2d);align-self:flex-start}
 @media(max-width:600px){.mw6-card{padding:16px}.mw6-page-header{align-items:flex-start}.mw6-dialog{padding:18px}}
+
+/* Alinhamento dos filtros e ações das listas de estoque e fornecedores. */
+.mw6-list-toolbar{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:12px 0}
+.mw6-list-toolbar label{flex:1 1 240px;max-width:440px;margin:0}
+.mw6-list-toolbar .mw6-button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:38px;margin:0;text-decoration:none;font-weight:600}
+.mw6-card .mw6-actions{gap:6px;align-items:stretch}
+.mw6-card .mw6-actions .mw6-button{margin:0;min-height:32px;text-align:center}
+body[data-mw-screen="23"] #lista .mw6-actions{display:grid;grid-template-columns:repeat(2,minmax(104px,1fr));min-width:220px}
+body[data-mw-screen="23"] #periodo{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+body[data-mw-screen="23"] #periodo label{flex:1 1 150px;max-width:220px;margin:0}
+body[data-mw-screen="23"] #periodo button{margin:0;min-height:38px}
+.mw-item-picker button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:600px){.mw6-list-toolbar label{max-width:none}.mw6-list-toolbar .mw6-button{width:100%}}

@@ -33,13 +33,15 @@ const chooseItem=async target=>{
  const row=document.createElement('section');row.className='mw6-card';row.textContent='Selecione um móvel cadastrado.';main?.append(row);
  const all=await run(()=>api('/pedidos'));if(!all)return;
  const out=await run(()=>Promise.all(all.map(p=>api('/pedidos/'+p.idPedido+'/itens'))));if(!out)return;
- const items=out.flat();const wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px';
- const select=document.createElement('select');select.style.cssText='padding:10px;background:white;border:1px solid #d4c5ba;border-radius:6px';
+ const items=out.flat();const wrap=document.createElement('div');wrap.className='mw-item-picker';wrap.style.cssText='display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px';
+ const select=document.createElement('select');select.setAttribute('aria-label','Móvel');select.style.cssText='padding:10px;background:white;border:1px solid #d4c5ba;border-radius:6px';
  select.add(new Option('Selecione um móvel...',''));
  items.forEach(i=>select.add(new Option('#'+i.idPedido+' — '+i.nome+' (item '+i.idItem+')',String(i.idItem))));
  const proceed=btn('Abrir móvel',()=>{if(select.value)go(target,'?itemId='+select.value);else aviso('Selecione um móvel.',true);});
+ select.disabled=items.length===0;proceed.disabled=!select.value;
+ select.addEventListener('change',()=>{proceed.disabled=!select.value;});
  wrap.append(select,proceed);row?.append(wrap);
- if(!items.length)row?.append(document.createTextNode(' Nenhum móvel registrado. Cadastre primeiro um pedido e um item.'));
+ if(!items.length){const msg=document.createElement('p');msg.className='mw6-note';msg.textContent='Nenhum móvel registrado. Cadastre primeiro um pedido e um item.';row?.append(msg);}
 };
 
 // Não inserir faixas informativas demonstrativas nas telas conectadas.
@@ -107,6 +109,11 @@ if(screen===4){
 
 if(screen===5){
  const id=idParam('id');const visual=params.get('modo')==='visualizar';
+ document.querySelectorAll('[data-purpose="form-actions"] button').forEach(b=>{
+   const label=b.textContent.trim();
+   if(label==='Voltar'&&!visual)b.hidden=true;
+   if(visual&&(label==='Cancelar'||label==='Salvar'))b.hidden=true;
+ });
  const map={nome:'nome-completo',cpf:'cpf',telefone:'telefone',email:'email',endereco:'endereco'};
  const c=id?await run(()=>api('/clientes/'+id)):null;if(id&&!c)return;
  if(c)for(const [key,selector] of Object.entries(map)){const el=byId(selector);if(el)el.value=c[key]||'';}
