@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Histórico de Produção - MarcenWork</title>
+<!-- Tailwind CSS CDN com plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Configuração personalizada do Tailwind -->
+<script src="assets/js/config/pagina-16-tailwind.js" data-mw-style-config="true"></script>
+<!-- Estilos customizados complementares -->
+<link rel="stylesheet" href="assets/css/paginas/16-historico-producao.css" data-mw-page-style="true">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/layout.css">
+<link rel="stylesheet" href="assets/css/componentes.css">
+<link rel="stylesheet" href="assets/css/etapa6.css">
+<link rel="stylesheet" href="assets/css/animacoes.css">
+<link rel="stylesheet" href="assets/css/mw-modais.css">
+</head>
+<body data-mw-screen="16" class="min-h-screen flex bg-[#fbf9f6] text-[#1f1e1d] font-sans antialiased" data-mw-fixed-sidebar="true">
+<!-- BEGIN: Sidebar -->
+<aside class="w-64 min-h-screen bg-white border-r border-[#ece8e2] flex flex-col justify-between fixed top-0 bottom-0 left-0 z-20" data-purpose="sidebar">
+<div class="flex flex-col">
+<!-- Logo MarcenWork -->
+<div class="mw-sidebar-brand"><div class="mw-sidebar-brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"></path></svg></div><div><h1 class="mw-sidebar-brand-title">MarcenWork</h1><p class="mw-sidebar-brand-subtitle">GEST&Atilde;O PARA MARCENARIAS</p></div></div>
+<!-- Links de Navegação Principal -->
+<nav class="p-3 space-y-1 mw-sidebar-nav" data-purpose="navigation-menu">
+<!-- Início -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#615a55] hover:bg-[#faf7f4] hover:text-[#2d2825] transition-colors text-sm font-medium" href="#">
+<svg class="mw-menu-icon mw-menu-icon-home" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg>
+          Início
+        </a>
+<!-- Clientes -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#615a55] hover:bg-[#faf7f4] hover:text-[#2d2825] transition-colors text-sm font-medium" href="#">
+<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+          Clientes
+        </a>
+<!-- Pedidos -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#615a55] hover:bg-[#faf7f4] hover:text-[#2d2825] transition-colors text-sm font-medium" href="#">
+<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          Pedidos
+        </a>
+<!-- Produção (Ativo) -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-[#f2eae4] text-[#8d5b4c] font-semibold text-sm transition-colors mw-sidebar-active" href="#">
+<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          Produção
+        </a>
+<!-- Entregas -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#615a55] hover:bg-[#faf7f4] hover:text-[#2d2825] transition-colors text-sm font-medium" href="#">
+<svg class="mw-menu-icon mw-menu-icon-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"></path></svg>
+          Entregas
+        </a>
+<!-- Materiais -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#615a55] hover:bg-[#faf7f4] hover:text-[#2d2825] transition-colors text-sm font-medium" href="#">
+<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          Materiais
+        </a>
+<!-- Relatórios -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#615a55] hover:bg-[#faf7f4] hover:text-[#2d2825] transition-colors text-sm font-medium" href="#">
+<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          Relatórios
+        </a>
+<!-- Usuários -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#615a55] hover:bg-[#faf7f4] hover:text-[#2d2825] transition-colors text-sm font-medium" href="#">
+<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          Usuários
+        </a>
+</nav>
+</div>
+<!-- Rodapé Sidebar: Sair -->
+<div class="p-4 border-t border-[#f0ece7]" data-purpose="sidebar-footer">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#615a55] hover:bg-[#faf7f4] hover:text-red-700 transition-colors text-sm font-medium" href="#">
+<svg class="mw-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        Sair
+      </a>
+</div>
+</aside>
+<!-- END: Sidebar -->
+<!-- BEGIN: MainContent -->
+<main class="flex-1 ml-64 p-8 lg:p-10 max-w-7xl">
+<!-- BEGIN: HeaderSection -->
+<header class="flex items-center justify-between mb-8" data-purpose="page-header">
+<h1 class="text-2xl lg:text-[28px] font-bold text-[#1f1e1d] tracking-tight mw-page-title"><svg aria-hidden="true" class="mw-page-title-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        Histórico de Produção
+      </h1>
+<!-- Botão Voltar -->
+<a class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-[#ded8d2] hover:bg-[#f8f5f2] text-[#332f2c] text-sm font-medium rounded-lg shadow-sm transition-colors" href="#">
+
+        Voltar
+      </a>
+</header>
+<!-- END: HeaderSection -->
+<div class="space-y-6">
+<!-- BEGIN: ContextSummaryCard -->
+<section class="bg-white rounded-xl border border-[#eae5e0] p-6 shadow-sm" data-purpose="context-summary">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 divide-y md:divide-y-0 md:divide-x divide-[#ede8e3]">
+<!-- Coluna 1: Pedido -->
+<div class="space-y-1">
+<span class="text-xs font-medium text-[#7d756f]">Pedido</span>
+<p class="text-base font-bold text-[#201d1b]" data-mw-context="pedido">—</p>
+</div>
+<!-- Coluna 2: Móvel -->
+<div class="pt-4 md:pt-0 md:pl-8 space-y-1">
+<span class="text-xs font-medium text-[#7d756f]">Móvel</span>
+<p class="text-base font-bold text-[#201d1b]" data-mw-context="movel">—</p>
+</div>
+<!-- Coluna 3: Consulta -->
+<div class="pt-4 md:pt-0 md:pl-8 space-y-1">
+<span class="text-xs font-medium text-[#7d756f]">Consulta</span>
+<p class="text-base font-bold text-[#201d1b]">Alterações de status</p>
+</div>
+</div>
+</section>
+<!-- END: ContextSummaryCard -->
+<!-- BEGIN: FilterSection -->
+<section class="bg-white rounded-xl border border-[#eae5e0] p-6 shadow-sm" data-purpose="filter-bar">
+<form class="flex flex-col md:flex-row items-end gap-4" data-mw-prevent-submit="true">
+<!-- Filtro Etapa -->
+<div class="w-full md:flex-1 space-y-1.5">
+<label class="block text-xs font-semibold text-[#48423e]" for="filter-stage">Etapa</label>
+<div class="relative">
+<select class="w-full h-11 pl-3.5 pr-10 text-sm bg-white border border-[#ded8d2] rounded-lg text-[#201d1b] focus:ring-1 focus:ring-[#8d5b4c] focus:border-[#8d5b4c] appearance-none cursor-pointer" id="filter-stage">
+<option value="">Todas as etapas</option>
+<option value="corte">Corte</option>
+<option value="montagem">Montagem</option>
+<option value="acabamento">Acabamento</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[#7d756f]">
+<svg class="w-4 h-4 stroke-current stroke-2 fill-none" viewBox="0 0 24 24">
+<polyline points="6 9 12 15 18 9"></polyline>
+</svg>
+</div>
+</div>
+</div>
+<!-- Filtro Período -->
+<div class="w-full md:flex-[1.5] space-y-1.5">
+<label class="block text-xs font-semibold text-[#48423e]" for="filter-period">Período</label>
+<input class="w-full h-11 px-3.5 text-sm bg-white border border-[#ded8d2] rounded-lg text-[#201d1b] focus:ring-1 focus:ring-[#8d5b4c] focus:border-[#8d5b4c]" id="filter-period" placeholder="dd/mm/aaaa a dd/mm/aaaa" type="text" value=""/>
+</div>
+<!-- Botão Pesquisar -->
+<div class="w-full md:w-auto">
+<button class="w-full md:w-auto h-11 px-6 bg-white border border-[#ded8d2] hover:bg-[#faf7f4] text-[#2d2825] text-sm font-semibold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2" type="submit">
+<svg class="w-4 h-4 stroke-current stroke-2 fill-none" viewBox="0 0 24 24">
+<circle cx="11" cy="11" r="8"></circle>
+<line x1="21" x2="16.65" y1="21" y2="16.65"></line>
+</svg>
+<span>Pesquisar</span>
+</button>
+</div>
+</form>
+</section>
+<!-- END: FilterSection -->
+<!-- BEGIN: TableSection -->
+<section class="bg-white rounded-xl border border-[#eae5e0] shadow-sm overflow-hidden" data-purpose="history-table-card">
+<!-- Título do Bloco -->
+<div class="px-6 py-5 border-b border-[#f1ece7]">
+<h2 class="text-base font-bold text-[#1f1e1d]">Histórico registrado</h2>
+</div>
+<!-- Tabela Somente Leitura -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse" id="history-table">
+<thead>
+<tr class="border-b border-[#f1ece7] text-xs font-medium text-[#7d756f]">
+<th class="py-4 px-6">Data e hora</th>
+<th class="py-4 px-6">Etapa</th>
+<th class="py-4 px-6">Status anterior</th>
+<th class="py-4 px-6">Novo status</th>
+<th class="py-4 px-6">Usuário</th>
+<th class="px-5 py-3">Observação / justificativa</th></tr>
+</thead>
+<tbody class="divide-y divide-[#f5f1ec] text-sm text-[#24211e]"></tbody>
+</table>
+</div>
+</section>
+<!-- END: TableSection -->
+<!-- BEGIN: InformativeAlert -->
+<aside class="bg-[#f5ede5] border border-[#ebe0d6] rounded-xl p-4 flex items-center gap-3 text-sm text-[#5f544b]" data-purpose="read-only-notice">
+<!-- Ícone Informativo (i) -->
+<svg class="w-5 h-5 flex-shrink-0 text-[#8d5b4c] stroke-current stroke-2 fill-none" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<line x1="12" x2="12" y1="16" y2="12"></line>
+<line x1="12" x2="12.01" y1="8" y2="8"></line>
+</svg>
+<p class="leading-relaxed">
+          O histórico é gerado automaticamente quando um status muda. Não é possível editar ou excluir registros históricos.
+        </p>
+</aside>
+<!-- END: InformativeAlert -->
+</div>
+</main>
+<!-- END: MainContent -->
+
+
+
+
+
+
+
+<script defer src="assets/js/core/formularios.js"></script>
+<script defer src="assets/js/core/auth.js"></script>
+<script defer src="assets/js/core/navegacao.js"></script>
+<script defer src="assets/js/core/api-real.js"></script>
+<script defer src="assets/js/paginas/api-integracao.js"></script>
+</body></html>

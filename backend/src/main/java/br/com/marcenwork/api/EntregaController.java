@@ -1,0 +1,134 @@
+package br.com.marcenwork.api;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import java.time.LocalDate;
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.*;
+
+/** Gestão manual da entrega: sem GPS, roteirização ou integração externa. */
+@RestController
+public class EntregaController {
+    private final JdbcTemplate jdbc;
+    public EntregaController(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+
+    public record NovaEntrega(String enderecoEntrega, LocalDate dataPrevista,
+                              String responsavelTransporte, String veiculo, String observacao) {}
+    public record MudancaStatus(String status, String observacao) {}
+
+    @GetMapping("/api/entregas")
+    public List<Map<String,Object>> listar() {
+        return jdbc.queryForList("""
+            SELECT id_entrega AS "idEntrega", id_pedido AS "idPedido", endereco_entrega AS "enderecoEntrega",
+                   data_prevista AS "dataPrevista", data_entrega AS "dataEntrega", status,
+                   responsavel_transporte AS "responsavelTransporte", veiculo, observacao
+            FROM entrega ORDER BY id_entrega DESC
+            """);
+    }
+    @GetMapping("/api/entregas/{id}")
+    public Map<String,Object> obter(@PathVariable Integer id) {
+        var dados = jdbc.queryForList("SELECT * FROM entrega WHERE id_entrega = ?", id);
+        if (dados.isEmpty()) throw erro(HttpStatus.NOT_FOUND, "Entrega não encontrada.");
+        return dados.get(0);
+    }
+    @GetMapping("/api/pedidos/{pedidoId}/entrega")
+    public Map<String,Object> porPedido(@PathVariable Integer pedidoId) {
+        exigirPedido(pedidoId);
+        var dados = jdbc.queryForList("SELECT * FROM entrega WHERE id_pedido = ?", pedidoId);
+        if (dados.isEmpty()) throw erro(HttpStatus.NOT_FOUND, "Pedido ainda sem entrega.");
+        return dados.get(0);
+    }
+    @PostMapping("/api/pedidos/{pedidoId}/entrega")
+    @Transactional
+    public Map<String,Object> criar(@PathVariable Integer pedidoId, @RequestBody NovaEntrega r, HttpServletRequest request) {
+        String pedidoStatus = exigirPedido(pedidoId);
+        if (!"CONCLUIDO".equals(pedidoStatus))
+            throw erro(HttpStatus.CONFLICT, "Conclua a produção do pedido antes de cadastrar a entrega.");
+        if (r == null || r.enderecoEntrega() == null || r.enderecoEntrega().isBlank())
+            throw erro(HttpStatus.BAD_REQUEST, "Endereço de entrega é obrigatório.");
+        if (r.enderecoEntrega().trim().length() > 255)
+            throw erro(HttpStatus.BAD_REQUEST, "Endereço deve ter até 255 caracteres.");
+        if (contar("SELECT count(*) FROM entrega WHERE id_pedido = ?", pedidoId) != 0)
+            throw erro(HttpStatus.CONFLICT, "Pedido já possui uma entrega.");
+        Integer id = jdbc.queryForObject("""
+            INSERT INTO entrega(id_pedido, endereco_entrega, data_prevista, responsavel_transporte,
+                                veiculo, observacao, status)
+            VALUES (?, ?, ?, ?, ?, ?, 'PENDENTE') RETURNING id_entrega
+            """, Integer.class, pedidoId, r.enderecoEntrega().trim(), r.dataPrevista(),
+                r.responsavelTransporte(), r.veiculo(), r.observacao());
+        jdbc.update("""
+            INSERT INTO historico_entrega(id_entrega, status_anterior, status_novo, observacao, id_usuario)
+            VALUES (?, 'NAO_REGISTRADO', 'PENDENTE', 'Entrega cadastrada.', ?)
+            """, id, request.getAttribute("mw.usuarioId"));
+        return obter(id);
+    }
+
+    @GetMapping("/api/entregas/{id}/historico")
+    public List<Map<String,Object>> historico(@PathVariable Integer id) {
+        obter(id);
+        return jdbc.queryForList("""
+            SELECT h.id_historico_entrega AS "idHistoricoEntrega", h.id_entrega AS "idEntrega",
+                   h.status_anterior AS "statusAnterior", h.status_novo AS "statusNovo",
+                   h.data_alteracao AS "dataAlteracao", h.observacao,
+                   u.nome AS "usuario"
+            FROM historico_entrega h
+            LEFT JOIN usuario u ON u.id_usuario = h.id_usuario
+            WHERE h.id_entrega = ? ORDER BY h.data_alteracao, h.id_historico_entrega
+            """, id);
+    }
+
+    @PatchMapping("/api/entregas/{id}/status")
+    @Transactional
+    public Map<String,Object> status(@PathVariable Integer id, @RequestBody MudancaStatus r, HttpServletRequest request) {
+        // Bloqueia a linha durante a transicao para evitar atualizacoes concorrentes.
+        var registros = jdbc.queryForList("SELECT * FROM entrega WHERE id_entrega = ? FOR UPDATE", id);
+        if (registros.isEmpty()) throw erro(HttpStatus.NOT_FOUND, "Entrega não encontrada.");
+        Map<String,Object> entrega = registros.get(0);
+        String atual = (String) entrega.get("status");
+        String novo = r == null ? null : r.status();
+        if (novo == null) throw erro(HttpStatus.BAD_REQUEST, "Informe o status da entrega.");
+        boolean permitido = switch (atual) {
+            case "PENDENTE" -> Set.of("AGENDADA", "CANCELADA").contains(novo);
+            case "AGENDADA" -> Set.of("EM_TRANSPORTE", "CANCELADA").contains(novo);
+            case "EM_TRANSPORTE" -> Set.of("ENTREGUE", "PROBLEMA_NA_ENTREGA").contains(novo);
+            case "PROBLEMA_NA_ENTREGA" -> Set.of("EM_TRANSPORTE", "CANCELADA").contains(novo);
+            default -> false;
+        };
+        if (!permitido) throw erro(HttpStatus.CONFLICT, "Transição de entrega inválida: " + atual + " → " + novo);
+        if ("AGENDADA".equals(novo) && entrega.get("data_prevista") == null)
+            throw erro(HttpStatus.CONFLICT, "Informe a data prevista antes de agendar.");
+        jdbc.update("""
+            UPDATE entrega SET status = ?, data_entrega = ?, observacao = ? WHERE id_entrega = ?
+            """, novo, "ENTREGUE".equals(novo) ? LocalDate.now() : entrega.get("data_entrega"),
+                r.observacao() == null ? entrega.get("observacao") : r.observacao().trim(), id);
+        // A situacao do pedido acompanha o transporte, na mesma transacao.
+        // CONCLUIDO significa fabricacao concluida/pronto para entrega nesta versao.
+        Integer pedidoId = ((Number) entrega.get("id_pedido")).intValue();
+        if ("ENTREGUE".equals(novo)) {
+            jdbc.update("UPDATE pedido SET status = 'ENTREGUE' WHERE id_pedido = ?", pedidoId);
+        } else if ("EM_TRANSPORTE".equals(novo) || "PROBLEMA_NA_ENTREGA".equals(novo)) {
+            jdbc.update("UPDATE pedido SET status = 'EM_TRANSPORTE' WHERE id_pedido = ?", pedidoId);
+        } else if ("CANCELADA".equals(novo)) {
+            // Cancelar a entrega nao cancela a fabricacao ja finalizada.
+            jdbc.update("UPDATE pedido SET status = 'CONCLUIDO' WHERE id_pedido = ?", pedidoId);
+        }
+        jdbc.update("""
+            INSERT INTO historico_entrega (id_entrega, status_anterior, status_novo, observacao, id_usuario)
+            VALUES (?, ?, ?, ?, ?)
+            """, id, atual, novo, r.observacao() == null ? null : r.observacao().trim(),
+                request.getAttribute("mw.usuarioId"));
+        return obter(id);
+    }
+    private String exigirPedido(Integer id) {
+        var dados = jdbc.queryForList("SELECT status FROM pedido WHERE id_pedido = ?", id);
+        if (dados.isEmpty()) throw erro(HttpStatus.NOT_FOUND, "Pedido não encontrado.");
+        return (String) dados.get(0).get("status");
+    }
+    private int contar(String sql, Object... p) {
+        return Objects.requireNonNull(jdbc.queryForObject(sql, Integer.class, p));
+    }
+    private ResponseStatusException erro(HttpStatus code, String msg) { return new ResponseStatusException(code,msg); }
+}

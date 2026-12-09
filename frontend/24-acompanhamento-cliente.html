@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>MarcenWork — Acompanhamento do cliente</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<!-- Inter Font -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<!-- Tailwind CSS v3 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="assets/js/config/shared-01-tailwind.js" data-mw-style-config="true"></script>
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/layout.css">
+<link rel="stylesheet" href="assets/css/componentes.css">
+<link rel="stylesheet" href="assets/css/etapa6.css">
+<link rel="stylesheet" href="assets/css/animacoes.css">
+</head>
+<body data-mw-screen="24" class="mw6-public"><main class="mw6-public-shell" style="max-width:720px"><header class="flex flex-col items-center mb-7 text-center">
+<!-- Clean Gear/Cog Icon -->
+<div class="mb-3 text-primary flex items-center justify-center">
+<svg class="w-10 h-10 stroke-primary stroke-[1.8] fill-none" stroke-linecap="round" stroke-linejoin="round" viewbox="0 0 24 24">
+<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path>
+<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+</svg>
+</div>
+<!-- Brand Title -->
+<h1 class="font-headline-xl text-headline-xl text-primary font-bold tracking-tight">
+        MarcenWork
+      </h1>
+<!-- Subtitle Divider Line -->
+<div class="flex items-center gap-3 mt-2 w-full max-w-[340px]">
+<span class="h-[1px] bg-outline-variant flex-1 opacity-70"></span>
+<span class="font-caption text-caption tracking-widest text-primary font-semibold">
+          GESTÃO PARA MARCENARIAS
+        </span>
+<span class="h-[1px] bg-outline-variant flex-1 opacity-70"></span>
+</div>
+</header><a href="01-login.html">MarcenWork • Área da marcenaria</a><section class="mw6-card"><h1>Acompanhe seu pedido</h1><p>Informe o código de acompanhamento fornecido pela marcenaria.</p><form id="consulta"><label>Código de acesso <input autocomplete="off" id="codigo" maxlength="43" pattern="[A-Za-z0-9_-]{43}" required="" spellcheck="false"/></label><button type="submit">Consultar andamento</button></form><p class="mw6-critical" id="erro" role="alert"></p><div aria-live="polite" id="resultado"></div><p class="mw6-note">O código é individual e tem validade de 30 dias. Não compartilhe com terceiros.</p></section></main><footer class="mt-8 text-center text-on-surface-variant/80 font-caption text-caption">
+    © 2026 MarcenWork Software de Marcenaria. Todos os direitos reservados.
+  </footer>
+<script defer="" src="assets/js/core/etapa6-ui.js"></script>
+<script defer="" src="assets/js/paginas/acompanhamento-cliente.js"></script></body></html>
