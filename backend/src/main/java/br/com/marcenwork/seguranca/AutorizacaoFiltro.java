@@ -19,7 +19,9 @@ import java.util.Set;
 public class AutorizacaoFiltro extends OncePerRequestFilter {
     private final SessoesService sessoes;
     private final UsuarioRepository usuarios;
-    private static final Set<String> ORIGENS = Set.of("http://127.0.0.1:5500", "http://localhost:5500");
+    private static final Set<String> ORIGENS = Set.of(
+            "http://127.0.0.1:5500", "http://localhost:5500",
+            "http://127.0.0.1:5501", "http://localhost:5501");
     public AutorizacaoFiltro(SessoesService sessoes, UsuarioRepository usuarios) {
         this.sessoes = sessoes; this.usuarios = usuarios;
     }

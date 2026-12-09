@@ -46,58 +46,57 @@ tests/                         Testes Playwright
 package.json                   Comandos e dependências dos testes
 package-lock.json              Versões fixadas das dependências Node
 playwright.config.js           Configuração do Playwright
+INICIAR_MARCENWORK.bat         Inicialização local do sistema com dois cliques
+INICIAR_MARCENWORK.ps1         Verificações e servidor local do frontend
 INICIAR_BACKEND_TESTE.ps1      Inicialização local apontada ao banco de teste
 ```
 
 ## Pré-requisitos
 
-- Windows com PowerShell para usar o script de inicialização fornecido.
-- JDK 21 e Maven.
+- Windows com PowerShell para usar o inicializador fornecido.
+- JDK 21 ou superior e Maven disponíveis no `PATH`.
 - PostgreSQL local e um banco de teste isolado chamado `marcenwork_test`,
   com usuário autorizado para a aplicação.
 - Node.js 20 ou superior e npm para instalar e executar os testes.
 - Chromium instalado pelo Playwright para a execução dos testes de navegador.
-- Um servidor estático para o frontend, como a extensão Live Server do VS Code.
 
 Não use o banco de produção. A inicialização do backend pode aplicar migrações
 Flyway ao banco configurado.
 
 ## Instalação e execução local
 
-### Backend
+### Iniciar o sistema
 
-1. Confirme que o PostgreSQL está disponível e que a conexão será feita
-   exclusivamente com `marcenwork_test`.
-2. Na raiz do projeto, inicie o backend pelo script:
+1. Instale e inicie o PostgreSQL local. O banco `marcenwork_test` deve estar
+   criado e preparado para a aplicação.
+2. Na raiz do projeto, abra `INICIAR_MARCENWORK.bat` com dois cliques.
+3. Informe o usuário e a senha existentes do PostgreSQL quando solicitados. A
+   senha é lida como entrada segura e usada apenas no processo do backend; não
+   é gravada em arquivo. O inicializador direciona o backend exclusivamente a
+   `marcenwork_test`, verifica a confirmação da API, inicia o servidor estático
+   local do frontend e abre a tela de login no navegador.
+4. O backend usa `http://localhost:8080` e o frontend usa a porta 5500, ou
+   5501 se a primeira estiver ocupada (por exemplo, pelo Live Server). O
+   inicializador só reutiliza um frontend que identifique o servidor local do
+   MarcenWork; não encerra processos de outros programas. O frontend é
+   iniciado como processo independente e não depende do VS Code nem do Live
+   Server. Se ambas as portas estiverem ocupadas, informe o conflito e feche
+   um servidor antes de reiniciar. Se o backend falhar, os registros do
+   Maven/Spring são exibidos no console com a senha redigida. Se o backend já
+   estiver ativo de uma execução anterior, reinicie-o para carregar a origem
+   local alternativa da porta 5501.
 
-   ```powershell
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\INICIAR_BACKEND_TESTE.ps1"
-   ```
-
-   O script define a URL do banco de teste e inicia o Spring Boot em
-   `127.0.0.1:8080`. Se `DB_PASSWORD` não estiver definida, ele solicita a
-   senha existente do PostgreSQL. Não use a opção `-RecuperarAdmin` salvo se
-   decidir explicitamente redefinir a credencial do administrador **do banco
-   de teste**.
-
-3. Antes de continuar, abra `http://localhost:8080/api/health` e confirme que
-   a resposta identifica `marcenwork_test`. Se indicar outro banco ou a
-   confirmação estiver ausente, pare o backend.
-4. Sirva a pasta `frontend/` com Live Server na porta 5500 e abra
-   `01-login.html`. O frontend local utiliza a API em
-   `http://localhost:8080/api`.
-
-### Frontend
-
-No VS Code, abra `frontend/01-login.html` com Live Server. Mantenha o backend
-em execução em outro terminal. Para uso fora do ambiente local, são
-necessárias configuração de hospedagem, HTTPS e revisão da configuração de
-rede; esta documentação não declara uma implantação pública validada.
+Para iniciar somente o backend manualmente, o script
+`INICIAR_BACKEND_TESTE.ps1` continua disponível e também usa exclusivamente o
+banco `marcenwork_test`. Para uso fora do ambiente local, são necessárias
+configuração de hospedagem, HTTPS e revisão da configuração de rede; esta
+documentação não declara uma implantação pública validada.
 
 ## Testes
 
-Os testes Playwright exigem backend e frontend iniciados separadamente e um
-banco isolado. A configuração confere `MW_TEST_DB_URL` e o endpoint de saúde
+Os testes Playwright exigem backend e frontend em execução e um banco isolado;
+ambos podem ser iniciados com `INICIAR_MARCENWORK.bat`. A configuração confere
+`MW_TEST_DB_URL` e o endpoint de saúde
 do backend; a suíte aborta se o nome confirmado não for `marcenwork_test`.
 Se `DB_URL` estiver definida no terminal dos testes, ela deve corresponder a
 `MW_TEST_DB_URL`.
@@ -116,7 +115,7 @@ Se `DB_URL` estiver definida no terminal dos testes, ela deve corresponder a
    ```powershell
    $env:MW_TEST_DB_URL = "jdbc:postgresql://localhost:5432/marcenwork_test"
    $env:DB_URL = $env:MW_TEST_DB_URL
-   $env:MW_TEST_BASE_URL = "http://localhost:5500"
+   $env:MW_TEST_BASE_URL = "http://localhost:5500" # use 5501 se o inicializador escolher a porta alternativa
    $env:MW_TEST_ADMIN_EMAIL = "<email-administrador-de-teste>"
    $env:MW_TEST_EMPLOYEE_EMAIL = "<email-funcionario-de-teste>"
    ```
