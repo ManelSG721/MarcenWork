@@ -159,12 +159,29 @@ if(screen===6){
 if(screen===7){
  const id=idParam('id'),cliente=byId('cliente');
  tagCurrent('Pedido real: selecione um cliente, informe prazo futuro e descrição. Usuário responsável identificado pelo login.');
- const clientes=await run(()=>api('/clientes'));if(!clientes)return;
- cliente.replaceChildren(new Option('Selecione um cliente...',''));
- clientes.forEach(c=>cliente.add(new Option(c.nome, String(c.idCliente))));
+ const busca=byId('cliente-busca'),info=byId('cliente-busca-info');
+ const clientes=await run(()=>api('/clientes'));if(!clientes){info.textContent='Não foi possível carregar os clientes. Recarregue a página.';return;}
+ const normalizar=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
+ const ordenados=[...clientes].sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR')||a.idCliente-b.idCliente);
+ const rotulo=c=>`${c.nome} — #${c.idCliente}`;
+ function filtrar(){
+   const anterior=cliente.value, termo=normalizar(busca.value);
+   const encontrados=ordenados.filter(c=>normalizar(c.nome).includes(termo));
+   cliente.replaceChildren(new Option(encontrados.length?'Selecione um cliente...':'Nenhum cliente encontrado',''));
+   encontrados.forEach(c=>cliente.add(new Option(rotulo(c),String(c.idCliente))));
+   if(encontrados.some(c=>String(c.idCliente)===anterior))cliente.value=anterior;
+   cliente.disabled=!encontrados.length;
+   info.textContent=encontrados.length?`${encontrados.length} cliente(s) encontrado(s). Selecione na lista.`:'Nenhum cliente encontrado.';
+ }
+ if(!id){busca.disabled=false;busca.addEventListener('input',filtrar);filtrar();}
  const data=byId('data-cadastro');if(data)data.value=new Date().toLocaleDateString('pt-BR');if(byId('status-inicial'))byId('status-inicial').value='Pendente';
  let pedido=null;if(id){pedido=await run(()=>api('/pedidos/'+id));if(!pedido)return;
+   const vinculado=clientes.find(c=>String(c.idCliente)===String(pedido.idCliente));
+   const nome=vinculado?.nome||'Cliente #'+pedido.idCliente;
+   cliente.replaceChildren(new Option(vinculado?rotulo(vinculado):nome,String(pedido.idCliente)));
    cliente.value=String(pedido.idCliente);cliente.disabled=true;
+   busca.value=nome;busca.disabled=true;
+   info.textContent='O cliente vinculado não pode ser alterado na edição do pedido.';
    byId('descricao').value=pedido.descricao;byId('prazo-entrega').value=date(pedido.prazoEntrega);byId('status-inicial').value=fmtStatus(pedido.status,statusPedido);
  }
  navBack('06-lista-pedidos.html');

@@ -62,10 +62,12 @@
 <!-- Row 1: Cliente & Data de Cadastro -->
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 <div>
-<label class="block text-xs font-semibold text-[#2c2925] mb-2" for="cliente">Cliente *</label>
+<label class="block text-xs font-semibold text-[#2c2925] mb-2" for="cliente-busca">Cliente *</label>
+<input id="cliente-busca" type="search" autocomplete="off" disabled aria-controls="cliente" aria-describedby="cliente-busca-info" placeholder="Digite o nome do cliente" class="w-full bg-white border border-[#dcd7ce] rounded-lg py-2.5 px-3.5 text-sm text-[#2c2925] mb-2"/>
+<label for="cliente" class="sr-only">Selecionar cliente encontrado</label>
 <div class="relative">
-<select class="w-full bg-white border border-[#dcd7ce] rounded-lg py-2.5 px-3.5 pr-10 text-sm text-[#716e68] focus:ring-1 focus:ring-[#7c4e2d] focus:border-[#7c4e2d] appearance-none cursor-pointer" id="cliente">
-<option selected="">Selecione um cliente...</option>
+<select class="w-full bg-white border border-[#dcd7ce] rounded-lg py-2.5 px-3.5 pr-10 text-sm text-[#716e68] focus:ring-1 focus:ring-[#7c4e2d] focus:border-[#7c4e2d] appearance-none cursor-pointer" id="cliente" disabled aria-describedby="cliente-busca-info">
+<option value="" selected>Carregando clientes...</option>
 </select>
 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-[#85817a]">
 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -73,6 +75,7 @@
 </svg>
 </div>
 </div>
+<p id="cliente-busca-info" role="status" class="text-xs text-[#716e68] mt-2">Carregando clientes...</p>
 </div>
 <div>
 <label class="block text-xs font-semibold text-[#2c2925] mb-2" for="data-cadastro">Data do cadastro</label>
