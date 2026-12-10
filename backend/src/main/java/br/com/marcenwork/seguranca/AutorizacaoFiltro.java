@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.Set;
+import org.springframework.beans.factory.annotation.Value;
 
 /** Proteção do lado do servidor. Ocultar botões no JS nunca substitui esta verificação. */
 @Component
@@ -19,9 +20,8 @@ import java.util.Set;
 public class AutorizacaoFiltro extends OncePerRequestFilter {
     private final SessoesService sessoes;
     private final UsuarioRepository usuarios;
-    private static final Set<String> ORIGENS = Set.of(
-            "http://127.0.0.1:5500", "http://localhost:5500",
-            "http://127.0.0.1:5501", "http://localhost:5501");
+    @Value("${MW_ALLOWED_ORIGINS:http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:5501,http://localhost:5501}")
+    private String origens = "http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:5501,http://localhost:5501";
     public AutorizacaoFiltro(SessoesService sessoes, UsuarioRepository usuarios) {
         this.sessoes = sessoes; this.usuarios = usuarios;
     }
@@ -31,7 +31,7 @@ public class AutorizacaoFiltro extends OncePerRequestFilter {
         String caminho = request.getRequestURI();
         if (!caminho.startsWith("/api/")) { chain.doFilter(request,response); return; }
         String origem = request.getHeader("Origin");
-        if (origem != null && ORIGENS.contains(origem)) {
+        if (origem != null && java.util.Arrays.asList(origens.split(",")).contains(origem)) {
             response.setHeader("Access-Control-Allow-Origin",origem);
             response.setHeader("Vary","Origin");
             response.setHeader("Access-Control-Allow-Headers","Authorization, Content-Type");

@@ -1,7 +1,7 @@
 /* MarcenWork Etapa 5: login via API; token da sessão apenas nesta aba (uso local). */
 (() => {
 'use strict';
-const API = 'http://localhost:8080/api';
+const API = 'https://marcenwork-backend.onrender.com/api';
 const TOKEN = 'mw5_token';
 const USER = 'mw5_usuario';
 const ACCESS_DENIED = 'mw5_access_denied';

@@ -2,7 +2,7 @@
    Iniciar o backend no localhost:8080 e abrir as telas via Live Server (porta 5500). */
 (() => {
  'use strict';
- const base = 'http://localhost:8080/api';
+ const base = 'https://marcenwork-backend.onrender.com/api';
  const api = async (path, config = {}) => {
    let response;
    try {
