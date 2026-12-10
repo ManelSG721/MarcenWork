@@ -134,6 +134,16 @@ if(screen===20){
    const rows=pedidos.map(p=>['#'+p.idPedido,names.get(p.idCliente)||'Cliente #'+p.idCliente,date(p.dataPedido),date(p.prazoEntrega),label(p.status,statusPedido)]);
    show('Pedidos por status',['Pedido','Cliente','Data do pedido','Prazo','Status'],rows,'Pedidos cadastrados, agrupados no resumo por situação. O período considera a data do pedido.',{statusIndex:4,dateIndex:2,summarizeStatus:true});
  }));
+ const overdueCard=main.querySelector('[data-purpose="report-card-overdue"]');
+ overdueCard?.querySelector('button')?.addEventListener('click',()=>run(async()=>{
+   const list=await api('/relatorios/pedidos-atrasados');
+   const rows=list.filter(p=>Number.isInteger(Number(p.diasAtraso))&&Number(p.diasAtraso)>0&&!['ENTREGUE','CANCELADO'].includes(p.status))
+     .sort((a,b)=>Number(b.diasAtraso)-Number(a.diasAtraso)||Number(a.idPedido)-Number(b.idPedido))
+     .map(p=>{const dias=Number(p.diasAtraso);return ['#'+p.idPedido,p.cliente,p.descricao||'—',date(p.prazoEntrega),label(p.status,statusPedido),dias,dias>=8?'Crítica':dias>=3?'Alta':'Moderada'];});
+   show('Clientes com pedidos em atraso',['Pedido','Cliente','Descrição','Prazo','Status','Dias de atraso','Prioridade'],rows,
+     'Pedidos não entregues nem cancelados com prazo vencido. Ordem: maior atraso primeiro; empate pelo número do pedido. Prioridade moderada: 1–2 dias; alta: 3–7; crítica: 8 ou mais. O período considera o prazo do pedido.',
+     {statusIndex:4,dateIndex:3,priorityIndex:6,clientIndex:1,overdue:true});
+ }));
  const stageCard=main.querySelector('[data-purpose="report-card-stages"]');
  if(stageCard){const h=stageCard.querySelector('h2');if(h)h.textContent='Etapas por status';
    const p=stageCard.querySelector('p');if(p)p.textContent='Consulte as etapas de produção por situação e tipo.';
