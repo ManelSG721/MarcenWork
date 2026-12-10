@@ -1,6 +1,7 @@
 package br.com.marcenwork.api;
 import br.com.marcenwork.service.ValidacaoCadastro;
 import br.com.marcenwork.service.ReservaEstoque;
+import br.com.marcenwork.service.ConclusaoProducao;
 
 import br.com.marcenwork.dto.*;
 import br.com.marcenwork.model.*;
@@ -91,24 +92,15 @@ public class PedidoController {
     @Transactional
     public PedidoResponse concluir(@PathVariable Integer id) {
         ReservaEstoque.lock(jdbc);
+        // Compatibilidade com pedidos antigos que já tinham todas as etapas concluídas.
+        if (ConclusaoProducao.concluirSeCompleto(jdbc, id)) return resposta(exigir(id));
         Pedido p = exigir(id);
+        if ("CONCLUIDO".equals(p.getStatus())) return resposta(p);
         if (!Set.of("PENDENTE", "EM_PRODUCAO").contains(p.getStatus())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido já concluído, em transporte ou cancelado.");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Pedido já em transporte, entregue ou cancelado.");
         }
-        Integer quantidadeItens = jdbc.queryForObject(
-            "SELECT count(*) FROM item_pedido WHERE id_pedido = ?", Integer.class, id);
-        Integer itensIncompletos = jdbc.queryForObject("""
-            SELECT count(*) FROM item_pedido i WHERE i.id_pedido = ? AND
-            (SELECT count(*) FROM etapa_producao e
-             WHERE e.id_item = i.id_item AND e.status = 'CONCLUIDA'
-               AND e.nome_etapa IN ('CORTE','MONTAGEM','ACABAMENTO')) <> 3
-            """, Integer.class, id);
-        if (quantidadeItens == null || quantidadeItens == 0 || itensIncompletos == null || itensIncompletos > 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                "Conclua Corte, Montagem e Acabamento de todos os itens antes de concluir o pedido.");
-        }
-        p.setStatus("CONCLUIDO");
-        return resposta(pedidos.saveAndFlush(p));
+        throw new ResponseStatusException(HttpStatus.CONFLICT,
+            "Conclua Corte, Montagem e Acabamento de todos os itens antes de concluir o pedido.");
     }
 
     private Pedido exigir(Integer id) {

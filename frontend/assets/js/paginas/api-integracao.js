@@ -231,9 +231,11 @@ if(screen===8){
    valorEntrega.textContent=estado;
    colorStatus(valorEntrega,pedido.status==='ENTREGUE'?'ENTREGUE':pedido.status);
  }
+ let todasEtapasConcluidas=false;
  const producaoResumo=byId('mw6-producao-resumo');
  if(producaoResumo){
    try{const etapas=(await Promise.all(itens.map(i=>api('/itens/'+i.idItem+'/etapas')))).flat();
+     todasEtapasConcluidas=itens.length>0&&itens.every(i=>['CORTE','MONTAGEM','ACABAMENTO'].every(nome=>etapas.some(e=>Number(e.idItem)===Number(i.idItem)&&e.nomeEtapa===nome&&e.status==='CONCLUIDA')));
      producaoResumo.replaceChildren();
      if(!itens.length)producaoResumo.textContent='Nenhum móvel cadastrado.';
      for(const nome of (itens.length?['CORTE','MONTAGEM','ACABAMENTO']:[])){
@@ -243,12 +245,13 @@ if(screen===8){
      }
    }catch{producaoResumo.textContent='Não foi possível consultar as etapas.';}
  }
- if(!funcionario&&['PENDENTE','EM_PRODUCAO'].includes(pedido.status)){
+ if(!funcionario&&todasEtapasConcluidas&&['PENDENTE','EM_PRODUCAO'].includes(pedido.status)){
+   // Apenas para pedidos legados, concluídos antes da automação.
    const action=document.querySelector('[data-purpose="order-details-tabs"] .p-4.rounded-xl');
-   action?.append(btn('Concluir produção do pedido',()=>run(async()=>{
-     if(!await window.MWModals.confirmar({titulo:'Concluir produção do pedido',
-       mensagem:'Confirma que Corte, Montagem e Acabamento estão concluídos em todos os móveis? O backend verificará a regra.',
-       detalhes:'Pedido #'+id,confirmar:'Concluir produção'}))return;
+   action?.append(btn('Sincronizar produção concluída',()=>run(async()=>{
+     if(!await window.MWModals.confirmar({titulo:'Sincronizar produção concluída',
+       mensagem:'Este pedido ainda está aberto apesar de todas as etapas concluídas. Deseja atualizar seu status?',
+       detalhes:'Pedido #'+id,confirmar:'Sincronizar'}))return;
      await api('/pedidos/'+id+'/concluir',{method:'PATCH'});location.reload();
    })));
  }
@@ -463,6 +466,12 @@ if(screen===14){
  const result=await run(()=>Promise.all([api('/itens/'+itemId),api('/itens/'+itemId+'/etapas')]));if(!result)return;
  const [item,etapas]=result;tagCurrent('Acompanhamento da produção');
  const summary=document.querySelector('main section');await updatePedidoLabel(summary,item.idPedido,{itemName:item.nome,itemType:item.tipoMovel});
+ const nomesObrigatorios=['CORTE','MONTAGEM','ACABAMENTO'];
+ const movelConcluido=nomesObrigatorios.every(nome=>etapas.some(e=>e.nomeEtapa===nome&&e.status==='CONCLUIDA'));
+ const situacao=document.createElement('p');situacao.className='mt-3 text-sm font-medium';
+ situacao.textContent=movelConcluido?'Produção deste móvel concluída. O pedido fica pronto quando todos os móveis estiverem concluídos.':'O pedido ficará pronto automaticamente após a conclusão das três etapas de todos os móveis.';
+ if(movelConcluido)situacao.style.color='#2e7d32';
+ summary?.append(situacao);
  const tbody=firstTable()?.querySelector('tbody');if(tbody){tbody.replaceChildren();
    etapas.forEach(e=>{const tr=document.createElement('tr');tr.className='border-b border-gray-100';
      [e.nomeEtapa,e.responsavel||'—',date(e.dataInicio),date(e.prazo),date(e.dataConclusao),(fmtStatus(e.status,statusEtapa)+(e.atrasada?' — atrasada':''))].forEach(v=>tr.append(td(v,'px-5 py-4 text-sm')));
@@ -560,7 +569,7 @@ if(screen===18){
  const [pedidos,clientes,entregas]=result;
  const selecionaveis=pedidos.filter(p=>p.status==='CONCLUIDO'&&!entregas.some(e=>e.idPedido===p.idPedido));
  const lookup=new Map(clientes.map(c=>[c.idCliente,c]));
- if(!selecionaveis.length)aviso('Não existem pedidos concluídos sem entrega. Finalize as etapas do móvel e clique em Concluir produção no detalhe do pedido.',true);
+ if(!selecionaveis.length)aviso('Não existem pedidos concluídos sem entrega. Finalize Corte, Montagem e Acabamento de todos os móveis; o pedido ficará pronto automaticamente.',true);
  const section=document.querySelector('main section');
  const selector=document.createElement('select');selector.id='mw-pedido-entrega';selector.className='w-full border rounded-lg p-3 bg-white mb-3';
  selector.add(new Option('Selecione um pedido concluído...',''));

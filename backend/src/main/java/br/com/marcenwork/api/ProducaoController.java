@@ -1,6 +1,7 @@
 package br.com.marcenwork.api;
 import br.com.marcenwork.service.ValidacaoCadastro;
 import br.com.marcenwork.service.ReservaEstoque;
+import br.com.marcenwork.service.ConclusaoProducao;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -133,6 +134,9 @@ public class ProducaoController {
             INSERT INTO historico_etapa(status_anterior, status_novo, id_etapa, id_usuario, observacao)
             VALUES (?, ?, ?, ?, ?)
             """, anterior, r.status(), etapaId, usuarioReal, observacao);
+        if ("CONCLUIDA".equals(r.status())) {
+            ConclusaoProducao.concluirSeCompleto(jdbc, pedidoId);
+        }
         return obterEtapa(etapaId);
     }
 
