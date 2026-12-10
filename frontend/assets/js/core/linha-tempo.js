@@ -29,6 +29,10 @@
     add(list,'Em transporte',entrega==='ENTREGUE'||p.status==='ENTREGUE'?'done':entrega==='PROBLEMA_NA_ENTREGA'?'stopped':entrega==='EM_TRANSPORTE'||p.status==='EM_TRANSPORTE'?'active':cancelado||entrega==='CANCELADA'?'stopped':'pending',entrega==='PROBLEMA_NA_ENTREGA'?'Problema na entrega — aguarde contato da marcenaria':entrega==='EM_TRANSPORTE'||p.status==='EM_TRANSPORTE'?'Em transporte':entrega==='ENTREGUE'||p.status==='ENTREGUE'?'Transporte concluído':cancelado||entrega==='CANCELADA'?'Cancelado':'Aguardando envio');
     const entregue=entrega==='ENTREGUE'||p.status==='ENTREGUE';
     add(list,'Entregue',entregue?'done':cancelado||entrega==='CANCELADA'?'stopped':'pending',entregue?'Entrega confirmada'+dt('em',p.dataEntrega):cancelado||entrega==='CANCELADA'?'Cancelado':'Aguardando confirmação');
+    if(!cancelado&&entrega!=='CANCELADA'&&p.modalidadeTransporte==='TERCEIRIZADO'){
+      if(p.transportadora)root.append(el('p','Transportadora: '+p.transportadora));
+      if(p.codigoRastreio)root.append(el('p','Código de rastreio: '+p.codigoRastreio));
+    }
     if(cancelado)root.append(el('p','Pedido cancelado. Entre em contato com a marcenaria para mais informações.'));
     return root;
   }

@@ -54,6 +54,20 @@ class ConclusaoAutomaticaProducaoTest {
         verify(jdbc, never()).update(contains("UPDATE pedido p SET status = 'CONCLUIDO'"), eq(PEDIDO));
     }
 
+    @Test void permiteConclusaoDiretaQuandoDependenciaConcluida() {
+        JdbcTemplate jdbc = preparar("PENDENTE", "EM_PRODUCAO");
+        atualizar(jdbc, "CONCLUIDA");
+        verify(jdbc).update(contains("UPDATE pedido p SET status = 'CONCLUIDO'"), eq(PEDIDO));
+        verify(jdbc, never()).update(contains("data_inicio = CURRENT_DATE"), any(), eq(ETAPA));
+    }
+
+    @Test void bloqueiaConclusaoDiretaSemDependencia() {
+        JdbcTemplate jdbc = preparar("PENDENTE", "EM_PRODUCAO");
+        when(jdbc.queryForObject(contains("WHERE id_item = ? AND nome_etapa = ? AND status = 'CONCLUIDA'"), eq(Integer.class), eq(ITEM), eq("MONTAGEM"))).thenReturn(0);
+        assertThrows(ResponseStatusException.class, () -> atualizar(jdbc, "CONCLUIDA"));
+        verify(jdbc, never()).update(contains("UPDATE pedido p SET status = 'CONCLUIDO'"), eq(PEDIDO));
+    }
+
     @Test void pedidoCanceladoNaoPodeSerAlterado() {
         JdbcTemplate jdbc = preparar("EM_ANDAMENTO", "CANCELADO");
         assertThrows(ResponseStatusException.class, () -> atualizar(jdbc, "CONCLUIDA"));

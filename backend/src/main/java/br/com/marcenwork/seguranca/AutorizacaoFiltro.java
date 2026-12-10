@@ -39,6 +39,7 @@ public class AutorizacaoFiltro extends OncePerRequestFilter {
             response.setHeader("Access-Control-Max-Age","3600");
         }
         response.setHeader("Cache-Control","no-store");
+        response.setHeader("X-Content-Type-Options","nosniff");
         if ("OPTIONS".equals(request.getMethod())) { response.setStatus(204); return; }
         if (("/api/health".equals(caminho) && "GET".equals(request.getMethod())) ||
             (("/api/auth/login".equals(caminho) || "/api/acompanhamento/consultar".equals(caminho)) && "POST".equals(request.getMethod()))) {

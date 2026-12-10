@@ -47,7 +47,7 @@ if(tela===1){
 }
 if(!token()||!usuario()){sairLocal();location.replace(loginPage);return;}
 const funcionario=usuario().perfil==='FUNCIONARIO';
-const somenteConsulta=tela===5&&new URLSearchParams(location.search).get('modo')==='visualizar';
+const somenteConsulta=tela===5&&new URLSearchParams(location.search).get('modo')==='visualizar'&&/^\d+$/.test(new URLSearchParams(location.search).get('id')||'');
 if(funcionario && [2,5,7,9,10,12,13,18,21,22].includes(tela) && !somenteConsulta){
   sessionStorage.setItem(ACCESS_DENIED,'Acesso negado: esta tela é restrita ao administrador.');
   location.replace('03-painel-funcionario.html');return;
@@ -55,16 +55,18 @@ if(funcionario && [2,5,7,9,10,12,13,18,21,22].includes(tela) && !somenteConsulta
 if(tela===3 && usuario().perfil==='ADMINISTRADOR'){location.replace('02-painel-administrador.html');return;}
 if(funcionario){
   const buttons=[...document.querySelectorAll('button')];
+  const rotulo=b=>b.textContent.replace(/\s+/g,' ').trim();
+  const ocultar=b=>{b.hidden=true;b.disabled=true;b.style.setProperty('display','none','important');};
   if(tela===4||tela===11){
-    buttons.filter(b=>/^(Editar|Excluir)\b/.test(b.getAttribute('aria-label')||'')).forEach(b=>b.hidden=true);
-    buttons.filter(b=>/^(?:\+\s*)?(Novo Cliente|Novo Material)$/i.test(b.textContent.trim())).forEach(b=>b.hidden=true);
+    buttons.filter(b=>/^(Editar|Excluir)\b/.test(b.getAttribute('aria-label')||'')).forEach(ocultar);
+    buttons.filter(b=>/^(?:\+\s*)?(Novo Cliente|Novo Material)$/i.test(rotulo(b))).forEach(ocultar);
   }
-  if(tela===6)buttons.filter(b=>/^(?:\+\s*)?Novo pedido$/i.test(b.textContent.trim())).forEach(b=>b.hidden=true);
+  if(tela===6)buttons.filter(b=>/^(?:\+\s*)?Novo pedido$/i.test(rotulo(b))).forEach(ocultar);
   if(tela===8){
-    buttons.filter(b=>/^(?:\+\s*)?(Adicionar Item|Editar Pedido)$/i.test(b.textContent.trim())||
-      /^(Editar|Excluir)\b/.test(b.getAttribute('aria-label')||'')).forEach(b=>b.hidden=true);
+    buttons.filter(b=>/^(?:\+\s*)?(Adicionar Item|Editar Pedido)$/i.test(rotulo(b))||
+      /^(Editar|Excluir)\b/.test(b.getAttribute('aria-label')||'')).forEach(ocultar);
   }
-  if(tela===17)buttons.filter(b=>/Nova entrega|Cadastrar entrega/i.test(b.textContent)).forEach(b=>b.hidden=true);
+  if(tela===17)buttons.filter(b=>/Nova entrega|Cadastrar entrega/i.test(rotulo(b))).forEach(ocultar);
 }
 const denied=sessionStorage.getItem(ACCESS_DENIED);
 if(denied){

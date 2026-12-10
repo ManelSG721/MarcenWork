@@ -94,8 +94,8 @@ public class ProducaoController {
         String anterior = (String) etapa.get("status");
         if ("CONCLUIDA".equals(anterior) || anterior.equals(r.status()))
             throw erro(HttpStatus.CONFLICT, "Etapa já concluída ou sem alteração de status.");
-        if ("PENDENTE".equals(anterior) && !"EM_ANDAMENTO".equals(r.status()))
-            throw erro(HttpStatus.CONFLICT, "Inicie a etapa antes de concluí-la.");
+        if (!Set.of("PENDENTE", "EM_ANDAMENTO").contains(anterior))
+            throw erro(HttpStatus.CONFLICT, "Transição de status inválida.");
         if ("EM_ANDAMENTO".equals(anterior) && !"CONCLUIDA".equals(r.status()))
             throw erro(HttpStatus.CONFLICT, "Transição de status inválida.");
         String nomeEtapa = (String) etapa.get("nome_etapa");
@@ -114,16 +114,16 @@ public class ProducaoController {
         boolean atrasada=Boolean.TRUE.equals(jdbc.queryForObject("SELECT prazo<CURRENT_DATE FROM etapa_producao WHERE id_etapa=?",Boolean.class,etapaId));
         if(atrasada && "CONCLUIDA".equals(r.status()) && (observacao==null||observacao.isBlank()))
             throw erro(HttpStatus.BAD_REQUEST,"Informe a justificativa para concluir uma etapa atrasada.");
-        if ("EM_ANDAMENTO".equals(r.status())) {
-            if("CORTE".equals(nomeEtapa)){
+        if ("PENDENTE".equals(anterior) && "CORTE".equals(nomeEtapa)) {
                 if(!Boolean.TRUE.equals(r.retiradaConfirmada()))throw erro(HttpStatus.BAD_REQUEST,"Confirme a retirada dos materiais.");
                 ReservaEstoque.consumir(jdbc,itemId,pedidoId,usuarioReal);
-            }
+        }
+        jdbc.update("UPDATE pedido SET status = 'EM_PRODUCAO' WHERE id_pedido = ? AND status = 'PENDENTE'", pedidoId);
+        if ("EM_ANDAMENTO".equals(r.status())) {
             jdbc.update("""
                 UPDATE etapa_producao SET status = 'EM_ANDAMENTO',
                   data_inicio = CURRENT_DATE, observacao = ? WHERE id_etapa = ?
                 """, observacao, etapaId);
-            jdbc.update("UPDATE pedido SET status = 'EM_PRODUCAO' WHERE id_pedido = ? AND status = 'PENDENTE'", pedidoId);
         } else {
             jdbc.update("""
                 UPDATE etapa_producao SET status = 'CONCLUIDA',

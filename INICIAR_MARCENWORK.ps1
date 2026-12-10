@@ -1,7 +1,7 @@
 param([switch]$ServirFrontend, [int]$PortaFrontend = 5500)
 
 $ErrorActionPreference = 'Stop'
-$versao = '7-final-1'
+$versao = '7-final-2'
 $sha = [System.Security.Cryptography.SHA256]::Create()
 try { $instancia = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($PSScriptRoot.ToLowerInvariant() + '|' + $versao))).Replace('-', '').ToLowerInvariant() } finally { $sha.Dispose() }
 $apiUrl = 'http://localhost:8080/api/health'

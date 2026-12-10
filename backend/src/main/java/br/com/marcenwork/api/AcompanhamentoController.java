@@ -79,6 +79,7 @@ public class AcompanhamentoController {
         var rows=jdbc.queryForList("""
             SELECT p.id_pedido AS "idPedido",p.status,p.prazo_entrega AS prazo,to_char(p.data_pedido,'YYYY-MM-DD') AS "dataPedido",
                    en.status AS "statusEntrega",to_char(en.data_prevista,'YYYY-MM-DD') AS "dataPrevista",to_char(en.data_entrega,'YYYY-MM-DD') AS "dataEntrega",
+                   en.modalidade_transporte AS "modalidadeTransporte",en.transportadora,en.codigo_rastreio AS "codigoRastreio",
                    i.id_item AS "idItem",i.nome AS movel,e.nome_etapa AS etapa,e.status AS "statusEtapa", to_char(COALESCE(e.data_inicio,(SELECT MIN(h.data_alteracao)::date FROM historico_etapa h WHERE h.id_etapa=e.id_etapa AND h.status_novo='EM_ANDAMENTO')), 'YYYY-MM-DD') AS "dataInicio",to_char(COALESCE(e.data_conclusao,(SELECT MAX(h.data_alteracao)::date FROM historico_etapa h WHERE h.id_etapa=e.id_etapa AND h.status_novo='CONCLUIDA')), 'YYYY-MM-DD') AS "dataConclusao"
             FROM %s
             LEFT JOIN entrega en ON en.id_pedido=p.id_pedido
@@ -89,7 +90,7 @@ public class AcompanhamentoController {
             """.formatted(origem,filtro),parametro);
         if(rows.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND,publico ? "Código inválido ou expirado." : "Pedido não encontrado.");
         Map<String,Object> resposta=new LinkedHashMap<>();
-        for(String k:List.of("idPedido","status","prazo","statusEntrega","dataPrevista","dataPedido","dataEntrega"))resposta.put(k,rows.get(0).get(k));
+        for(String k:List.of("idPedido","status","prazo","statusEntrega","dataPrevista","dataPedido","dataEntrega","modalidadeTransporte","transportadora","codigoRastreio"))resposta.put(k,rows.get(0).get(k));
         resposta.put("itens",rows.stream().filter(x->x.get("idItem")!=null).map(x->{Map<String,Object> m=new LinkedHashMap<>();for(String k:List.of("idItem","movel","etapa","statusEtapa","dataInicio","dataConclusao"))m.put(k,x.get(k));return m;}).toList());
         return resposta;
     }

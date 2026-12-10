@@ -48,7 +48,9 @@ public class EntregaController {
     @PostMapping("/api/pedidos/{pedidoId}/entrega")
     @Transactional
     public Map<String,Object> criar(@PathVariable Integer pedidoId, @RequestBody NovaEntrega r, HttpServletRequest request) {
-        String pedidoStatus = exigirPedido(pedidoId);
+        var pedidos = jdbc.queryForList("SELECT status FROM pedido WHERE id_pedido=? FOR UPDATE",pedidoId);
+        if(pedidos.isEmpty()) throw erro(HttpStatus.NOT_FOUND,"Pedido não encontrado.");
+        String pedidoStatus = (String) pedidos.get(0).get("status");
         if (!"CONCLUIDO".equals(pedidoStatus))
             throw erro(HttpStatus.CONFLICT, "Conclua a produção do pedido antes de cadastrar a entrega.");
         if (r == null || r.enderecoEntrega() == null || r.enderecoEntrega().isBlank())
@@ -57,8 +59,9 @@ public class EntregaController {
             throw erro(HttpStatus.BAD_REQUEST, "Endereço deve ter até 255 caracteres.");
         if (r.dataPrevista() != null && (!ValidacaoCadastro.dataValida(r.dataPrevista(), LocalDate.now()) || r.dataPrevista().isBefore(LocalDate.now())))
             throw erro(HttpStatus.BAD_REQUEST, "Data prevista inválida: informe hoje ou uma data futura de até cinco anos.");
-        if (contar("SELECT count(*) FROM entrega WHERE id_pedido = ?", pedidoId) != 0)
-            throw erro(HttpStatus.CONFLICT, "Pedido já possui uma entrega.");
+        var existentes = jdbc.queryForList("SELECT * FROM entrega WHERE id_pedido=? FOR UPDATE",pedidoId);
+        if (!existentes.isEmpty() && !"CANCELADA".equals(existentes.get(0).get("status")))
+            throw erro(HttpStatus.CONFLICT, "Pedido já possui uma entrega ativa.");
         String modalidade = r.modalidadeTransporte() == null ? "PROPRIO" : r.modalidadeTransporte();
         if (!Set.of("PROPRIO", "TERCEIRIZADO").contains(modalidade))
             throw erro(HttpStatus.BAD_REQUEST, "Modalidade de transporte inválida.");
@@ -70,6 +73,21 @@ public class EntregaController {
         String rastreio = texto(r.codigoRastreio(), 100);
         if (terceiro ? empresa == null : responsavel == null)
             throw erro(HttpStatus.BAD_REQUEST, terceiro ? "Informe a transportadora." : "Informe o responsável pelo transporte.");
+        if (!existentes.isEmpty()) {
+            if(r.dataPrevista()==null) throw erro(HttpStatus.BAD_REQUEST,"Informe a nova data prevista.");
+            Integer id = ((Number)existentes.get(0).get("id_entrega")).intValue();
+            jdbc.update("""
+                UPDATE entrega SET endereco_entrega=?,data_prevista=?,data_entrega=NULL,responsavel_transporte=?,
+                veiculo=?,observacao=?,status='PENDENTE',modalidade_transporte=?,transportadora=?,contato_transportadora=?,codigo_rastreio=?
+                WHERE id_entrega=?
+                """, r.enderecoEntrega().trim(),r.dataPrevista(),terceiro?null:responsavel,terceiro?null:veiculo,
+                r.observacao(),modalidade,terceiro?empresa:null,terceiro?contato:null,terceiro?rastreio:null,id);
+            jdbc.update("""
+                INSERT INTO historico_entrega(id_entrega,status_anterior,status_novo,observacao,id_usuario)
+                VALUES (?,'CANCELADA','PENDENTE',?,?)
+                """,id,"Reagendamento. Previsão anterior: "+existentes.get(0).get("data_prevista")+"; nova previsão: "+r.dataPrevista(),request.getAttribute("mw.usuarioId"));
+            return obter(id);
+        }
         Integer id = jdbc.queryForObject("""
             INSERT INTO entrega(id_pedido, endereco_entrega, data_prevista, responsavel_transporte,
                                 veiculo, observacao, status, modalidade_transporte, transportadora, contato_transportadora, codigo_rastreio)
@@ -101,7 +119,10 @@ public class EntregaController {
     @PatchMapping("/api/entregas/{id}/status")
     @Transactional
     public Map<String,Object> status(@PathVariable Integer id, @RequestBody MudancaStatus r, HttpServletRequest request) {
-        // Bloqueia a linha durante a transicao para evitar atualizacoes concorrentes.
+        // Ordem dos bloqueios: pedido antes da entrega, inclusive no reagendamento.
+        var vinculo=jdbc.queryForList("SELECT id_pedido FROM entrega WHERE id_entrega=?",id);
+        if(vinculo.isEmpty()) throw erro(HttpStatus.NOT_FOUND,"Entrega não encontrada.");
+        jdbc.queryForList("SELECT id_pedido FROM pedido WHERE id_pedido=? FOR UPDATE",vinculo.get(0).get("id_pedido"));
         var registros = jdbc.queryForList("SELECT * FROM entrega WHERE id_entrega = ? FOR UPDATE", id);
         if (registros.isEmpty()) throw erro(HttpStatus.NOT_FOUND, "Entrega não encontrada.");
         Map<String,Object> entrega = registros.get(0);

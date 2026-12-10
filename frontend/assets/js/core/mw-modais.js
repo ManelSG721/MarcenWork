@@ -133,7 +133,7 @@
   /** Tela 14: atualizar a etapa sem sair da tela de acompanhamento. */
   async function atualizarEtapa({api,etapa,item,onSaved=()=>location.reload()}){
     const id=etapa?.idEtapa;if(!id)throw Error('Etapa não encontrada.');
-    const estados=etapa.status==='PENDENTE'?[['EM_ANDAMENTO','Em andamento']]:etapa.status==='EM_ANDAMENTO'?[['CONCLUIDA','Concluída']]:[];
+    const estados=etapa.status==='PENDENTE'?[['EM_ANDAMENTO','Em andamento'],['CONCLUIDA','Concluída']]:etapa.status==='EM_ANDAMENTO'?[['CONCLUIDA','Concluída']]:[];
     if(!estados.length)throw Error('Esta etapa já está concluída. Consulte seu histórico.');
     const m=criar({titulo:'Atualizar etapa da produção',subtitulo:'A ordem Corte → Montagem → Acabamento será validada pelo backend.'});
     m.body.append(el('div','mw-dialog__summary',(item?.nome||'Móvel')+' — Pedido #'+(item?.idPedido||'—')));
@@ -161,10 +161,10 @@
 
   /** Tela 17: agendamento guiado no lugar da navegação obrigatória à Tela 18. */
   async function agendarEntrega({api,pedidos=[],clientes=[],entregas=[],onSaved=()=>location.reload()}){
-    const livres=pedidos.filter(p=>p.status==='CONCLUIDO'&&!entregas.some(e=>e.idPedido===p.idPedido));
-    const m=criar({titulo:'Agendamento de entrega',subtitulo:'Uma entrega por pedido, conforme as regras do MarcenWork.'});
+    const livres=pedidos.filter(p=>p.status==='CONCLUIDO'&&!entregas.some(e=>e.idPedido===p.idPedido&&e.status!=='CANCELADA'));
+    const m=criar({titulo:'Agendamento de entrega',subtitulo:'Cadastre uma entrega ou reagende uma entrega cancelada. O histórico será preservado.'});
     const clientesMap=new Map(clientes.map(c=>[c.idCliente,c]));
-    const pedido=select([['','Selecione um pedido concluído'],...livres.map(p=>[p.idPedido,'Pedido #'+p.idPedido+' — '+(clientesMap.get(p.idCliente)?.nome||'Cliente #'+p.idCliente)])]);
+    const pedido=select([['','Selecione um pedido concluído'],...livres.map(p=>[p.idPedido,'Pedido #'+p.idPedido+' — '+(clientesMap.get(p.idCliente)?.nome||'Cliente #'+p.idCliente)+(entregas.some(e=>e.idPedido===p.idPedido&&e.status==='CANCELADA')?' (reagendar)':'')])]);
     m.body.append(field('Pedido pronto para entrega *',pedido));
     const cliente=input();cliente.readOnly=true;const endereco=input();endereco.placeholder='Rua, número, bairro e cidade';
     m.body.append(row(field('Cliente',cliente),field('Endereço da entrega *',endereco)));
@@ -184,10 +184,10 @@
     pedido.addEventListener('change',()=>{const p=livres.find(x=>x.idPedido===Number(pedido.value)),c=clientesMap.get(p?.idCliente);cliente.value=c?.nome||'';endereco.value=c?.endereco||'';});
     const cancelar=button('Cancelar',{action:m.fechar}),pendente=button('Salvar pendente'),agendar=button('Agendar entrega',{primary:true});
     m.footer.append(cancelar,pendente,agendar);
-    if(!livres.length){showError(err,'Nenhum pedido com produção concluída e sem entrega. Conclua a produção antes de agendar.');pendente.disabled=true;agendar.disabled=true;}
+    if(!livres.length){showError(err,'Nenhum pedido disponível para agendamento ou reagendamento. Conclua a produção antes de agendar.');pendente.disabled=true;agendar.disabled=true;}
     async function gravar(agendada){
       const idPedido=Number(pedido.value);
-      if(!livres.some(p=>p.idPedido===idPedido))return showError(err,'Escolha um pedido concluído que ainda não tenha entrega.');
+      if(!livres.some(p=>p.idPedido===idPedido))return showError(err,'Escolha um pedido concluído sem entrega ativa.');
       const t=modalidade.value==='TERCEIRIZADO';
       if(!endereco.value.trim()||!data.value||!(t?empresa.value.trim():responsavel.value.trim()))return showError(err,'Preencha o endereço, a data prevista e '+(t?'a transportadora.':'o responsável.'));
       if(!window.MW.dataValida(data.value,window.MW.hojeISO()))return showError(err,'Data prevista deve ser hoje ou futura, até cinco anos.');

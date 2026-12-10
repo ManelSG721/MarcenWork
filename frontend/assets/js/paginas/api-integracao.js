@@ -85,7 +85,7 @@ if(screen===4){
      const cells=tr.querySelectorAll('td');[('#'+c.idCliente),c.nome,c.telefone||'—',c.email||'—'].forEach((v,i)=>text(cells[i],v));
      const actions=cells[4];actions?.querySelectorAll('button').forEach(b=>{
        const action=(b.getAttribute('aria-label')||'').split(' ')[0];b.setAttribute('aria-label',action+' '+c.nome);
-       if(funcionario&&action!=='Visualizar'){b.hidden=true;return;}
+       if(funcionario&&action!=='Visualizar'){b.hidden=true;b.disabled=true;b.style.setProperty('display','none','important');return;}
        b.addEventListener('click',()=>run(async()=>{
          if(action==='Editar')go('05-cadastro-cliente.html','?id='+c.idCliente);
          if(action==='Visualizar')go('05-cadastro-cliente.html','?id='+c.idCliente+'&modo=visualizar');
@@ -103,12 +103,13 @@ if(screen===4){
  };
  search?.addEventListener('input',()=>{pager.reset();render();});
  click('Buscar',()=>{pager.reset();render();});
- document.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('Novo Cliente')&&!funcionario)b.addEventListener('click',()=>go('05-cadastro-cliente.html'));});
+ document.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('Novo Cliente')){if(funcionario){b.hidden=true;b.disabled=true;b.style.setProperty('display','none','important');}else b.addEventListener('click',()=>go('05-cadastro-cliente.html'));}});
  render();
 }
 
 if(screen===5){
- const id=idParam('id');const visual=params.get('modo')==='visualizar';
+ const id=idParam('id');const visual=params.get('modo')==='visualizar'||funcionario;
+ if(funcionario&&!id){go('04-lista-clientes.html');return;}
  document.querySelectorAll('[data-purpose="form-actions"] button').forEach(b=>{
    const label=b.textContent.trim();
    if(visual&&label==='Salvar')b.hidden=true;
@@ -256,8 +257,10 @@ if(screen===8){
    })));
  }
  navBack('06-lista-pedidos.html');
+ const editarPedido=document.querySelector('[data-mw-edit-order]')?.closest('button');
+ if(editarPedido){const permitido=!funcionario&&['PENDENTE','EM_PRODUCAO'].includes(pedido.status);editarPedido.hidden=!permitido;editarPedido.disabled=!permitido;if(!permitido)editarPedido.style.setProperty('display','none','important');}
  if(!funcionario&&['PENDENTE','EM_PRODUCAO'].includes(pedido.status)){click('Adicionar Item',()=>goItem(id));click('Editar Pedido',()=>go('07-cadastro-edicao-pedido.html','?id='+id));}
- else document.querySelectorAll('main button').forEach(b=>{if(['Adicionar Item','Editar Pedido'].some(t=>b.textContent.trim().replace(/^add\s*/i,'').replace(/^edit\s*/i,'').includes(t))){b.hidden=true;b.disabled=true;b.style.setProperty('display','none','important');}});
+ else document.querySelectorAll('main button').forEach(b=>{if(['Adicionar Item','Editar Pedido'].some(t=>b.textContent.replace(/\s+/g,' ').trim().toLowerCase().includes(t.toLowerCase()))){b.hidden=true;b.disabled=true;b.style.setProperty('display','none','important');}});
  // Evita ações duplicadas: Produção e Materiais permanecem em cada linha de móvel.
  const selecionarItem=target=>{
    if(!itens.length)return aviso('Cadastre o móvel primeiro.',true);
@@ -504,7 +507,7 @@ if(screen===15){
  byId('dataInicio').value=e.dataInicio?date(e.dataInicio):'';byId('dataInicio').readOnly=true;
  byId('dataConclusao').value=e.dataConclusao?date(e.dataConclusao):'';byId('dataConclusao').readOnly=true;
  const sel=byId('novoStatus');sel.replaceChildren();
- const allowed=e.status==='PENDENTE'?[['EM_ANDAMENTO','Em andamento']]:e.status==='EM_ANDAMENTO'?[['CONCLUIDA','Concluída']]:[];
+ const allowed=e.status==='PENDENTE'?[['EM_ANDAMENTO','Em andamento'],['CONCLUIDA','Concluída']]:e.status==='EM_ANDAMENTO'?[['CONCLUIDA','Concluída']]:[];
  allowed.forEach(([v,t])=>sel.add(new Option(t,v)));if(!allowed.length)sel.add(new Option('Concluída','CONCLUIDA'));
  sel.disabled=allowed.length===0;const saveBtn=document.querySelector('[data-mw-action="salvar-etapa"]');if(saveBtn)saveBtn.disabled=allowed.length===0;
  document.querySelectorAll('[data-mw-action="voltar-producao"]').forEach(b=>b.addEventListener('click',()=>go('14-acompanhamento-producao.html','?itemId='+itemId)));
@@ -513,7 +516,7 @@ if(screen===15){
    if(salvandoEtapa)return;
    salvandoEtapa=true;saveBtn.disabled=true;
    try{
-     const retirar=e.nomeEtapa==='CORTE'&&sel.value==='EM_ANDAMENTO';
+     const retirar=e.nomeEtapa==='CORTE'&&e.status==='PENDENTE';
      const confirmado=retirar?await window.MWModals.confirmarRetirada({api,itemId}):await window.MWModals.confirmar({titulo:'Confirmar atualização da etapa',mensagem:'Deseja registrar a mudança de status? A alteração ficará no histórico.',detalhes:e.nomeEtapa+' → '+(statusEtapa[sel.value]||sel.value),confirmar:'Salvar alteração'});
      if(!confirmado)return;
      await api('/etapas/'+etapaId+'/status',{method:'PATCH',body:{status:sel.value,idUsuario:window.MWAuth?.usuario()?.idUsuario,observacao:field('observacoes'),retiradaConfirmada:retirar}});
@@ -562,19 +565,20 @@ if(screen===17){
    pager.slice(list,'entregas').forEach(e=>{const p=pedidoById.get(e.idPedido);const tr=document.createElement('tr');tr.className='border-b border-gray-100';
      [('#'+e.idEntrega),('#'+e.idPedido),clienteById.get(p?.idCliente)||'—',date(e.dataPrevista),e.modalidadeTransporte==='TERCEIRIZADO'?'Terceirizado — '+(e.transportadora||''): 'Próprio',fmtStatus(e.status,statusEntrega)].forEach(v=>tr.append(td(v,'px-5 py-4 text-sm')));
      colorStatus(tr.children[5],e.status);
-     const action=td('');action.append(btn('Ver / Atualizar',()=>go('19-atualizacao-entrega.html','?entregaId='+e.idEntrega)));tr.append(action);tbody.append(tr);
+     const action=td('');action.append(btn('Ver / Atualizar',()=>go('19-atualizacao-entrega.html','?entregaId='+e.idEntrega)));if(!funcionario&&e.status==='CANCELADA'&&p?.status==='CONCLUIDO')action.append(btn('Reagendar',()=>run(()=>window.MWModals.agendarEntrega({api,pedidos:[p],clientes,entregas,onSaved:()=>location.reload()}))));tr.append(action);tbody.append(tr);
    });if(!list.length)empty(tbody,'Nenhuma entrega encontrada.',7);
 
  };
  search?.addEventListener('input',()=>{pager.reset();render();});status?.addEventListener('change',()=>{pager.reset();render();});click('Buscar',()=>{pager.reset();render();});
- click('Nova entrega',()=>run(()=>window.MWModals.agendarEntrega({api,pedidos,clientes,entregas,onSaved:()=>location.reload()})));render();
+ if(funcionario)document.querySelectorAll('button').forEach(b=>{if(/Nova entrega/i.test(b.textContent)){b.hidden=true;b.disabled=true;b.style.setProperty('display','none','important');}});
+ if(!funcionario)click('Nova entrega',()=>run(()=>window.MWModals.agendarEntrega({api,pedidos,clientes,entregas,onSaved:()=>location.reload()})));render();
 }
 
 if(screen===18){
  tagCurrent('Cadastrar uma entrega real: somente pedidos concluídos, sem entrega anterior.');
  const result=await run(()=>Promise.all([api('/pedidos'),api('/clientes'),api('/entregas')]));if(!result)return;
  const [pedidos,clientes,entregas]=result;
- const selecionaveis=pedidos.filter(p=>p.status==='CONCLUIDO'&&!entregas.some(e=>e.idPedido===p.idPedido));
+ const selecionaveis=pedidos.filter(p=>p.status==='CONCLUIDO'&&!entregas.some(e=>e.idPedido===p.idPedido&&e.status!=='CANCELADA'));
  const lookup=new Map(clientes.map(c=>[c.idCliente,c]));
  if(!selecionaveis.length)aviso('Não existem pedidos concluídos sem entrega. Finalize Corte, Montagem e Acabamento de todos os móveis; o pedido ficará pronto automaticamente.',true);
  const section=document.querySelector('main section');
@@ -679,7 +683,7 @@ if(screen===19){
    if(sel.disabled)return aviso('Entrega finalizada; não há transições disponíveis.',true);
    if(sel.value==='CANCELADA'&&!await window.MWModals.confirmar({
      titulo:'Confirmar cancelamento da entrega',
-     mensagem:'Cancelar esta entrega impede novas mudanças pelo fluxo normal. Deseja continuar?',
+     mensagem:'O cancelamento será registrado no histórico. O administrador poderá reagendar pela lista de entregas. Deseja continuar?',
      detalhes:'Entrega #'+entregaId+' — Pedido #'+e.id_pedido,
      confirmar:'Cancelar entrega',danger:true
    }))return;
