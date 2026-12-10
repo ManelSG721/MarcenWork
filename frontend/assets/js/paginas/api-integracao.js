@@ -508,10 +508,17 @@ if(screen===15){
  allowed.forEach(([v,t])=>sel.add(new Option(t,v)));if(!allowed.length)sel.add(new Option('Concluída','CONCLUIDA'));
  sel.disabled=allowed.length===0;const saveBtn=document.querySelector('[data-mw-action="salvar-etapa"]');if(saveBtn)saveBtn.disabled=allowed.length===0;
  document.querySelectorAll('[data-mw-action="voltar-producao"]').forEach(b=>b.addEventListener('click',()=>go('14-acompanhamento-producao.html','?itemId='+itemId)));
+ let salvandoEtapa=false;
  saveBtn?.addEventListener('click',()=>run(async()=>{
-   if(!await window.MWModals.confirmar({titulo:'Confirmar atualização da etapa',mensagem:e.nomeEtapa==='CORTE'&&sel.value==='EM_ANDAMENTO'?'Confirma que retirou fisicamente todos os materiais reservados? A baixa será automática.':'Deseja registrar a mudança de status? A alteração ficará no histórico.',detalhes:e.nomeEtapa+' → '+(statusEtapa[sel.value]||sel.value),confirmar:'Salvar alteração'}))return;
-   await api('/etapas/'+etapaId+'/status',{method:'PATCH',body:{status:sel.value,idUsuario:window.MWAuth?.usuario()?.idUsuario,observacao:field('observacoes'),retiradaConfirmada:e.nomeEtapa==='CORTE'&&sel.value==='EM_ANDAMENTO'}});
-   go('14-acompanhamento-producao.html','?itemId='+itemId);
+   if(salvandoEtapa)return;
+   salvandoEtapa=true;saveBtn.disabled=true;
+   try{
+     const retirar=e.nomeEtapa==='CORTE'&&sel.value==='EM_ANDAMENTO';
+     const confirmado=retirar?await window.MWModals.confirmarRetirada({api,itemId}):await window.MWModals.confirmar({titulo:'Confirmar atualização da etapa',mensagem:'Deseja registrar a mudança de status? A alteração ficará no histórico.',detalhes:e.nomeEtapa+' → '+(statusEtapa[sel.value]||sel.value),confirmar:'Salvar alteração'});
+     if(!confirmado)return;
+     await api('/etapas/'+etapaId+'/status',{method:'PATCH',body:{status:sel.value,idUsuario:window.MWAuth?.usuario()?.idUsuario,observacao:field('observacoes'),retiradaConfirmada:retirar}});
+     go('14-acompanhamento-producao.html','?itemId='+itemId);
+   }finally{salvandoEtapa=false;saveBtn.disabled=allowed.length===0;}
  }));
 }
 

@@ -43,3 +43,12 @@ dialog.mw-dialog::backdrop { background:rgba(24,20,17,.56); backdrop-filter:blur
   .mw-dialog__footer {padding:13px 16px;}
   .mw-dialog__grid,.mw-dialog__metrics {grid-template-columns:1fr;}
 }
+
+/* Confirmação de retirada sobre o formulário de produção. */
+dialog.mw-dialog--retirada {width:min(92vw,500px);max-width:500px;}
+.mw-dialog--retirada::backdrop {background:rgba(24,20,17,.32);backdrop-filter:none;}
+.mw-dialog__reservas {list-style:none;margin:0;padding:0 14px;border:1px solid #efe2d5;background:#faf6f1;border-radius:10px;}
+.mw-dialog__reservas li {display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 0;font-size:14px;overflow-wrap:anywhere;}
+.mw-dialog__reservas li+li {border-top:1px solid #efe2d5;}
+.mw-dialog__reservas strong {flex-shrink:0;color:#563822;}
+.mw-dialog__close:disabled {opacity:.5;cursor:not-allowed;}

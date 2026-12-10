@@ -106,6 +106,30 @@
     return m.dialog;
   }
 
+  /** Confirmação independente: somente a API de atualização efetua a baixa. */
+  async function confirmarRetirada({api,itemId}){
+    if(!itemId)throw Error('Móvel não encontrado.');
+    const reservas=await api('/estoque/itens/'+itemId+'/reservas');
+    return new Promise(resolve=>{
+      const m=criar({titulo:'Confirmar retirada de materiais',subtitulo:'Confira os materiais reservados antes de iniciar o corte.'});
+      m.dialog.classList.add('mw-dialog--retirada');
+      let decidido=false;
+      const concluir=value=>{if(decidido)return;decidido=true;m.fechar();resolve(value);};
+      m.closeBtn.addEventListener('click',()=>concluir(false));
+      m.dialog.addEventListener('close',()=>concluir(false),{once:true});
+      m.dialog.addEventListener('cancel',event=>{event.preventDefault();concluir(false);});
+      if(!Array.isArray(reservas)||!reservas.length){
+        m.body.append(el('p','mw-dialog__alert','Nenhum material reservado. Solicite a reserva ao administrador antes de iniciar o corte.'));
+        m.footer.append(button('Voltar',{action:()=>concluir(false)}));return;
+      }
+      const lista=el('ul','mw-dialog__reservas');
+      reservas.forEach(r=>{const li=el('li');li.append(el('span','',r.nome),el('strong','',numero(r.quantidade)+' '+r.unidade));lista.append(li);});
+      m.body.append(lista,el('p','','Confirme somente após retirar fisicamente todos os materiais listados. A baixa será realizada automaticamente ao iniciar o corte.'));
+      const voltar=button('Voltar',{action:()=>concluir(false)});
+      m.footer.append(voltar,button('Confirmar retirada',{primary:true,action:()=>concluir(true)}));voltar.focus();
+    });
+  }
+
   /** Tela 14: atualizar a etapa sem sair da tela de acompanhamento. */
   async function atualizarEtapa({api,etapa,item,onSaved=()=>location.reload()}){
     const id=etapa?.idEtapa;if(!id)throw Error('Etapa não encontrada.');
@@ -116,15 +140,21 @@
     const a=el('p','mw-dialog__step','Etapa: '+etapa.nomeEtapa+' | Status atual: '+(descricaoStatus[etapa.status]||etapa.status));m.body.append(a);
     const novo=select(estados,estados[0][0]);const responsavel=input('text',window.MWAuth?.usuario()?.nome||'Usuário autenticado');responsavel.readOnly=true;
     m.body.append(row(field('Novo status *',novo),field('Responsável',responsavel)));
-    const retirar=etapa.nomeEtapa==='CORTE'&&etapa.status==='PENDENTE';const check=el('input');check.type='checkbox';if(retirar){let reservas;try{reservas=await api('/estoque/itens/'+item.idItem+'/reservas');}catch(e){m.body.append(el('p','mw-dialog__alert',e.message));m.footer.append(button('Fechar',{action:m.fechar}));return m.dialog;}m.body.append(el('p','','Materiais reservados: '+(reservas.map(x=>x.nome+': '+numero(x.quantidade)+' '+x.unidade).join(' | ')||'Nenhum. Solicite a reserva ao administrador.')));m.body.append(field('Confirmo a retirada física dos materiais; será realizada a baixa automática.',check));}const obs=el('textarea');obs.rows=3;obs.maxLength=1000;obs.placeholder=etapa.atrasada?'Informe a justificativa do atraso ao concluir.':'Descreva o que foi realizado (opcional)';m.body.append(field('Observações',obs));
-    const err=el('div','mw-dialog__alert');err.hidden=true;m.body.append(err);
+    const retirar=etapa.nomeEtapa==='CORTE'&&etapa.status==='PENDENTE';
+    const obs=el('textarea');obs.rows=3;obs.maxLength=1000;obs.placeholder=etapa.atrasada?'Informe a justificativa do atraso ao concluir.':'Descreva o que foi realizado (opcional)';m.body.append(field('Observações',obs));
+    const err=el('div','mw-dialog__alert');err.hidden=true;err.setAttribute('role','alert');m.body.append(err);
     const salvar=button('Salvar alteração',{primary:true}),cancelar=button('Cancelar',{action:m.fechar});m.footer.append(cancelar,salvar);
+    let ocupado=false;
+    m.dialog.addEventListener('cancel',event=>{if(ocupado)event.preventDefault();});
     salvar.addEventListener('click',async()=>{
-      if(retirar&&!check.checked){showError(err,'Confirme a retirada física dos materiais antes de iniciar o corte.');return;}
-      err.hidden=true;setBusy([salvar,cancelar],true);
-      try{await api('/etapas/'+id+'/status',{method:'PATCH',body:{status:novo.value,idUsuario:window.MWAuth?.usuario()?.idUsuario,observacao:obs.value.trim(),retiradaConfirmada:retirar&&check.checked}});
+      if(ocupado)return;
+      ocupado=true;err.hidden=true;setBusy([salvar,cancelar,m.closeBtn,novo,obs],true);
+      try{
+        if(retirar&&!await confirmarRetirada({api,itemId:item?.idItem}))return;
+        await api('/etapas/'+id+'/status',{method:'PATCH',body:{status:novo.value,idUsuario:window.MWAuth?.usuario()?.idUsuario,observacao:obs.value.trim(),retiradaConfirmada:retirar}});
         m.fechar();onSaved();
-      }catch(e){showError(err,e);setBusy([salvar,cancelar],false);}
+      }catch(e){showError(err,e);}
+      finally{ocupado=false;setBusy([salvar,cancelar,m.closeBtn,novo,obs],false);if(m.dialog.open)salvar.focus();}
     });
     return m.dialog;
   }
@@ -166,5 +196,5 @@
     }
     pendente.addEventListener('click',()=>gravar(false));agendar.addEventListener('click',()=>gravar(true));return m.dialog;
   }
-  window.MWModals={confirmar,estimativa,atualizarEtapa,agendarEntrega};
+  window.MWModals={confirmar,confirmarRetirada,estimativa,atualizarEtapa,agendarEntrega};
 })();
