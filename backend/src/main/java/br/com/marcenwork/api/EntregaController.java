@@ -1,4 +1,5 @@
 package br.com.marcenwork.api;
+import br.com.marcenwork.service.ValidacaoCadastro;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -51,6 +52,8 @@ public class EntregaController {
             throw erro(HttpStatus.BAD_REQUEST, "Endereço de entrega é obrigatório.");
         if (r.enderecoEntrega().trim().length() > 255)
             throw erro(HttpStatus.BAD_REQUEST, "Endereço deve ter até 255 caracteres.");
+        if (r.dataPrevista() != null && (!ValidacaoCadastro.dataValida(r.dataPrevista(), LocalDate.now()) || r.dataPrevista().isBefore(LocalDate.now())))
+            throw erro(HttpStatus.BAD_REQUEST, "Data prevista inválida: informe hoje ou uma data futura de até cinco anos.");
         if (contar("SELECT count(*) FROM entrega WHERE id_pedido = ?", pedidoId) != 0)
             throw erro(HttpStatus.CONFLICT, "Pedido já possui uma entrega.");
         Integer id = jdbc.queryForObject("""
@@ -100,6 +103,11 @@ public class EntregaController {
         if (!permitido) throw erro(HttpStatus.CONFLICT, "Transição de entrega inválida: " + atual + " → " + novo);
         if ("AGENDADA".equals(novo) && entrega.get("data_prevista") == null)
             throw erro(HttpStatus.CONFLICT, "Informe a data prevista antes de agendar.");
+        if ("AGENDADA".equals(novo)) {
+            LocalDate prevista = jdbc.queryForObject("SELECT data_prevista FROM entrega WHERE id_entrega=?", LocalDate.class, id);
+            if (!ValidacaoCadastro.dataValida(prevista, LocalDate.now()) || prevista.isBefore(LocalDate.now()))
+                throw erro(HttpStatus.BAD_REQUEST, "Não é possível agendar uma entrega com data prevista inválida ou passada.");
+        }
         jdbc.update("""
             UPDATE entrega SET status = ?, data_entrega = ?, observacao = ? WHERE id_entrega = ?
             """, novo, "ENTREGUE".equals(novo) ? LocalDate.now() : entrega.get("data_entrega"),

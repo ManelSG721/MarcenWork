@@ -1,4 +1,5 @@
 package br.com.marcenwork.api;
+import br.com.marcenwork.service.ValidacaoCadastro;
 import br.com.marcenwork.service.ReservaEstoque;
 
 import br.com.marcenwork.dto.*;
@@ -115,6 +116,9 @@ public class PedidoController {
             new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido não encontrado."));
     }
     private void verificarPrazo(LocalDate registro, LocalDate prazo) {
+        if (!ValidacaoCadastro.dataValida(prazo, LocalDate.now())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Prazo inválido: informe uma data entre 2000 e cinco anos a partir de hoje.");
+        }
         if (prazo.isBefore(registro)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Prazo anterior à data do pedido.");
         }

@@ -1,4 +1,5 @@
 package br.com.marcenwork.api;
+import br.com.marcenwork.service.ValidacaoCadastro;
 import br.com.marcenwork.service.ReservaEstoque;
 
 import org.springframework.http.HttpStatus;
@@ -44,6 +45,11 @@ public class ProducaoController {
             throw erro(HttpStatus.CONFLICT, "Pedido encerrado não pode ser planejado.");
         if (r == null || r.prazoCorte() == null || r.prazoMontagem() == null || r.prazoAcabamento() == null)
             throw erro(HttpStatus.BAD_REQUEST, "Informe os três prazos.");
+        LocalDate hoje = LocalDate.now();
+        for (LocalDate prazo : List.of(r.prazoCorte(), r.prazoMontagem(), r.prazoAcabamento())) {
+            if (!ValidacaoCadastro.dataValida(prazo, hoje) || prazo.isBefore(hoje))
+                throw erro(HttpStatus.BAD_REQUEST, "Planeje as etapas com datas de hoje até cinco anos no futuro.");
+        }
         if (r.prazoCorte().isAfter(r.prazoMontagem()) || r.prazoMontagem().isAfter(r.prazoAcabamento()))
             throw erro(HttpStatus.BAD_REQUEST, "Prazos devem seguir Corte → Montagem → Acabamento.");
         Integer responsavel = r.idResponsavel()==null ? (Integer)request.getAttribute("mw.usuarioId") : r.idResponsavel();

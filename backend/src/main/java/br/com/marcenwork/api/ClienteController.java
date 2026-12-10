@@ -1,4 +1,5 @@
 package br.com.marcenwork.api;
+import br.com.marcenwork.service.ValidacaoCadastro;
 
 import br.com.marcenwork.dto.*;
 import br.com.marcenwork.model.Cliente;
@@ -67,6 +68,10 @@ public class ClienteController {
             new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente não encontrado."));
     }
     private void preencher(Cliente c, ClienteRequest request) {
+        if (!ValidacaoCadastro.cpfValido(request.cpf()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CPF inválido. Confira os dígitos verificadores.");
+        if (!ValidacaoCadastro.telefoneValido(request.telefone()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Telefone inválido. Informe DDD e número brasileiro válido.");
         c.setNome(request.nome().strip());
         c.setCpf(normalizar(request.cpf()));
         c.setTelefone(normalizar(request.telefone()));

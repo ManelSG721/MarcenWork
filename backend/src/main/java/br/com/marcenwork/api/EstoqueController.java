@@ -1,4 +1,5 @@
 package br.com.marcenwork.api;
+import br.com.marcenwork.service.ValidacaoCadastro;
 import br.com.marcenwork.service.ReservaEstoque;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -90,6 +91,7 @@ public class EstoqueController {
     }
     @GetMapping("/consumo")
     public List<Map<String,Object>> consumo(@RequestParam @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate inicio,@RequestParam @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate fim) {
+        if(!ValidacaoCadastro.dataValida(inicio,LocalDate.now()) || !ValidacaoCadastro.dataValida(fim,LocalDate.now()) || fim.isAfter(LocalDate.now()))throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Período deve conter datas entre 2000 e hoje.");
         if(inicio.isAfter(fim))throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Período inválido.");
         return jdbc.queryForList("""
             SELECT m.nome,m.unidade_medida AS unidade,

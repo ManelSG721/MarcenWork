@@ -124,6 +124,8 @@ if(screen===5){
  if(!visual)click('Salvar',()=>run(async()=>{
    const form=document.querySelector('form');if(form&&!form.reportValidity())return;
    const body=Object.fromEntries(Object.entries(map).map(([key,selector])=>[key,field(selector)||null]));
+   if(!MW.cpfValido(body.cpf))return aviso("CPF inválido. Confira os dígitos verificadores.",true);
+   if(!MW.telefoneValido(body.telefone))return aviso("Telefone inválido. Informe DDD e número brasileiro válido.",true);
    if(!body.nome){aviso('Informe o nome.',true);return;}
    const result=await api(id?'/clientes/'+id:'/clientes',{method:id?'PUT':'POST',body});
    aviso('Cliente salvo: #'+result.idCliente);go('04-lista-clientes.html');
@@ -182,12 +184,14 @@ if(screen===7){
    cliente.value=String(pedido.idCliente);cliente.disabled=true;
    busca.value=nome;busca.disabled=true;
    info.textContent='O cliente vinculado não pode ser alterado na edição do pedido.';
+   if(data)data.value=date(pedido.dataPedido);
    byId('descricao').value=pedido.descricao;byId('prazo-entrega').value=date(pedido.prazoEntrega);byId('status-inicial').value=fmtStatus(pedido.status,statusPedido);
  }
  navBack('06-lista-pedidos.html');
  click('Salvar pedido',()=>run(async()=>{
    const desc=field('descricao');if(!cliente.value||!desc){aviso('Informe cliente e descrição.',true);return;}
    const deadline=iso(field('prazo-entrega'));
+   if(!MW.dataValida(deadline,id?String(pedido.dataPedido).slice(0,10):MW.hojeISO()))return aviso('Prazo anterior à data do pedido ou fora do intervalo permitido.',true);
    const body={descricao:desc,prazoEntrega:deadline};if(!id){body.idCliente=Number(cliente.value);body.idUsuario=window.MWAuth?.usuario()?.idUsuario;}
    const result=await api(id?'/pedidos/'+id:'/pedidos',{method:id?'PUT':'POST',body});
    aviso('Pedido salvo com ID '+result.idPedido);goPedido(result.idPedido);
@@ -248,7 +252,9 @@ if(screen===8){
      await api('/pedidos/'+id+'/concluir',{method:'PATCH'});location.reload();
    })));
  }
- navBack('06-lista-pedidos.html');click('Adicionar Item',()=>goItem(id));click('Editar Pedido',()=>go('07-cadastro-edicao-pedido.html','?id='+id));
+ navBack('06-lista-pedidos.html');
+ if(!funcionario&&['PENDENTE','EM_PRODUCAO'].includes(pedido.status)){click('Adicionar Item',()=>goItem(id));click('Editar Pedido',()=>go('07-cadastro-edicao-pedido.html','?id='+id));}
+ else document.querySelectorAll('main button').forEach(b=>{if(['Adicionar Item','Editar Pedido'].some(t=>b.textContent.trim().replace(/^add\s*/i,'').replace(/^edit\s*/i,'').includes(t)))b.hidden=true;});
  // Evita ações duplicadas: Produção e Materiais permanecem em cada linha de móvel.
  const selecionarItem=target=>{
    if(!itens.length)return aviso('Cadastre o móvel primeiro.',true);
@@ -428,6 +434,7 @@ if(screen===13){
        sel.add(new Option('Selecione um responsável',''));usuarios.forEach(u=>sel.add(new Option(u.nome,u.idUsuario)));sel.value=String(window.MWAuth?.usuario()?.idUsuario||'');responsavel.append(sel);}
      tr.append(responsavel);
      const prazo=td('');const inp=document.createElement('input');inp.type='date';inp.dataset.prazo=nome;inp.required=true;
+     inp.min=MW.hojeISO();inp.max=MW.limiteData();
      inp.className='border rounded p-2 bg-white';if(etapa?.prazo)inp.value=String(etapa.prazo).slice(0,10);prazo.append(inp);tr.append(prazo);
      tr.append(td(fmtStatus(etapa?.status||'PENDENTE',statusEtapa)));body.append(tr);
    });
@@ -440,6 +447,8 @@ if(screen===13){
    click('Salvar',()=>run(async()=>{
      const v=Object.fromEntries([...document.querySelectorAll('input[data-prazo]')].map(i=>[i.dataset.prazo,i.value]));
      if(!v.CORTE||!v.MONTAGEM||!v.ACABAMENTO)return aviso('Preencha as três datas.',true);
+     if(!Object.values(v).every(d=>MW.dataValida(d,MW.hojeISO())))return aviso('Informe datas de hoje até cinco anos no futuro.',true);
+     if(v.CORTE>v.MONTAGEM||v.MONTAGEM>v.ACABAMENTO)return aviso('Prazos devem seguir Corte → Montagem → Acabamento.',true);
      const resp=Object.fromEntries([...document.querySelectorAll('select[data-responsavel]')].map(i=>[i.dataset.responsavel,Number(i.value)]));
      if(!resp.CORTE||!resp.MONTAGEM||!resp.ACABAMENTO)return aviso('Selecione os responsáveis das três etapas.',true);
      await api('/itens/'+itemId+'/etapas/planejar',{method:'POST',body:{prazoCorte:v.CORTE,prazoMontagem:v.MONTAGEM,prazoAcabamento:v.ACABAMENTO,responsavelCorte:resp.CORTE,responsavelMontagem:resp.MONTAGEM,responsavelAcabamento:resp.ACABAMENTO}});
@@ -585,7 +594,8 @@ if(screen===18){
  const save=agendar=>run(async()=>{
    const p=Number(selector.value);if(!p)return aviso('Selecione um pedido concluído.',true);
    if(!addressInput?.value.trim()||!owner?.value.trim())return aviso('Informe o endereço e o responsável.',true);
-   const body={enderecoEntrega:addressInput.value.trim(),dataPrevista:iso(plannedInput?.value),
+   const prevista=iso(plannedInput?.value);if(!MW.dataValida(prevista,MW.hojeISO()))return aviso('Data prevista deve ser hoje ou futura, até cinco anos.',true);
+   const body={enderecoEntrega:addressInput.value.trim(),dataPrevista:prevista,
      responsavelTransporte:owner?.value.trim(),veiculo:vehicleInput?.value.trim(),observacao:comments?.value.trim()};
    const created=await api('/pedidos/'+p+'/entrega',{method:'POST',body});
    if(agendar)await api('/entregas/'+created.id_entrega+'/status',{method:'PATCH',body:{status:'AGENDADA',observacao:body.observacao}});

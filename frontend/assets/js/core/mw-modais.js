@@ -138,7 +138,7 @@
     m.body.append(field('Pedido pronto para entrega *',pedido));
     const cliente=input();cliente.readOnly=true;const endereco=input();endereco.placeholder='Rua, número, bairro e cidade';
     m.body.append(row(field('Cliente',cliente),field('Endereço da entrega *',endereco)));
-    const data=input('date');data.required=true;
+    const data=input('date');data.required=true;data.min=window.MW.hojeISO();data.max=window.MW.limiteData();
     const responsavel=input();responsavel.placeholder='Nome do responsável pelo transporte';
     m.body.append(row(field('Data prevista *',data),field('Responsável pelo transporte *',responsavel)));
     const veiculo=input();veiculo.placeholder='Ex.: caminhão pequeno (opcional)';const obs=el('textarea');obs.rows=2;obs.placeholder='Instruções de entrega (opcional)';
@@ -153,6 +153,7 @@
       const idPedido=Number(pedido.value);
       if(!livres.some(p=>p.idPedido===idPedido))return showError(err,'Escolha um pedido concluído que ainda não tenha entrega.');
       if(!endereco.value.trim()||!responsavel.value.trim()||!data.value)return showError(err,'Preencha o endereço, a data prevista e o responsável.');
+      if(!window.MW.dataValida(data.value,window.MW.hojeISO()))return showError(err,'Data prevista deve ser hoje ou futura, até cinco anos.');
       err.hidden=true;setBusy([pendente,agendar],true);let criada=null;
       try{
         criada=await api('/pedidos/'+idPedido+'/entrega',{method:'POST',body:{enderecoEntrega:endereco.value.trim(),dataPrevista:data.value,responsavelTransporte:responsavel.value.trim(),veiculo:veiculo.value.trim(),observacao:obs.value.trim()}});

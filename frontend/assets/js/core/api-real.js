@@ -26,12 +26,21 @@
  const params = new URLSearchParams(location.search);
  const go = (file, q='') => location.assign(file+q);
  const date = x => x ? String(x).slice(0,10).split('-').reverse().join('/') : '—';
+ const hojeISO = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+ const limiteData = () => {const d=new Date();const ano=d.getFullYear()+5;const mes=d.getMonth();const dia=Math.min(d.getDate(),new Date(ano,mes+1,0).getDate());return `${ano}-${String(mes+1).padStart(2,'0')}-${String(dia).padStart(2,'0')}`;};
+ const dataValida = (v,min='2000-01-01',max=limiteData()) => {
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(v||'')||v<min||v>max)return false;
+   const [a,m,d]=v.split('-').map(Number), dt=new Date(a,m-1,d);
+   return dt.getFullYear()===a&&dt.getMonth()===m-1&&dt.getDate()===d;
+ };
+ const cpfValido = v => {v=String(v||'').trim();if(!v)return true;if(!/^(?:[0-9]{11}|[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2})$/.test(v))return false;const n=v.replace(/\D/g,'');if(new Set(n).size===1)return false;for(let p=9;p<=10;p++){let s=0;for(let i=0;i<p;i++)s+=Number(n[i])*(p+1-i);const d=s*10%11;if((d===10?0:d)!==Number(n[p]))return false;}return true;};
+ const telefoneValido = v => {v=String(v||'').trim();if(!v)return true;if(!/^\+?[0-9() .-]+$/.test(v))return false;let n=v.replace(/\D/g,'');if(n.length===12||n.length===13){if(!n.startsWith('55'))return false;n=n.slice(2);}if(v.startsWith('+')&&!v.startsWith('+55'))return false;return /^[1-9][0-9](?:[2-5][0-9]{7}|9[0-9]{8})$/.test(n)&&new Set(n.slice(2)).size>1;};
  const iso = x => {
    const m=String(x||'').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
    if(!m)throw Error('Data inválida. Use dd/mm/aaaa.');
    const d=new Date(+m[3],+m[2]-1,+m[1]);
    if(d.getFullYear()!==+m[3]||d.getMonth()!==+m[2]-1||d.getDate()!==+m[1])throw Error('A data informada não existe.');
-   return `${m[3]}-${m[2]}-${m[1]}`;
+   const v=`${m[3]}-${m[2]}-${m[1]}`;if(!dataValida(v))throw Error("Data fora do intervalo permitido (2000 até cinco anos no futuro).");return v;
  };
  const text=(el,value)=>{if(el)el.textContent=value??'';};
  const click=(label,cb)=>[...document.querySelectorAll('button')].filter(b=>b.textContent.trim().toLocaleLowerCase('pt-BR')===label.toLocaleLowerCase('pt-BR')).forEach(b=>b.addEventListener('click',cb));
@@ -52,5 +61,5 @@
    const el=document.createElement('div');el.className='mw-api-context';el.style.cssText='background:#fff;border:1px solid #e8e1db;border-radius:9px;padding:12px 16px;margin:0 0 17px;color:#513d2e;font:14px Arial';el.textContent=heading;main.prepend(el);return el;};
  const btn=(title,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.style.cssText='background:var(--mw-brown, #7c4e2d);color:white;border:none;border-radius:6px;padding:6px 11px;margin:2px;cursor:pointer;font-size:12px';b.addEventListener('click',fn);return b;};
  const currentUserId=window.MWAuth?.usuario()?.idUsuario || null;
- window.MW={api,byId,params,go,date,iso,text,click,aviso,fail,run,statusPedido,statusEtapa,statusEntrega,badge,td,empty,area,btn,currentUserId};
+ window.MW={hojeISO,limiteData,dataValida,cpfValido,telefoneValido,api,byId,params,go,date,iso,text,click,aviso,fail,run,statusPedido,statusEtapa,statusEntrega,badge,td,empty,area,btn,currentUserId};
 })();
