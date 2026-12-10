@@ -111,8 +111,7 @@ if(screen===5){
  const id=idParam('id');const visual=params.get('modo')==='visualizar';
  document.querySelectorAll('[data-purpose="form-actions"] button').forEach(b=>{
    const label=b.textContent.trim();
-   if(label==='Voltar'&&!visual)b.hidden=true;
-   if(visual&&(label==='Cancelar'||label==='Salvar'))b.hidden=true;
+   if(visual&&label==='Salvar')b.hidden=true;
  });
  const map={nome:'nome-completo',cpf:'cpf',telefone:'telefone',email:'email',endereco:'endereco'};
  const c=id?await run(()=>api('/clientes/'+id)):null;if(id&&!c)return;
@@ -166,16 +165,16 @@ if(screen===7){
  const normalizar=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
  const ordenados=[...clientes].sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR')||a.idCliente-b.idCliente);
  const rotulo=c=>`${c.nome} — #${c.idCliente}`;
+ const sugestoes=byId('clientes-sugestoes');
  function filtrar(){
-   const anterior=cliente.value, termo=normalizar(busca.value);
-   const encontrados=ordenados.filter(c=>normalizar(c.nome).includes(termo));
-   cliente.replaceChildren(new Option(encontrados.length?'Selecione um cliente...':'Nenhum cliente encontrado',''));
-   encontrados.forEach(c=>cliente.add(new Option(rotulo(c),String(c.idCliente))));
-   if(encontrados.some(c=>String(c.idCliente)===anterior))cliente.value=anterior;
-   cliente.disabled=!encontrados.length;
-   info.textContent=encontrados.length?`${encontrados.length} cliente(s) encontrado(s). Selecione na lista.`:'Nenhum cliente encontrado.';
+   const termo=normalizar(busca.value);
+   const encontrados=ordenados.filter(c=>normalizar(rotulo(c)).includes(termo)||normalizar(c.nome).includes(termo));
+   sugestoes.replaceChildren(...encontrados.map(c=>new Option(rotulo(c),rotulo(c))));
+   const escolhido=ordenados.find(c=>normalizar(rotulo(c))===termo);
+   cliente.replaceChildren(new Option(escolhido?rotulo(escolhido):'',escolhido?String(escolhido.idCliente):''));
+   info.textContent=escolhido?'Cliente selecionado.':encontrados.length?'Selecione um cliente nas sugestões.':'Nenhum cliente encontrado.';
  }
- if(!id){busca.disabled=false;busca.addEventListener('input',filtrar);filtrar();}
+ if(!id){busca.disabled=false;busca.addEventListener('input',filtrar);busca.addEventListener('change',filtrar);filtrar();}
  const data=byId('data-cadastro');if(data)data.value=new Date().toLocaleDateString('pt-BR');if(byId('status-inicial'))byId('status-inicial').value='Pendente';
  let pedido=null;if(id){pedido=await run(()=>api('/pedidos/'+id));if(!pedido)return;
    const vinculado=clientes.find(c=>String(c.idCliente)===String(pedido.idCliente));
@@ -186,6 +185,7 @@ if(screen===7){
    info.textContent='O cliente vinculado não pode ser alterado na edição do pedido.';
    if(data)data.value=date(pedido.dataPedido);
    byId('descricao').value=pedido.descricao;byId('prazo-entrega').value=date(pedido.prazoEntrega);byId('status-inicial').value=fmtStatus(pedido.status,statusPedido);
+   if(!['PENDENTE','EM_PRODUCAO'].includes(pedido.status)){aviso('Pedido encerrado ou em entrega: somente consulta.',true);document.querySelectorAll('main input,main textarea,main select').forEach(e=>e.disabled=true);document.querySelectorAll('main button').forEach(b=>{if(b.textContent.trim().toLowerCase()==='salvar pedido'){b.disabled=true;b.style.setProperty('display','none','important');}});navBack('06-lista-pedidos.html');return;}
  }
  navBack('06-lista-pedidos.html');
  click('Salvar pedido',()=>run(async()=>{
@@ -257,7 +257,7 @@ if(screen===8){
  }
  navBack('06-lista-pedidos.html');
  if(!funcionario&&['PENDENTE','EM_PRODUCAO'].includes(pedido.status)){click('Adicionar Item',()=>goItem(id));click('Editar Pedido',()=>go('07-cadastro-edicao-pedido.html','?id='+id));}
- else document.querySelectorAll('main button').forEach(b=>{if(['Adicionar Item','Editar Pedido'].some(t=>b.textContent.trim().replace(/^add\s*/i,'').replace(/^edit\s*/i,'').includes(t)))b.hidden=true;});
+ else document.querySelectorAll('main button').forEach(b=>{if(['Adicionar Item','Editar Pedido'].some(t=>b.textContent.trim().replace(/^add\s*/i,'').replace(/^edit\s*/i,'').includes(t))){b.hidden=true;b.disabled=true;b.style.setProperty('display','none','important');}});
  // Evita ações duplicadas: Produção e Materiais permanecem em cada linha de móvel.
  const selecionarItem=target=>{
    if(!itens.length)return aviso('Cadastre o móvel primeiro.',true);
@@ -469,7 +469,7 @@ if(screen===14){
  const nomesObrigatorios=['CORTE','MONTAGEM','ACABAMENTO'];
  const movelConcluido=nomesObrigatorios.every(nome=>etapas.some(e=>e.nomeEtapa===nome&&e.status==='CONCLUIDA'));
  const situacao=document.createElement('p');situacao.className='mt-3 text-sm font-medium';
- situacao.textContent=movelConcluido?'Produção deste móvel concluída. O pedido fica pronto quando todos os móveis estiverem concluídos.':'O pedido ficará pronto automaticamente após a conclusão das três etapas de todos os móveis.';
+ situacao.textContent=movelConcluido?'Produção deste móvel concluída.':'O pedido ficará pronto automaticamente após a conclusão das três etapas de todos os móveis.';
  if(movelConcluido)situacao.style.color='#2e7d32';
  summary?.append(situacao);
  const tbody=firstTable()?.querySelector('tbody');if(tbody){tbody.replaceChildren();
@@ -560,10 +560,10 @@ if(screen===17){
      return(!idParam('pedidoId')||e.idPedido===idParam('pedidoId')) && (!s||s===e.status) && ('#'+e.idEntrega+' #'+e.idPedido+' '+name).toLowerCase().includes(q);
    });
    pager.slice(list,'entregas').forEach(e=>{const p=pedidoById.get(e.idPedido);const tr=document.createElement('tr');tr.className='border-b border-gray-100';
-     [('#'+e.idEntrega),('#'+e.idPedido),clienteById.get(p?.idCliente)||'—',date(e.dataPrevista),fmtStatus(e.status,statusEntrega)].forEach(v=>tr.append(td(v,'px-5 py-4 text-sm')));
-     colorStatus(tr.children[4],e.status);
+     [('#'+e.idEntrega),('#'+e.idPedido),clienteById.get(p?.idCliente)||'—',date(e.dataPrevista),e.modalidadeTransporte==='TERCEIRIZADO'?'Terceirizado — '+(e.transportadora||''): 'Próprio',fmtStatus(e.status,statusEntrega)].forEach(v=>tr.append(td(v,'px-5 py-4 text-sm')));
+     colorStatus(tr.children[5],e.status);
      const action=td('');action.append(btn('Ver / Atualizar',()=>go('19-atualizacao-entrega.html','?entregaId='+e.idEntrega)));tr.append(action);tbody.append(tr);
-   });if(!list.length)empty(tbody,'Nenhuma entrega encontrada.',6);
+   });if(!list.length)empty(tbody,'Nenhuma entrega encontrada.',7);
 
  };
  search?.addEventListener('input',()=>{pager.reset();render();});status?.addEventListener('change',()=>{pager.reset();render();});click('Buscar',()=>{pager.reset();render();});
@@ -590,6 +590,16 @@ if(screen===18){
  const owner=document.createElement('input');owner.type='text';owner.placeholder='Nome do responsável pelo transporte';owner.id='mw-responsavel-entrega';
  owner.required=true;owner.className=oldOwner?.className||'border rounded-lg p-3 w-full';
  oldOwner?.replaceWith(owner);
+ const modalidade=document.createElement('select');modalidade.id='mw-modalidade-transporte';modalidade.className='w-full border rounded-lg p-3';
+ modalidade.add(new Option('Transporte próprio','PROPRIO'));modalidade.add(new Option('Transportadora terceirizada','TERCEIRIZADO'));
+ const campo=(rotulo,controle)=>{const l=document.createElement('label');l.className='block text-sm';l.textContent=rotulo;l.append(controle);return l;};
+ const bloco=document.createElement('div');bloco.className='grid gap-3';bloco.append(campo('Modalidade de transporte *',modalidade));
+ const empresa=document.createElement('input'),contato=document.createElement('input'),rastreio=document.createElement('input');
+ for(const [x,max] of [[empresa,150],[contato,150],[rastreio,100]]){x.type='text';x.maxLength=max;x.className='w-full border rounded-lg p-3';}
+ const terceiro=document.createElement('div');terceiro.className='grid gap-3';terceiro.append(campo('Transportadora *',empresa),campo('Contato (opcional)',contato),campo('Código de rastreio (opcional)',rastreio));bloco.append(terceiro);
+ const ownerBox=owner.parentElement?.parentElement,vehicleBox=vehicleInput?.parentElement;
+ ownerBox?.parentElement?.before(bloco);owner.maxLength=120;if(vehicleInput)vehicleInput.maxLength=100;
+ const alternar=()=>{const t=modalidade.value==='TERCEIRIZADO';terceiro.style.display=t?'':'none';if(ownerBox)ownerBox.style.display=t?'none':'';if(vehicleBox)vehicleBox.style.display=t?'none':'';owner.required=!t;empresa.required=t;};modalidade.addEventListener('change',alternar);alternar();
  const comments=document.querySelector('main form textarea');
  if(plannedInput){plannedInput.value='';plannedInput.placeholder='dd/mm/aaaa';}
  if(vehicleInput){vehicleInput.value='';vehicleInput.placeholder='Veículo (opcional)';}
@@ -609,10 +619,10 @@ if(screen===18){
  navBack('17-lista-entregas.html');
  const save=agendar=>run(async()=>{
    const p=Number(selector.value);if(!p)return aviso('Selecione um pedido concluído.',true);
-   if(!addressInput?.value.trim()||!owner?.value.trim())return aviso('Informe o endereço e o responsável.',true);
+   const t=modalidade.value==='TERCEIRIZADO';if(!addressInput?.value.trim()||!(t?empresa.value.trim():owner.value.trim()))return aviso('Informe o endereço e '+(t?'a transportadora.':'o responsável.'),true);
    const prevista=iso(plannedInput?.value);if(!MW.dataValida(prevista,MW.hojeISO()))return aviso('Data prevista deve ser hoje ou futura, até cinco anos.',true);
    const body={enderecoEntrega:addressInput.value.trim(),dataPrevista:prevista,
-     responsavelTransporte:owner?.value.trim(),veiculo:vehicleInput?.value.trim(),observacao:comments?.value.trim()};
+     modalidadeTransporte:modalidade.value,responsavelTransporte:t?null:owner.value.trim(),veiculo:t?null:vehicleInput?.value.trim(),transportadora:t?empresa.value.trim():null,contatoTransportadora:t?contato.value.trim():null,codigoRastreio:t?rastreio.value.trim():null,observacao:comments?.value.trim()};
    const created=await api('/pedidos/'+p+'/entrega',{method:'POST',body});
    if(agendar)await api('/entregas/'+created.id_entrega+'/status',{method:'PATCH',body:{status:'AGENDADA',observacao:body.observacao}});
    go('17-lista-entregas.html');
@@ -640,6 +650,11 @@ if(screen===19){
  byId('address').value=e.endereco_entrega||'';byId('address').readOnly=true;
  byId('driver').value=e.responsavel_transporte||'';byId('driver').readOnly=true;
  byId('vehicle').value=e.veiculo||'';byId('vehicle').readOnly=true;
+ const terceirizado=e.modalidade_transporte==='TERCEIRIZADO';
+ byId('driver').parentElement.style.display=terceirizado?'none':'';byId('vehicle').parentElement.style.display=terceirizado?'none':'';
+ const info=document.createElement('div');info.className='grid gap-2';
+ for(const [rotulo,valor] of [['Modalidade de transporte',terceirizado?'Transportadora terceirizada':'Transporte próprio'],...(terceirizado?[['Transportadora',e.transportadora],['Contato',e.contato_transportadora],['Código de rastreio',e.codigo_rastreio]]:[])]){const linha=document.createElement('p');linha.className='text-sm';linha.textContent=rotulo+': '+(valor||'Não informado');info.append(linha);}
+ byId('address').parentElement.after(info);
  byId('delivery-date').value=e.data_entrega?date(e.data_entrega):'';byId('delivery-date').readOnly=true;
  byId('notes').value=e.observacao||'';
  const allowed={PENDENTE:['AGENDADA','CANCELADA'],AGENDADA:['EM_TRANSPORTE','CANCELADA'],EM_TRANSPORTE:['ENTREGUE','PROBLEMA_NA_ENTREGA'],PROBLEMA_NA_ENTREGA:['EM_TRANSPORTE','CANCELADA']};

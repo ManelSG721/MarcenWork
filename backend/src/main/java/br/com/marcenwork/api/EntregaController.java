@@ -17,7 +17,8 @@ public class EntregaController {
     public EntregaController(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     public record NovaEntrega(String enderecoEntrega, LocalDate dataPrevista,
-                              String responsavelTransporte, String veiculo, String observacao) {}
+                              String responsavelTransporte, String veiculo, String observacao,
+                              String modalidadeTransporte, String transportadora, String contatoTransportadora, String codigoRastreio) {}
     public record MudancaStatus(String status, String observacao) {}
 
     @GetMapping("/api/entregas")
@@ -25,7 +26,9 @@ public class EntregaController {
         return jdbc.queryForList("""
             SELECT id_entrega AS "idEntrega", id_pedido AS "idPedido", endereco_entrega AS "enderecoEntrega",
                    data_prevista AS "dataPrevista", data_entrega AS "dataEntrega", status,
-                   responsavel_transporte AS "responsavelTransporte", veiculo, observacao
+                   responsavel_transporte AS "responsavelTransporte", veiculo, observacao,
+                   modalidade_transporte AS "modalidadeTransporte", transportadora,
+                   contato_transportadora AS "contatoTransportadora", codigo_rastreio AS "codigoRastreio"
             FROM entrega ORDER BY id_entrega DESC
             """);
     }
@@ -56,12 +59,24 @@ public class EntregaController {
             throw erro(HttpStatus.BAD_REQUEST, "Data prevista inválida: informe hoje ou uma data futura de até cinco anos.");
         if (contar("SELECT count(*) FROM entrega WHERE id_pedido = ?", pedidoId) != 0)
             throw erro(HttpStatus.CONFLICT, "Pedido já possui uma entrega.");
+        String modalidade = r.modalidadeTransporte() == null ? "PROPRIO" : r.modalidadeTransporte();
+        if (!Set.of("PROPRIO", "TERCEIRIZADO").contains(modalidade))
+            throw erro(HttpStatus.BAD_REQUEST, "Modalidade de transporte inválida.");
+        boolean terceiro = modalidade.equals("TERCEIRIZADO");
+        String responsavel = texto(r.responsavelTransporte(), 120);
+        String veiculo = texto(r.veiculo(), 100);
+        String empresa = texto(r.transportadora(), 150);
+        String contato = texto(r.contatoTransportadora(), 150);
+        String rastreio = texto(r.codigoRastreio(), 100);
+        if (terceiro ? empresa == null : responsavel == null)
+            throw erro(HttpStatus.BAD_REQUEST, terceiro ? "Informe a transportadora." : "Informe o responsável pelo transporte.");
         Integer id = jdbc.queryForObject("""
             INSERT INTO entrega(id_pedido, endereco_entrega, data_prevista, responsavel_transporte,
-                                veiculo, observacao, status)
-            VALUES (?, ?, ?, ?, ?, ?, 'PENDENTE') RETURNING id_entrega
+                                veiculo, observacao, status, modalidade_transporte, transportadora, contato_transportadora, codigo_rastreio)
+            VALUES (?, ?, ?, ?, ?, ?, 'PENDENTE', ?, ?, ?, ?) RETURNING id_entrega
             """, Integer.class, pedidoId, r.enderecoEntrega().trim(), r.dataPrevista(),
-                r.responsavelTransporte(), r.veiculo(), r.observacao());
+                terceiro ? null : responsavel, terceiro ? null : veiculo, r.observacao(), modalidade,
+                terceiro ? empresa : null, terceiro ? contato : null, terceiro ? rastreio : null);
         jdbc.update("""
             INSERT INTO historico_entrega(id_entrega, status_anterior, status_novo, observacao, id_usuario)
             VALUES (?, 'NAO_REGISTRADO', 'PENDENTE', 'Entrega cadastrada.', ?)
@@ -129,6 +144,12 @@ public class EntregaController {
             """, id, atual, novo, r.observacao() == null ? null : r.observacao().trim(),
                 request.getAttribute("mw.usuarioId"));
         return obter(id);
+    }
+    private String texto(String valor, int limite) {
+        if (valor == null || valor.isBlank()) return null;
+        String limpo = valor.trim();
+        if (limpo.length() > limite) throw erro(HttpStatus.BAD_REQUEST, "Campo de transporte excede " + limite + " caracteres.");
+        return limpo;
     }
     private String exigirPedido(Integer id) {
         var dados = jdbc.queryForList("SELECT status FROM pedido WHERE id_pedido = ?", id);

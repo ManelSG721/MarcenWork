@@ -46,12 +46,6 @@
 <h1 class="text-2xl font-bold tracking-tight text-[#1c1a17] mw-page-title"><svg aria-hidden="true" class="mw-page-title-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" stroke-linecap="round" stroke-linejoin="round"></path></svg>Cadastro/Edição de Pedido</h1>
 <p class="text-sm text-[#736f68] mt-1">Informe os campos obrigatórios do pedido.</p>
 </div>
-<button class="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-[#dbd7cf] rounded-lg text-sm font-medium text-[#2d2a26] hover:bg-[#fbf9f6] transition-colors shadow-sm" type="button">
-<svg class="w-4 h-4 text-[#44403c]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-<polyline points="15 18 9 12 15 6"></polyline>
-</svg>
-<span>Voltar</span>
-</button>
 </header>
 <!-- Section Card 1: Dados do Pedido -->
 <section class="bg-white border border-[#e5e1d8] rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-hidden" data-purpose="order-form-details">
@@ -63,18 +57,9 @@
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 <div>
 <label class="block text-xs font-semibold text-[#2c2925] mb-2" for="cliente-busca">Cliente *</label>
-<input id="cliente-busca" type="search" autocomplete="off" disabled aria-controls="cliente" aria-describedby="cliente-busca-info" placeholder="Digite o nome do cliente" class="w-full bg-white border border-[#dcd7ce] rounded-lg py-2.5 px-3.5 text-sm text-[#2c2925] mb-2"/>
-<label for="cliente" class="sr-only">Selecionar cliente encontrado</label>
-<div class="relative">
-<select class="w-full bg-white border border-[#dcd7ce] rounded-lg py-2.5 px-3.5 pr-10 text-sm text-[#716e68] focus:ring-1 focus:ring-[#7c4e2d] focus:border-[#7c4e2d] appearance-none cursor-pointer" id="cliente" disabled aria-describedby="cliente-busca-info">
-<option value="" selected>Carregando clientes...</option>
-</select>
-<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-[#85817a]">
-<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-<polyline points="6 9 12 15 18 9"></polyline>
-</svg>
-</div>
-</div>
+<input id="cliente-busca" type="search" autocomplete="off" disabled list="clientes-sugestoes" aria-describedby="cliente-busca-info" placeholder="Digite o nome do cliente" class="w-full bg-white border border-[#dcd7ce] rounded-lg py-2.5 px-3.5 text-sm text-[#2c2925] mb-2"/>
+<datalist id="clientes-sugestoes"></datalist>
+<select id="cliente" hidden disabled aria-hidden="true" tabindex="-1" style="display:none!important"></select>
 <p id="cliente-busca-info" role="status" class="text-xs text-[#716e68] mt-2">Carregando clientes...</p>
 </div>
 <div>
@@ -132,13 +117,10 @@
 </svg>
 <span>Salvar pedido</span>
 </button>
-<!-- Botão Cancelar -->
+<!-- Botão Voltar -->
 <button class="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-white border border-[#dbd7cf] hover:bg-[#fbf9f6] text-[#2c2925] rounded-lg text-sm font-medium transition-colors shadow-sm cursor-pointer" type="button">
-<svg class="w-4 h-4 text-[#57534e]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-<line x1="18" x2="6" y1="6" y2="18"></line>
-<line x1="6" x2="18" y1="6" y2="18"></line>
-</svg>
-<span>Cancelar</span>
+<svg class="w-4 h-4 text-[#57534e]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span>Voltar</span>
 </button>
 </div>
 </div>

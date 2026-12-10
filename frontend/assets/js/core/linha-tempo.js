@@ -11,7 +11,7 @@
       const li=el('li');li.className='mw-timeline-step';li.dataset.state=estado;
       li.append(el('strong',titulo));const txt=el('span',detalhe);txt.className='mw-timeline-detail';li.append(txt);parent.append(li);return li;
     }
-    const dt=(prefix,value)=>value?' • '+prefix+' '+date(value):'';
+    const dt=(prefix,value)=>{const iso=Array.isArray(value)?value.map((v,i)=>String(v).padStart(i===0?4:2,'0')).join('-'):String(value??'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(iso)&&iso>='2000-01-01'?' • '+prefix+' '+date(iso):' • Data não registrada ou inválida';};
     add(list,'Pedido recebido','done','Registrado'+dt('em',p.dataPedido));
     const grupos=new Map();
     for(const item of (p.itens||[])){if(!grupos.has(item.idItem))grupos.set(item.idItem,{nome:item.movel,etapas:new Map()});if(item.etapa)grupos.get(item.idItem).etapas.set(item.etapa,item);}
@@ -25,7 +25,7 @@
     const pronto=avancados.includes(p.status);
     add(list,'Pronto para entrega',pronto?'done':cancelado?'stopped':'pending',pronto?'Produção liberada para entrega':cancelado?'Pedido cancelado':'Aguardando conclusão da produção');
     const entrega=p.statusEntrega;
-    add(list,'Entrega agendada',['AGENDADA','EM_TRANSPORTE','ENTREGUE','PROBLEMA_NA_ENTREGA'].includes(entrega)?'done':cancelado||entrega==='CANCELADA'?'stopped':'pending',entrega==='CANCELADA'?'Entrega cancelada':cancelado?'Pedido cancelado':(['AGENDADA','EM_TRANSPORTE','ENTREGUE','PROBLEMA_NA_ENTREGA'].includes(entrega)?'Agendamento registrado':'Aguardando agendamento')+dt('Previsão:',p.dataPrevista));
+    add(list,'Entrega agendada',['AGENDADA','EM_TRANSPORTE','ENTREGUE','PROBLEMA_NA_ENTREGA'].includes(entrega)?'done':cancelado||entrega==='CANCELADA'?'stopped':'pending',entrega==='CANCELADA'?'Entrega cancelada':cancelado?'Pedido cancelado':(['AGENDADA','EM_TRANSPORTE','ENTREGUE','PROBLEMA_NA_ENTREGA'].includes(entrega)?'Agendamento registrado':'Aguardando agendamento')+(p.dataPrevista?dt('Previsão:',p.dataPrevista):''));
     add(list,'Em transporte',entrega==='ENTREGUE'||p.status==='ENTREGUE'?'done':entrega==='PROBLEMA_NA_ENTREGA'?'stopped':entrega==='EM_TRANSPORTE'||p.status==='EM_TRANSPORTE'?'active':cancelado||entrega==='CANCELADA'?'stopped':'pending',entrega==='PROBLEMA_NA_ENTREGA'?'Problema na entrega — aguarde contato da marcenaria':entrega==='EM_TRANSPORTE'||p.status==='EM_TRANSPORTE'?'Em transporte':entrega==='ENTREGUE'||p.status==='ENTREGUE'?'Transporte concluído':cancelado||entrega==='CANCELADA'?'Cancelado':'Aguardando envio');
     const entregue=entrega==='ENTREGUE'||p.status==='ENTREGUE';
     add(list,'Entregue',entregue?'done':cancelado||entrega==='CANCELADA'?'stopped':'pending',entregue?'Entrega confirmada'+dt('em',p.dataEntrega):cancelado||entrega==='CANCELADA'?'Cancelado':'Aguardando confirmação');

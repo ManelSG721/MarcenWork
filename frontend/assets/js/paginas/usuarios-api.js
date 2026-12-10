@@ -70,7 +70,7 @@ if(tela===22){
  document.querySelectorAll('button').forEach(button=>{
   const t=button.textContent.trim();
   if(t==='Salvar')button.addEventListener('click',save);
-  if(t==='Cancelar')button.addEventListener('click',()=>go('21-lista-usuarios.html'));
+  if(t==='Voltar')button.addEventListener('click',()=>go('21-lista-usuarios.html'));
  });
  document.querySelectorAll('a').forEach(a=>{if(a.textContent.trim()==='Voltar')a.href='21-lista-usuarios.html';});
 }

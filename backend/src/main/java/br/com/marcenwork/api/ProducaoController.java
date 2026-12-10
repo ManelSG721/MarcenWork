@@ -134,10 +134,10 @@ public class ProducaoController {
             INSERT INTO historico_etapa(status_anterior, status_novo, id_etapa, id_usuario, observacao)
             VALUES (?, ?, ?, ?, ?)
             """, anterior, r.status(), etapaId, usuarioReal, observacao);
-        if ("CONCLUIDA".equals(r.status())) {
-            ConclusaoProducao.concluirSeCompleto(jdbc, pedidoId);
-        }
-        return obterEtapa(etapaId);
+        boolean pedidoConcluido = "CONCLUIDA".equals(r.status()) && ConclusaoProducao.concluirSeCompleto(jdbc, pedidoId);
+        Map<String,Object> resposta = new LinkedHashMap<>(obterEtapa(etapaId));
+        resposta.put("pedidoConcluido",pedidoConcluido);
+        return resposta;
     }
 
     @GetMapping("/api/itens/{itemId}/historico")

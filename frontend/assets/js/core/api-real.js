@@ -6,7 +6,7 @@
  const api = async (path, config = {}) => {
    let response;
    try {
-     const opt={...config};
+     const opt={cache:"no-store",...config};
      if (opt.body !== undefined && typeof opt.body !== 'string') {
        opt.headers={...(opt.headers||{}),'Content-Type':'application/json'};
        opt.body=JSON.stringify(opt.body);

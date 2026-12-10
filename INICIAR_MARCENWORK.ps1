@@ -1,6 +1,9 @@
 param([switch]$ServirFrontend, [int]$PortaFrontend = 5500)
 
 $ErrorActionPreference = 'Stop'
+$versao = '7-final-1'
+$sha = [System.Security.Cryptography.SHA256]::Create()
+try { $instancia = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($PSScriptRoot.ToLowerInvariant() + '|' + $versao))).Replace('-', '').ToLowerInvariant() } finally { $sha.Dispose() }
 $apiUrl = 'http://localhost:8080/api/health'
 $frontendPort = 5500
 $frontendUrl = "http://localhost:$frontendPort/01-login.html"
@@ -26,9 +29,12 @@ function Test-ApiMarcenWork {
         if ($saude.nomeBanco -ne 'marcenwork_test') {
             throw "A API na porta 8080 confirmou o banco '$($saude.nomeBanco)', nao marcenwork_test. Nenhum servidor foi iniciado."
         }
+        if ($saude.versao -ne $versao -or $saude.instancia -ne $instancia) {
+            throw 'A API ativa pertence a outra versao ou pasta. Encerre o backend antigo antes de iniciar esta copia.'
+        }
         return $true
     } catch {
-        if ($_.Exception.Message -like '*confirmou o banco*') { throw }
+        if ($_.Exception.Message -like '*confirmou o banco*' -or $_.Exception.Message -like '*outra versao ou pasta*') { throw }
         return $false
     }
 }
@@ -36,7 +42,7 @@ function Test-ApiMarcenWork {
 function Test-FrontendMarcenWork {
     try {
         $pagina = Invoke-WebRequest -Uri $frontendUrl -UseBasicParsing -TimeoutSec 3
-        return ($pagina.StatusCode -eq 200 -and $pagina.Headers['X-MarcenWork-Frontend'] -eq 'local' -and $pagina.Content -match 'name="email"')
+        return ($pagina.StatusCode -eq 200 -and $pagina.Headers['X-MarcenWork-Frontend'] -eq $instancia -and $pagina.Content -match 'name="email"')
     } catch {
         return $false
     }
@@ -157,7 +163,7 @@ function Start-ServidorFrontend([int]$Porta) {
                 }
             }
 
-            $cabecalho = "HTTP/1.1 $status`r`nContent-Type: $tipo`r`nContent-Length: $($conteudo.Length)`r`nConnection: close`r`nX-Content-Type-Options: nosniff`r`nX-MarcenWork-Frontend: local`r`n`r`n"
+            $cabecalho = "HTTP/1.1 $status`r`nContent-Type: $tipo`r`nContent-Length: $($conteudo.Length)`r`nConnection: close`r`nX-Content-Type-Options: nosniff`r`nX-MarcenWork-Frontend: $instancia`r`nCache-Control: no-store`r`n`r`n"
             $bytesCabecalho = [System.Text.Encoding]::ASCII.GetBytes($cabecalho)
             $fluxo.Write($bytesCabecalho, 0, $bytesCabecalho.Length)
             if ($metodo -ne 'HEAD' -and $conteudo.Length -gt 0) { $fluxo.Write($conteudo, 0, $conteudo.Length) }
@@ -226,12 +232,14 @@ try {
         $stdoutBackend = $prefixoLogsBackend + '.stdout.log'
         $stderrBackend = $prefixoLogsBackend + '.stderr.log'
 
+        $env:MW_INSTANCIA = $instancia
         $env:DB_USER = $usuarioBanco
         $env:DB_PASSWORD = $senhaBanco
         try {
             $argumentos = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + (Join-Path $PSScriptRoot 'INICIAR_BACKEND_TESTE.ps1') + '"'))
             $backend = Start-Process -FilePath 'powershell.exe' -ArgumentList $argumentos -WorkingDirectory $PSScriptRoot -RedirectStandardOutput $stdoutBackend -RedirectStandardError $stderrBackend -WindowStyle Hidden -PassThru
         } finally {
+            Remove-Item Env:MW_INSTANCIA -ErrorAction SilentlyContinue
             Remove-Item Env:DB_PASSWORD -ErrorAction SilentlyContinue
             Remove-Item Env:DB_USER -ErrorAction SilentlyContinue
             Remove-Variable senhaBanco, senhaSegura -ErrorAction SilentlyContinue

@@ -170,9 +170,15 @@
     m.body.append(row(field('Cliente',cliente),field('Endereço da entrega *',endereco)));
     const data=input('date');data.required=true;data.min=window.MW.hojeISO();data.max=window.MW.limiteData();
     const responsavel=input();responsavel.placeholder='Nome do responsável pelo transporte';
-    m.body.append(row(field('Data prevista *',data),field('Responsável pelo transporte *',responsavel)));
+    m.body.append(field('Data prevista *',data));
+    const modalidade=select([['PROPRIO','Transporte próprio'],['TERCEIRIZADO','Transportadora terceirizada']],'PROPRIO');
+    m.body.append(field('Modalidade de transporte *',modalidade));
     const veiculo=input();veiculo.placeholder='Ex.: caminhão pequeno (opcional)';const obs=el('textarea');obs.rows=2;obs.placeholder='Instruções de entrega (opcional)';
-    m.body.append(field('Veículo (opcional)',veiculo),field('Observações',obs));
+    const proprio=row(field('Responsável pelo transporte *',responsavel),field('Veículo (opcional)',veiculo));
+    const empresa=input(),contato=input(),rastreio=input();empresa.maxLength=150;contato.maxLength=150;rastreio.maxLength=100;responsavel.maxLength=120;veiculo.maxLength=100;
+    const terceiro=el('div');terceiro.append(field('Transportadora *',empresa),row(field('Contato (opcional)',contato),field('Código de rastreio (opcional)',rastreio)));
+    const alternar=()=>{const t=modalidade.value==='TERCEIRIZADO';proprio.style.display=t?'none':'';terceiro.style.display=t?'':'none';};
+    modalidade.addEventListener('change',alternar);alternar();m.body.append(proprio,terceiro,field('Observações',obs));
     const hint=el('p','mw-dialog__muted','Salvar como pendente registra a entrega. Agendar entrega também altera o status para Agendada.');m.body.append(hint);
     const err=el('div','mw-dialog__alert');err.hidden=true;m.body.append(err);
     pedido.addEventListener('change',()=>{const p=livres.find(x=>x.idPedido===Number(pedido.value)),c=clientesMap.get(p?.idCliente);cliente.value=c?.nome||'';endereco.value=c?.endereco||'';});
@@ -182,11 +188,12 @@
     async function gravar(agendada){
       const idPedido=Number(pedido.value);
       if(!livres.some(p=>p.idPedido===idPedido))return showError(err,'Escolha um pedido concluído que ainda não tenha entrega.');
-      if(!endereco.value.trim()||!responsavel.value.trim()||!data.value)return showError(err,'Preencha o endereço, a data prevista e o responsável.');
+      const t=modalidade.value==='TERCEIRIZADO';
+      if(!endereco.value.trim()||!data.value||!(t?empresa.value.trim():responsavel.value.trim()))return showError(err,'Preencha o endereço, a data prevista e '+(t?'a transportadora.':'o responsável.'));
       if(!window.MW.dataValida(data.value,window.MW.hojeISO()))return showError(err,'Data prevista deve ser hoje ou futura, até cinco anos.');
       err.hidden=true;setBusy([pendente,agendar],true);let criada=null;
       try{
-        criada=await api('/pedidos/'+idPedido+'/entrega',{method:'POST',body:{enderecoEntrega:endereco.value.trim(),dataPrevista:data.value,responsavelTransporte:responsavel.value.trim(),veiculo:veiculo.value.trim(),observacao:obs.value.trim()}});
+        criada=await api('/pedidos/'+idPedido+'/entrega',{method:'POST',body:{enderecoEntrega:endereco.value.trim(),dataPrevista:data.value,modalidadeTransporte:modalidade.value,responsavelTransporte:t?null:responsavel.value.trim(),veiculo:t?null:veiculo.value.trim(),transportadora:t?empresa.value.trim():null,contatoTransportadora:t?contato.value.trim():null,codigoRastreio:t?rastreio.value.trim():null,observacao:obs.value.trim()}});
         if(agendada)await api('/entregas/'+criada.id_entrega+'/status',{method:'PATCH',body:{status:'AGENDADA',observacao:obs.value.trim()}});
         m.fechar();onSaved();
       }catch(e){
