@@ -11,3 +11,20 @@ body {
       box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.02);
     }
 
+
+/* Relatórios: filtros, pré-visualização e ações de impressão. */
+.mw-report-dialog{margin:auto;background:#fff;color:#292420;border:1px solid #e8e2dc;border-radius:16px;padding:24px;width:min(94vw,1000px);max-width:1000px;max-height:88vh;overflow:auto;box-shadow:0 20px 70px #0003;font:14px Arial,sans-serif;box-sizing:border-box}
+.mw-report-dialog::backdrop{background:rgba(24,20,17,.56)}
+.mw-report-dialog h2{font-size:21px;font-weight:700;margin:0 0 8px;color:#342319}
+.mw-report-meta{font-size:13px;color:#665e56;line-height:1.5;margin:5px 0}
+.mw-report-filters{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:18px 0 12px}
+.mw-report-filters label{display:flex;flex-direction:column;gap:5px;flex:1 1 145px;font-size:13px;font-weight:600;min-width:0}
+.mw-report-filters input,.mw-report-filters select{width:100%;min-height:38px;border:1px solid #dcd5ce;border-radius:8px;padding:8px 10px;font:inherit;font-weight:400;background-color:#fff;color:#292420;box-sizing:border-box}
+.mw-report-filters select{appearance:auto;background-image:none;padding-right:10px}
+.mw-report-dialog button{font:600 13px Arial,sans-serif;cursor:pointer;padding:10px 14px;border-radius:8px;min-height:38px}
+.mw-report-primary{background:#7c4e2d;color:#fff;border:1px solid #7c4e2d}.mw-report-secondary{background:#fff;color:#795035;border:1px solid #d5c3b4}.mw-report-dialog button:disabled{opacity:.5;cursor:not-allowed}
+.mw-report-dialog :focus-visible{outline:2px solid #795035;outline-offset:2px}
+.mw-report-summary{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.mw-report-summary span{background:#f5efea;border:1px solid #e8dfd7;padding:7px 10px;border-radius:6px;font-size:13px}
+.mw-report-table-wrap{overflow:auto;max-height:45vh;border:1px solid #e8e2dc;border-radius:8px}.mw-report-table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}.mw-report-table th,.mw-report-table td{padding:10px;border-bottom:1px solid #e8e2dc;vertical-align:top;overflow-wrap:anywhere}.mw-report-table th{background:#f8f5f2;color:#463b31;font-weight:600;position:sticky;top:0}.mw-report-table tbody tr:last-child td{border-bottom:0}
+.mw-report-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}.mw-report-error{color:#a12828;font-size:13px;margin:8px 0}.mw-report-error:empty{display:none}
+@media(max-width:600px){.mw-report-dialog{padding:15px}.mw-report-filters label{flex-basis:100%}.mw-report-table{min-width:460px}}

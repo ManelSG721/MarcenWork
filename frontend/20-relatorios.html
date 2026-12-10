@@ -54,7 +54,7 @@
 <h1 class="text-3xl font-bold tracking-tight text-[#221c18] mw-page-title"><svg aria-hidden="true" class="mw-page-title-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round"></path></svg>Relatórios</h1>
 </div>
 <p class="text-[15px] text-[#786f66] font-normal leading-relaxed">
-          Selecione um relatório para visualizar as informações da sua marcenaria.
+          Consulte os dados da marcenaria, filtre os resultados e imprima ou salve os relatórios em PDF.
         </p>
 </section>
 <!-- Reports List Container -->
@@ -83,7 +83,7 @@
 <span>Visualizar</span>
 </button>
 </article>
-<!-- Card 2: Etapas por Responsável -->
+<!-- Card 2: Etapas por status -->
 <article class="bg-white rounded-2xl border border-[#ece7e1] p-6 card-shadow flex items-center justify-between hover:border-[#dfd8cf] transition-all" data-purpose="report-card-stages">
 <div class="flex items-center gap-5">
 <!-- Icon Badge -->
@@ -94,8 +94,8 @@
 </div>
 <!-- Text Content -->
 <div>
-<h2 class="text-lg font-bold text-[#271f1a] mb-1">Etapas por Responsável</h2>
-<p class="text-sm text-[#7d746c] font-normal">Consulte as etapas de produção atribuídas a cada responsável.</p>
+<h2 class="text-lg font-bold text-[#271f1a] mb-1">Etapas por status</h2>
+<p class="text-sm text-[#7d746c] font-normal">Consulte as etapas de produção agrupadas por tipo e situação.</p>
 </div>
 </div>
 <!-- Action Button -->
@@ -146,6 +146,7 @@
 <script defer src="assets/js/core/auth.js"></script>
 <script defer src="assets/js/core/navegacao.js"></script>
 <script defer src="assets/js/core/api-real.js"></script>
+<script defer src="assets/js/paginas/relatorios-impressao.js"></script>
 <script defer src="assets/js/paginas/painel-relatorios-api.js"></script>
 <script defer src="assets/js/paginas/etapa6-integracao.js"></script>
 </body></html>

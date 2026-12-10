@@ -126,32 +126,20 @@ if(screen===3){
 }
 
 if(screen===20){
- const dlg=document.createElement('dialog');dlg.style.cssText='border:1px solid #e8e2dc;border-radius:15px;max-width:820px;width:min(94vw,820px);max-height:85vh;padding:0;background:#fff;color:#28231f;box-shadow:0 20px 70px #0003';
- document.body.append(dlg);
- dlg.addEventListener('click',event=>{if(event.target===dlg)dlg.close();});
- const show=(title,heads,rows,notes='')=>{
-   dlg.replaceChildren();const wrapper=document.createElement('div');wrapper.style.cssText='padding:24px;font:14px Arial,sans-serif;overflow:auto;max-height:80vh';
-   const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;gap:12px;align-items:center';
-   const h=document.createElement('h2');h.textContent=title;h.style.cssText='font-size:20px;font-weight:700';
-   const close=document.createElement('button');close.textContent='Fechar';close.type='button';close.style.cssText='border:1px solid #d5c3b4;padding:8px;border-radius:7px';close.addEventListener('click',()=>dlg.close());head.append(h,close);wrapper.append(head);
-   if(notes){const note=document.createElement('p');note.textContent=notes;note.style.cssText='margin:12px 0;color:#5f5850';wrapper.append(note);}
-   const table=document.createElement('table');table.style.cssText='border-collapse:collapse;width:100%;margin-top:18px;text-align:left';
-   const thead=document.createElement('thead');const hr=document.createElement('tr');heads.forEach(name=>{const cell=document.createElement('th');cell.textContent=name;cell.style.cssText='padding:10px;border-bottom:2px solid #ded8cf';hr.append(cell);});thead.append(hr);table.append(thead);
-   const body=document.createElement('tbody');rows.forEach(row=>{const r=document.createElement('tr');row.forEach(value=>{const cell=document.createElement('td');cell.textContent=value??'—';cell.style.cssText='padding:9px;border-bottom:1px solid #eee9e4';r.append(cell);});body.append(r);});
-   if(!rows.length)empty(body,heads.length,'Nenhum registro encontrado.');table.append(body);wrapper.append(table);dlg.append(wrapper);dlg.showModal();
- };
+ const show=(title,heads,rows,notes='',options={})=>window.MWReports.show({title,heads,rows,notes,...options});
  const orderCard=main.querySelector('[data-purpose="report-card-orders"]');
  orderCard?.querySelector('button')?.addEventListener('click',()=>run(async()=>{
-   const resumo=await api('/relatorios/resumo');const by=resumo.pedidosPorStatus||{};
-   const codes=['PENDENTE','EM_PRODUCAO','CONCLUIDO','EM_TRANSPORTE','ENTREGUE','CANCELADO'];
-   show('Pedidos por status',['Status','Quantidade'],codes.map(c=>[label(c,statusPedido),by[c]||0]),'Dados reais consultados no PostgreSQL.');
+   const [pedidos,clientes]=await Promise.all([api('/pedidos'),api('/clientes')]);
+   const names=new Map(clientes.map(c=>[c.idCliente,c.nome]));
+   const rows=pedidos.map(p=>['#'+p.idPedido,names.get(p.idCliente)||'Cliente #'+p.idCliente,date(p.dataPedido),date(p.prazoEntrega),label(p.status,statusPedido)]);
+   show('Pedidos por status',['Pedido','Cliente','Data do pedido','Prazo','Status'],rows,'Pedidos cadastrados, agrupados no resumo por situação. O período considera a data do pedido.',{statusIndex:4,dateIndex:2,summarizeStatus:true});
  }));
  const stageCard=main.querySelector('[data-purpose="report-card-stages"]');
  if(stageCard){const h=stageCard.querySelector('h2');if(h)h.textContent='Etapas por status';
    const p=stageCard.querySelector('p');if(p)p.textContent='Consulte as etapas de produção por situação e tipo.';
    stageCard.querySelector('button')?.addEventListener('click',()=>run(async()=>{
      const list=await api('/relatorios/producao');show('Etapas por status',['Etapa','Status','Quantidade'],
-       list.map(r=>[r.etapa,label(r.status,statusEtapa),r.quantidade]),'Agrupamento real. Relatório por responsável depende da gestão de usuários.');
+       list.map(r=>[r.etapa,label(r.status,statusEtapa),r.quantidade]),'Totais agrupados por etapa e situação.',{statusIndex:1,quantityIndex:2});
    }));
  }
  const materialCard=main.querySelector('[data-purpose="report-card-materials"]');
